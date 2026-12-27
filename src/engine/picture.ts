@@ -29,13 +29,13 @@ export async function isLight(base: Base, o: RunOptions = {}): Promise<boolean> 
 }
 
 /** Silent footage as the background of a film that is told by a voice or by written lines. It plays on from scene to scene, and is softened where the scene shows a clip of its own. */
-export async function cutBackdrop(film: Film, footage: Asset[], dir: string, o: RunOptions & { grade?: string | null } = {}): Promise<Base> {
-  const { w: W, h: H } = SIZES[film.aspect], file = join(dir, "base.mp4"), inputs: string[] = [], chains: string[] = [], at = new Map(footage.map((a) => [a.id, 0])); let k = 0, turn = 0;
+export async function cutBackdrop(film: Film, footage: Asset[], dir: string, o: RunOptions & { grade?: string | null; whole?: boolean } = {}): Promise<Base> {
+  const one = footage[0]!, W = o.whole ? even(Math.min(1920, one.w)) : SIZES[film.aspect].w, H = o.whole ? even((W * one.h) / one.w) : SIZES[film.aspect].h, file = join(dir, "base.mp4"), inputs: string[] = [], chains: string[] = [], at = new Map(footage.map((a) => [a.id, 0])); let k = 0, turn = 0;
   film.scenes.forEach((s, i) => {
     const own = (s.graphic as { type: string; asset?: string } | null)?.type === "clip" ? (s.graphic as { asset?: string }).asset : null, pool = own && footage.length > 1 ? footage.filter((a) => a.id !== own) : footage, a = pool[turn++ % pool.length]!; let left = Math.round((i === film.scenes.length - 1 ? film.seconds : s.e) * FPS) - Math.round(s.s * FPS);
     while (left > 0) {
       let from = at.get(a.id)!; if (from > a.seconds - 0.5) from = 0; const n = Math.max(1, Math.min(left, Math.floor((a.seconds - from) * FPS))); inputs.push(...SAFE_INPUT, "-ss", from.toFixed(4), "-t", (n / FPS + 0.25).toFixed(4), "-i", a.path); at.set(a.id, from + n / FPS); left -= n;
-      chains.push(`[${k}:v]setpts=PTS-STARTPTS,fps=${FPS}:start_time=0,scale=${W}:${H}:force_original_aspect_ratio=increase:flags=bicubic,crop=${W}:${H},${a.hdr ? TONEMAP + "," : ""}${o.grade ? o.grade + "," : ""}${own ? "gblur=sigma=22," : ""}tpad=stop_mode=clone:stop=${n},trim=end_frame=${n},setpts=PTS-STARTPTS,setsar=1,format=yuv420p[v${k}]`); k++;
+      chains.push(`[${k}:v]setpts=PTS-STARTPTS,fps=${FPS}:start_time=0,${o.whole ? `scale=${W}:${H}:force_original_aspect_ratio=decrease:force_divisible_by=2:flags=bicubic,pad=${W}:${H}:(ow-iw)/2:(oh-ih)/2` : `scale=${W}:${H}:force_original_aspect_ratio=increase:flags=bicubic,crop=${W}:${H}`},${a.hdr ? TONEMAP + "," : ""}${o.grade ? o.grade + "," : ""}${own && !o.whole ? "gblur=sigma=22," : ""}tpad=stop_mode=clone:stop=${n},trim=end_frame=${n},setpts=PTS-STARTPTS,setsar=1,format=yuv420p[v${k}]`); k++;
     }
   });
   chains.push(`${chains.map((_, i) => `[v${i}]`).join("")}concat=n=${k}:v=1:a=0[out]`);
@@ -48,7 +48,7 @@ export async function cutBase(film: Film, assets: Asset[], dir: string, o: RunOp
   const maxH = o.maxH ?? (film.aspect === "9:16" ? 1920 : film.aspect === "1:1" ? 1440 : 1260);
   // One crop per file, from the middle face of all its shots, so the frame does not hop about between cuts.
   const crops = new Map<string, Rect>();
-  for (const a of assets) if (a.kind === "video") { const f = film.shots.filter((s) => s.asset === a.id && s.face).map((s) => s.face!); crops.set(a.id, cropFor(a, f.length ? mid(f) : null, film.aspect)); }
+  for (const a of assets) if (a.kind === "video") { const f = film.shots.filter((s) => s.asset === a.id && s.face).map((s) => s.face!); crops.set(a.id, f.length ? cropFor(a, mid(f), film.aspect) : { x: 0, y: 0, w: a.w, h: a.h }); }
   const used = [...new Set(video.map((s) => s.asset))].map((id) => crops.get(id)!), ratios = used.map((r) => r.w / r.h), same = ratios.every((r) => Math.abs(r - ratios[0]!) < 0.04);
   const H = even(Math.min(maxH, Math.max(540, ...used.map((r) => r.h)))), W = even(same && used.length ? H * ratios[0]! : H * Math.max(1, ...ratios.filter((r) => r <= 1.8)));
   const boxes: Rect[] = [], faces: (Rect | null)[] = [];

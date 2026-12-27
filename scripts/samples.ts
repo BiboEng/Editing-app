@@ -11,7 +11,7 @@ import { FFMPEG } from "../src/engine/ff";
 export const SAMPLES: Record<string, { page: string; w: number; h: number; seconds: number }> = {
   screen: { page: "screen.html", w: 1600, h: 900, seconds: 18 },
   footage: { page: "footage.html", w: 1080, h: 1920, seconds: 16 },
-  presenter: { page: "presenter.html", w: 1440, h: 1920, seconds: 15 },
+  presenter: { page: "presenter.html", w: 1080, h: 1440, seconds: 15 },
   "presenter-wide": { page: "presenter.html?wide", w: 1920, h: 1080, seconds: 15 },
 };
 const OUT = resolve("data/samples");

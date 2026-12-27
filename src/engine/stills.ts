@@ -6,6 +6,11 @@ import puppeteer from "puppeteer";
 import { chromePath } from "./browser";
 import { ffmpeg } from "./ff";
 
+/** The moments worth looking at: late in each scene, topped up evenly when there are few scenes. */
+export function stillTimes(film: { scenes: { s: number; e: number }[]; seconds: number }, n: number): number[] {
+  let at = film.scenes.map((s) => s.s + (s.e - s.s) * 0.72); if (at.length > n) at = Array.from({ length: n }, (_, k) => at[Math.floor((k * at.length) / n)]!); while (at.length < n) at.push(((at.length + 0.35) * film.seconds) / (n + 1)); return at.sort((x, y) => x - y);
+}
+
 /** Photograph a composed film folder at the given times. Returns the files, in order. */
 export async function stills(dir: string, times: number[], out: string, o: { scale?: number; type?: "png" | "jpeg" } = {}) {
   mkdirSync(out, { recursive: true });

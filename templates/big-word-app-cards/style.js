@@ -11,7 +11,7 @@ style((K) => {
     nn.to(s.s - 0.24, 0.5, c ? on : off, "heavy").to(s.s - 0.2, 0.18, { bx: 30 }, "in2").to(s.s + 0.02, 0.22, { bx: 0 }, "out3"); sfx(s.s, "whoosh_soft", 0.3);
     if (c) { const q = pick(110, 90, 110), t = el(null, "div.sq", { at: { x: W / 2 - q / 2, y: H * 0.56, w: q, h: q } }); t.style.borderRadius = q * 0.27 + "px"; N(t).show(s.s - 0.75, s.s + 0.42).from(s.s - 0.75, 0.42, { y: -H * 0.5, r: -24 }, "land").to(s.s - 0.04, 0.4, { s: 6, o: 0 }, "in2"); sfx(s.s - 0.4, "thump", 0.34); }
   }); film.burns.forEach((b) => sfx(b.t, "whoosh-1", 0.34));
-  const area = pick({ x: 100, y: 420, w: 880, h: 860 }, { x: 90, y: 90, w: 900, h: 760 }, { x: 260, y: 110, w: 1400, h: 720 });
+  const area = pick({ x: 116, y: 420, w: 848, h: 860 }, { x: 90, y: 90, w: 900, h: 760 }, { x: 260, y: 110, w: 1400, h: 720 });
   for (const s of scenes) {
     if (isCard(s)) { K.covered(s.s - 0.05, s.e - 0.1); const g = K.orWord(s); if (g.graphic) { const m = K.graphic(navy, g, area, { max: 1.4, width: pick(860, 820, 900) }); if (m) N(m.el).to(s.s, s.e - s.s, { s: (N(m.el).z0 || 1) * 1.035 }, "lin"); } continue; }
     if (s.kind === "promise" && (s.key || s.lead)) {

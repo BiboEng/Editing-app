@@ -1,6 +1,6 @@
 { "id": "youtube-full-edit", "name": "Full YouTube edit", "group": "YouTube", "about": "A complete edit of a talk: tight cuts, push-ins, and clear figures only where an idea needs one.",
   "fits": "Main channel videos: lessons, reviews and explanations where the talk leads and a few ideas need a picture.", "inputs": ["talking", "screen"], "aspect": "16:9", "fonts": ["Montserrat", "Playfair Italic"], "accent": "#ff8a3d",
-  "layers": { "base": true, "soft": true, "backdrop": true }, "music": "none",
+  "layers": { "base": true, "soft": true, "backdrop": "whole" }, "music": "none",
   "scenes": {
     "talk": { "use": "The footage, full frame. Most of the video.", "graphics": [] },
     "point": { "use": "One slow push in on the sentence that is the point. Rare.", "graphics": [] },

@@ -37,7 +37,7 @@ for (const a of [["migrate", "deploy"], ["generate"]]) { const r = spawnSync(pro
 if (!process.env.OPENROUTER_API_KEY) console.log("\n[setup] OPENROUTER_API_KEY is empty in .env. The site opens, but it can't ask questions or plan videos until you add it.\n");
 
 /** Newest change in the site's own code, to know whether the last build is still good. */
-const newest = (d) => readdirSync(d, { withFileTypes: true }).reduce((t, e) => Math.max(t, e.isDirectory() ? newest(join(d, e.name)) : statSync(join(d, e.name)).mtimeMs), 0);
+const newest = (d) => !existsSync(d) ? 0 : readdirSync(d, { withFileTypes: true }).reduce((t, e) => Math.max(t, e.isDirectory() ? newest(join(d, e.name)) : statSync(join(d, e.name)).mtimeMs), 0);
 if (!dev) { const id = ".next/BUILD_ID", built = existsSync(id) ? statSync(id).mtimeMs : 0; if (built < Math.max(newest("src"), newest("public"), statSync("next.config.ts").mtimeMs, statSync("package.json").mtimeMs)) { say("Building the site"); node("node_modules/next/dist/bin/next", ["build"]); } }
 if (setupOnly) { say("Everything is ready. Run npm start."); process.exit(0); }
 

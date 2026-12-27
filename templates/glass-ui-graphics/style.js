@@ -9,7 +9,7 @@ style((K) => {
   scenes.forEach((s, i) => {
     const d = ls[i]; if (!me(s)) {
       K.covered(s.s - 0.1, s.e - 0.05); if (!["window", "list", "compare", "chart"].includes(s.graphic?.type)) { const q = pick(900, 760, 860), o = el(d, "div.orb", { at: { x: W / 2 - q / 2, y: H * 0.54 - q / 2, w: q, h: q } }); N(o).to(s.s - 0.3, s.e - s.s + 0.6, { s: 1.12 }, "lin"); }
-      const g = K.orWord(s); if (g.graphic) { const G = K.graphic(d, { ...g, s: s.s - 0.25, e: s.e + 0.3 }, pick({ x: 100, y: 620, w: 880, h: 760 }, { x: 80, y: 220, w: 920, h: 640 }, { x: 300, y: 240, w: 1320, h: 620 }), { max: 1.45, width: 840, leave: () => {}, out: s.e }); if (G) N(G.el).to(s.s, s.e - s.s, { s: (N(G.el).z0 || 1) * 1.03 }, "lin"); }
+      const g = K.orWord(s); if (g.graphic) { const G = K.graphic(d, { ...g, s: s.s - 0.25, e: s.e + 0.3 }, pick({ x: 116, y: 620, w: 848, h: 760 }, { x: 80, y: 220, w: 920, h: 640 }, { x: 300, y: 240, w: 1320, h: 620 }), { max: 1.45, width: 840, leave: () => {}, out: s.e }); if (G) N(G.el).to(s.s, s.e - s.s, { s: (N(G.el).z0 || 1) * 1.03 }, "lin"); }
       if (s.lead) K.lockup(d, { ...s, key: null }, { rect: pick({ x: 100, y: 300, w: 880, h: 280 }, { x: 80, y: 70, w: 920, h: 130 }, { x: 260, y: 80, w: 1400, h: 140 }), lead: { cls: "lt", size: pick(84, 64, 76), lines: 3, in: K.enter.blur }, out: 1e8 }); return;
     }
     el(d, "div.fill.floor"); const f = cam.at(s.s + 0.4).face, hair = f ? K.hairTop(f) : H * 0.5, side = WIDE && f ? { x: SAFE.x, y: 190, w: Math.min(980, f.x - f.w * 0.7 - SAFE.x), h: 640 } : null;

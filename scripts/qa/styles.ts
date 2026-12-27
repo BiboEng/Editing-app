@@ -9,7 +9,7 @@ import { type Analysis, analyse } from "../../src/engine/analyse";
 import { makeVideo } from "../../src/engine/make";
 import { type Aspect, scriptWords, type SpokenWord } from "../../src/engine/plan";
 import { probe } from "../../src/engine/probe";
-import { sheet, stills } from "../../src/engine/stills";
+import { sheet, stills, stillTimes } from "../../src/engine/stills";
 import { style, styles } from "../../src/engine/styles";
 import { readStyle, rulePlan } from "../../tests/support/rules";
 
@@ -24,11 +24,11 @@ for (const id of ids) {
   const seed = Number(opt("seed") ?? 0), ctx = { style: st, aspect: "9:16" as Aspect, words, assets: assets.map((a) => ({ id: a.id, seconds: a.seconds, kind: a.kind })), said: words.map((w) => w.text).join(" "), script };
   const draft = draftSchema.parse(rulePlan(words.map((w) => ({ i: w.i, t: w.text })), readStyle(styleDoc(st)), { seed, clips: extra.length || !got.some((g) => g.asset.role === "talk") ? assets.filter((a) => a.kind === "video" && (extra.length ? !clips.includes(a.name) && got.findIndex((g) => g.asset === a) >= clips.length : true)).map((a) => ({ id: a.id, seconds: a.seconds })) : [] })), plan = repair(toPlan(draft, ctx), ctx); if (opt("variant")) plan.look.variant = opt("variant"); if (opt("size")) plan.captions.size = Number(opt("size"));
   void planProblems;
+  const times = (film: { scenes: { s: number; e: number }[]; seconds: number }) => (opt("at") ? opt("at")!.split(",").map(Number) : stillTimes(film, n));
   await Promise.all(shapes.map(async (a) => {
     const name = `${id}-${a.replace(":", "x")}`, work = resolve(".tmp/qa", name), t0 = Date.now(); rmSync(work, { recursive: true, force: true });
     try {
-      const r = await makeVideo({ plan, words, assets, aspect: a, work, out: resolve(".tmp/out", `${name}.mp4`), stillsOnly: !full }); let at = r.film.scenes.map((s) => s.s + (s.e - s.s) * 0.72); if (at.length > n) at = Array.from({ length: n }, (_, k) => at[Math.floor((k * at.length) / n)]!); while (at.length < n) at.push(((at.length + 0.35) * r.seconds) / (n + 1)); at.sort((x, y) => x - y);
-      if (opt("at")) at = opt("at")!.split(",").map(Number); const f = await stills(join(work, "film"), at, join(work, "stills")); await sheet(f, join(work, "sheet.jpg"), a === "16:9" ? 3 : Math.min(6, n), a === "16:9" ? 520 : a === "1:1" ? 300 : 260);
+      const r = await makeVideo({ plan, words, assets, aspect: a, work, out: resolve(".tmp/out", `${name}.mp4`), ...(full ? {} : { stillsAt: times }) }), at = times(r.film), f = await stills(join(work, "film"), at, join(work, "stills")); await sheet(f, join(work, "sheet.jpg"), a === "16:9" ? 3 : Math.min(6, n), a === "16:9" ? 520 : a === "1:1" ? 300 : 260);
       console.log(`${r.notes.length ? "!!" : "ok"} ${name} ${((Date.now() - t0) / 1000).toFixed(0)}s, ${r.film.scenes.length} scenes, ${r.seconds.toFixed(1)}s`); for (const x of r.notes) { bad++; console.log("     ", x); }
     } catch (e) { bad++; console.log(`XX ${name}: ${String((e as Error).message).slice(0, 400)}`); }
   }));

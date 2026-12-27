@@ -31,6 +31,7 @@ createServer((req, res) => {
     const send = (code: number, v: unknown) => { res.writeHead(code, { "Content-Type": "application/json" }); res.end(JSON.stringify(v)); };
     try {
       const b = JSON.parse(body) as { model: string; messages: { role: string; content: unknown }[] }, system = text(b.messages[0]?.content), user = text(b.messages[1]?.content);
+      if (/FAKE_PLAN_DOWN/.test(user) && /You are a video editor/.test(system)) return send(503, { error: { message: "down for a test", code: 503 } });
       if (/FAKE_DOWN/.test(user) && !/You look at frames/.test(system)) return send(503, { error: { message: "down for a test", code: 503 } });
       const key = system.slice(0, 60) + user.slice(0, 200); let out = JSON.stringify(reply(system, user)); if (/FAKE_BADJSON/.test(user) && !broken.has(key)) { broken.add(key); out = out.slice(0, out.length / 2); }
       const inn = Math.round((system.length + user.length) / 4), outn = Math.round(out.length / 4);

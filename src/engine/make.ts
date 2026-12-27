@@ -17,8 +17,8 @@ export interface MakeResult { file: string; film: Film; seconds: number; bytes: 
 export interface MakeOptions {
   plan: EditPlan; words: SpokenWord[]; assets: Asset[]; aspect?: Aspect; work: string; out: string; signal?: AbortSignal; workers?: number; quality?: "draft" | "standard" | "high";
   onStage?: (stage: Stage, fraction: number) => void;
-  /** Stop before the slow render and leave stills in <work>/stills. For the checks. */
-  stillsOnly?: boolean;
+  /** Stop before the slow render, with everything ready to photograph these moments. For the checks: people are only cut out around them. */
+  stillsAt?: (film: Film) => number[];
 }
 
 export async function makeVideo(o: MakeOptions): Promise<MakeResult> {
@@ -30,7 +30,7 @@ export async function makeVideo(o: MakeOptions): Promise<MakeResult> {
   say("cutting");
   const [base, voice] = await clock("cut", () => Promise.all([
     pictures && (st.layers.base || st.layers.soft || st.layers.cut) ? cutBase(film, assets, work, { signal, grade: st.grade, onProgress: (f) => say("cutting", f * 0.9) })
-      : !pictures && st.layers.backdrop && footage.length ? cutBackdrop(film, footage, work, { signal, grade: st.grade, onProgress: (f) => say("cutting", f * 0.9) }) : null,
+      : !pictures && st.layers.backdrop && footage.length ? cutBackdrop(film, footage, work, { whole: st.layers.backdrop === "whole", signal, grade: st.grade, onProgress: (f) => say("cutting", f * 0.9) }) : null,
     cutVoice(film, assets, work, { signal }),
   ]));
   const media: Media = { base, soft: null, room: null, portrait: null, cut: null, clips: {}, face: base ? mainFace(base, film.shots) : null, light: base ? await isLight(base, { signal }) : false };
@@ -45,20 +45,20 @@ export async function makeVideo(o: MakeOptions): Promise<MakeResult> {
   });
   if (base && st.layers.cut) {
     say("cutout");
-    const wins = mergeWindows(film.scenes.filter((s) => !st.layers.cutScenes || st.layers.cutScenes.includes(s.kind)).map((s) => ({ s: s.s - 0.7, e: s.e + 0.7 })), film.seconds);
+    const wins = o.stillsAt ? mergeWindows(o.stillsAt(film).map((t) => ({ s: t - 0.14, e: t + 0.12 })), film.seconds, 0) : mergeWindows(film.scenes.filter((s) => !st.layers.cutScenes || st.layers.cutScenes.includes(s.kind)).map((s) => ({ s: s.s - 0.7, e: s.e + 0.7 })), film.seconds);
     if (wins.length) media.room = await clock("cutout", () => emptyRoom(base, film.seconds, work, { signal }));
     if (wins.length) media.cut = await clock("cutout", () => cutOut(base, wins, st.layers.cut!, work, { signal, onFrame: (d, n) => say("cutout", d / n) }));
   }
 
   say("building");
   const dir = join(work, "film"); compose(dir, film, plan, st, media);
-  const times = checkTimes(film); if (o.stillsOnly) mkdirSync(join(work, "stills"), { recursive: true });
+  const times = checkTimes(film); if (o.stillsAt) mkdirSync(join(work, "stills"), { recursive: true });
   const check = await clock("check", () => checkFilm(dir, times, { w: film.w, h: film.h }));
   notes.push(...check.problems);
 
   say("sound");
   const sound = await clock("sound", () => mixSound(film, plan, voice, check.cues as SoundCue[], work, { signal, musicUnder: st.musicUnder }));
-  if (o.stillsOnly) return { file: "", film, seconds: film.seconds, bytes: 0, ms, notes };
+  if (o.stillsAt) return { file: "", film, seconds: film.seconds, bytes: 0, ms, notes };
 
   say("drawing");
   const silent = join(work, "picture.mp4");

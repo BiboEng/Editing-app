@@ -18,7 +18,7 @@ for (const [k, c] of clips.entries()) { const key = createHash("md5").update(res
 let i = 0; const words: SpokenWord[] = got.flatMap((g) => g.words.map((w) => ({ i: i++, asset: g.asset.id, text: w.text, s: w.s, e: w.e })));
 if (has("words")) { console.log(words.map((w) => `${w.i}:${w.text}`).join(" ")); process.exit(0); }
 const t0 = Date.now(), full = has("full");
-const r = await makeVideo({ plan, words, assets: got.map((g) => g.asset), aspect, work, out: resolve(".tmp/out", `${name}.mp4`), stillsOnly: !full, workers: Number(opt("workers")) || undefined });
+const r = await makeVideo({ plan, words, assets: got.map((g) => g.asset), aspect, work, out: resolve(".tmp/out", `${name}.mp4`), ...(full ? {} : { stillsAt: () => [] }), workers: Number(opt("workers")) || undefined });
 console.log(`${name}: ${r.seconds.toFixed(1)}s film, ${r.film.scenes.length} scenes, ${r.film.jumps.length} cuts, made in ${((Date.now() - t0) / 1000).toFixed(1)}s`, JSON.stringify(r.ms));
 for (const n of r.notes) console.log("  !", n);
 if (full) { const n = Number(opt("stills")) || 12; const { ffmpeg } = await import("../../src/engine/ff"); await ffmpeg(["-i", r.file, "-vf", `fps=${(n / r.seconds).toFixed(4)},scale=${aspect === "16:9" ? 480 : 270}:-2,tile=${aspect === "16:9" ? 4 : 6}x${Math.ceil(n / (aspect === "16:9" ? 4 : 6))}`, "-frames:v", "1", "-update", "1", "-q:v", "3", join(work, "sheet.jpg")]); console.log(join(work, "sheet.jpg")); }

@@ -1,6 +1,6 @@
 { "id": "faceless-broll-reel", "name": "B-roll list", "group": "Faceless", "about": "Bold list text and cards over your own quiet footage.",
   "fits": "Lists over footage: 5 tools, 3 recipes, places, products. Works with footage and no voice at all.", "inputs": ["screen", "audio"], "aspect": "9:16", "fonts": ["DM Mono"], "accent": "#ff6a1f",
-  "layers": { "base": true, "backdrop": true }, "music": "upbeat", "musicUnder": 12,
+  "layers": { "base": true, "backdrop": "fill" }, "music": "upbeat", "musicUnder": 12,
   "scenes": {
     "hook": { "use": "The opening line, big, with one word in a tilted white bar.", "lead": "the start of the line", "key": "the word in the bar, one or two words" },
     "item": { "use": "One numbered item with a short title, one plain line, and part of the footage or a card.", "graphics": ["clip", "window", "icons", "list", "number", "quote"], "key": "the title, two or three words", "lead": "one plain line about it, up to seven words" },

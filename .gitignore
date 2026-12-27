@@ -2,7 +2,7 @@
 node_modules/
 .pnp.*
 
-# the upstream styles repo: fetched by scripts/fetch-reels-edit.mjs, pinned to one commit
+# the upstream styles repo, kept next to the site for reference only (see NOTICE.md for the commit)
 /reels-edit/
 
 # secrets and local settings

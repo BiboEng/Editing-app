@@ -34,9 +34,9 @@ export function spoken(all: Stored[]): SpokenWord[] { let i = 0; return all.flat
 
 /** Which kind of input this is, for choosing styles. */
 export const inputOf = (f: FileNote[]): InputKind => (f.some((x) => x.role === "talk") ? "talking" : f.some((x) => x.kind === "video") ? "screen" : "audio");
+/** Every style these files can be made into. A style told by a voice also works with a talking video or a silent recording: it uses the sound, or written lines. */
 export function stylesFor(f: FileNote[]): Style[] {
-  const kind = inputOf(f), speech = f.some((x) => x.words > 0), extra = f.filter((x) => x.kind === "video" && x.role !== "talk").length > 0;
-  return [...styles().values()].filter((s) => !s.comingSoon && (s.inputs.includes(kind) || (kind === "talking" && s.inputs.includes("audio")) || (kind === "screen" && speech && s.inputs.includes("audio")) || (kind === "screen" && !speech && s.inputs.includes("audio"))) && !(s.wants && !extra && kind === "talking" && s.inputs.length === 1 && s.group === "On camera" && /own clips/i.test(s.wants)));
+  const kind = inputOf(f); return [...styles().values()].filter((s) => !s.comingSoon && (s.inputs.includes(kind) || s.inputs.includes("audio")));
 }
 
 /** The shape to start with: where it will be posted, then the person's setting, then what the style was made for. */

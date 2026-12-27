@@ -85,6 +85,16 @@ export function planProblems(plan: EditPlan, c: PlanContext): string[] {
   return out.slice(0, 14);
 }
 
+/** A picture for a scene that lost its own: the words being said in it, which are always true. */
+function wordsAsPicture(types: readonly string[], words: SpokenWord[]): Graphic | null {
+  if (!words.length) return null; const at = words[0]!.i;
+  const line = (max: number) => { let t = ""; for (const w of words) { const next = `${t} ${w.text}`.trim(); if (next.length > max) break; t = next; if (/[.?!]$/.test(w.text)) break; } return (t || words[0]!.text.slice(0, max)).replace(/[.,;:]$/, ""); };
+  if (types.includes("quote")) return { type: "quote", text: line(110), by: null, at };
+  if (types.includes("word")) return { type: "word", text: line(26), at };
+  if (types.includes("list")) return { type: "list", title: null, items: [{ text: line(44), icon: null, at }] };
+  return null;
+}
+
 /** Last repairs without the AI, so one bad scene never costs someone their video. */
 export function repair(plan: EditPlan, c: PlanContext): EditPlan {
   const said = numbersIn(c.said), spoken = ` ${plain(c.said)} `, scenes = plan.scenes.map((s) => {
@@ -99,6 +109,11 @@ export function repair(plan: EditPlan, c: PlanContext): EditPlan {
   scenes.sort((a, b) => a.at - b.at).forEach((s, n) => {
     out.push(s); const end = scenes[n + 1]?.at ?? c.words.length; let from = s.at;
     for (let i = s.at + 1; i < end; i++) { const a = c.words[from], w = c.words[i], p = c.words[i - 1]; if (!a || !w || !p || !inKeep(i)) continue; if (w.s - a.s > c.style.maxScene && /[.?!]$/.test(p.text) && (c.words[end - 1]?.e ?? 0) - w.s > 1.6) { out.push({ kind: c.style.defaultScene, at: i, lead: null, key: null, graphic: null, change: "auto" }); from = i; } }
+  });
+  // A scene that needs a picture and has none becomes the plain scene, or shows the words themselves.
+  const plainScene = c.style.scenes[c.style.defaultScene]!; out.forEach((s, n) => {
+    if (s.graphic || s.key || !c.style.scenes[s.kind]!.needsGraphic) return; if (!plainScene.needsGraphic) { s.kind = c.style.defaultScene; return; }
+    const end = out[n + 1]?.at ?? c.words.length; s.graphic = wordsAsPicture(c.style.scenes[s.kind]!.graphics, c.words.filter((w) => w.i >= s.at && w.i < end && inKeep(w.i)));
   });
   const fixed = { ...plan, scenes: out.slice(0, 40) }, check = checkPlan(fixed); return check.ok ? check.plan : { ...defaultPlan(c.style.id, c.aspect, c.words.length - 1), keep: plan.keep, title: plan.title, script: plan.script };
 }
