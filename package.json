@@ -1,0 +1,38 @@
+{
+  "name": "reels-site",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=22.19.0" },
+  "scripts": {
+    "dev": "next dev --port 3000"
+  },
+  "dependencies": {
+    "@prisma/adapter-better-sqlite3": "7.10.1",
+    "@prisma/client": "7.10.1",
+    "better-auth": "1.7.32",
+    "better-sqlite3": "13.2.0",
+    "hyperframes": "0.10.79",
+    "@hyperframes/producer": "0.10.79",
+    "lucide-react": "1.96.0",
+    "lucide-static": "1.96.0",
+    "next": "16.5.3",
+    "onnxruntime-node": "1.31.1",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "simple-icons": "16.42.0",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.66.1",
+    "@tailwindcss/postcss": "4.3.5",
+    "@types/node": "^24.0.0",
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "prisma": "7.10.1",
+    "tailwindcss": "4.3.5",
+    "tsx": "4.23.16",
+    "typescript": "5.9.3",
+    "vitest": "5.1.2"
+  }
+}
