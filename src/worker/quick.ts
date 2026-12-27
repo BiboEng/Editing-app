@@ -6,7 +6,7 @@ import { AiNotConnected } from "@/ai/openrouter";
 import { changePlan } from "@/ai/planner";
 import { suggestStyles, understand, watch } from "@/ai/understand";
 import { analyse } from "@/engine/analyse";
-import { ffmpeg, SAFE_INPUT } from "@/engine/ff";
+import { ffmpeg, readPcm, SAFE_INPUT } from "@/engine/ff";
 import { type EditPlan, scriptWords, SCRIPT } from "@/engine/plan";
 import { probe } from "@/engine/probe";
 import { style as findStyle } from "@/engine/styles";
@@ -37,6 +37,8 @@ async function readAsset(a: Asset) {
         catch (e) { if (e instanceof AiNotConnected) throw e; console.warn(`[worker] could not watch ${a.name}: ${(e as Error).message}`); }      // the words alone are enough to go on
       }
     }
+    if (info.kind === "video") await ffmpeg([...SAFE_INPUT, "-i", path, "-an", "-vf", `fps=${(8 / Math.max(0.5, info.seconds)).toFixed(5)},scale=160:160:force_original_aspect_ratio=increase,crop=160:160,tpad=stop_mode=clone:stop=8,tile=8x1`, "-frames:v", "1", "-update", "1", "-q:v", "5", join(work, "strip.jpg")], { timeout: 90 }).then(async () => { data.stripKey = `posters/${a.id}-strip.jpg`; await storage.put(data.stripKey, join(work, "strip.jpg")); }).catch(() => {});
+    else { const pcm = await readPcm(path, 8000), n = 64, step = Math.max(1, Math.floor(pcm.length / n)), v = Array.from({ length: n }, (_, k) => { let t = 0; for (let i = k * step; i < Math.min(pcm.length, (k + 1) * step); i++) t += pcm[i]! ** 2; return Math.sqrt(t / step); }), top = Math.max(...v, 1e-6); data.peaks = JSON.stringify(v.map((x) => +Math.max(0.06, x / top).toFixed(2))); }
     const key = `analysis/${a.id}.json`, stored: Stored = { asset: { ...r.asset, path: "" }, words: r.words, speech: r.speech, faceShare: r.faceShare };
     await storage.text(key, JSON.stringify(stored));
     await db.asset.update({ where: { id: a.id }, data: { ...data, analysisKey: key, summary, state: "ready" } });

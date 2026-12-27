@@ -133,6 +133,17 @@ export async function addShape(userId: string, versionId: string, shape: Aspect)
   });
 }
 
+/** Make a failed or stopped render again. It costs what it cost before, because those credits were returned. */
+export async function retryRender(userId: string, renderId: string) {
+  const r = await db.render.findFirst({ where: { id: renderId, version: { video: { project: { userId } } } }, include: { version: { include: { video: true } } } }); if (!r) throw new Problem(404, "We couldn't find that video.", "not_found");
+  return db.$transaction(async (tx) => {
+    const gone = await tx.render.deleteMany({ where: { id: r.id, state: { in: ["failed", "cancelled"] } } }); if (!gone.count) return { renderId: r.id };
+    const n = await tx.render.create({ data: { versionId: r.versionId, shape: r.shape, cost: r.cost, stage: "waiting" } }); await hold(tx, userId, n.id, r.cost, `${r.version.video.title} (trying again)`);
+    await enqueue(tx, r.version.video.projectId, "render", { renderId: n.id }); await tx.project.update({ where: { id: r.version.video.projectId }, data: { state: "working" } });
+    return { renderId: n.id };
+  });
+}
+
 /** Stop a render the person no longer wants. The worker notices and returns the credits. */
 export async function cancel(userId: string, renderId: string) {
   const r = await db.render.findFirst({ where: { id: renderId, version: { video: { project: { userId } } } }, include: { version: { include: { video: true } } } }); if (!r) throw new Problem(404, "We couldn't find that video.", "not_found");

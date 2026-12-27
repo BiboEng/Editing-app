@@ -2,10 +2,10 @@
 export type Shape = "9:16" | "1:1" | "16:9";
 export const SHAPES: { id: Shape; name: string; use: string }[] = [{ id: "9:16", name: "Vertical", use: "TikTok, Reels, Shorts" }, { id: "1:1", name: "Square", use: "Feeds" }, { id: "16:9", name: "Wide", use: "YouTube, websites" }];
 
-export interface FileView { id: string; name: string; kind: "video" | "audio"; seconds: number; bytes: number; width: number; height: number; state: string; url: string; poster: string | null }
+export interface FileView { id: string; name: string; kind: "video" | "audio"; seconds: number; bytes: number; width: number; height: number; state: string; url: string; poster: string | null; strip: string | null; peaks: number[] | null }
 export interface RenderView { id: string; shape: Shape; state: "queued" | "working" | "done" | "failed" | "cancelled"; stage: string | null; progress: number; cost: number; error: string | null; url: string | null; poster: string | null; download: string | null; seconds: number; bytes: number; ahead: number }
 export interface VersionView { id: string; number: number; request: string | null; summary: string | null; renders: RenderView[] }
-export interface VideoView { id: string; title: string; position: number; styleId: string | null; styleName: string | null; versions: VersionView[] }
+export interface VideoView { id: string; title: string; position: number; styleId: string | null; styleName: string | null; fileIds: string[]; versions: VersionView[] }
 export interface StyleView { id: string; name: string; group: string; about: string; aspect: Shape; inputs: string[]; wants: string | null; comingSoon: string | null; preview: string | null; poster: string | null }
 export interface MessageView { id: string; role: "user" | "assistant"; kind: "text" | "upload" | "question" | "styles" | "confirm" | "video" | "error"; text: string; data: Record<string, unknown>; at: string }
 export interface ProjectView { id: string; title: string; state: string; error: string | null; files: FileView[]; messages: MessageView[]; videos: VideoView[]; credits: number; changeCost: number; freeLeft: number; busy: boolean; styles: string[] }

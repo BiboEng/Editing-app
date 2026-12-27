@@ -7,7 +7,7 @@ const TYPES: Record<string, string> = { mp4: "video/mp4", mov: "video/mp4", m4v:
 /** Files and videos, only for the person they belong to. Supports ranges, so players can jump around. */
 export const GET = route<{ kind: string; id: string }>("read", async (req, { userId, params }) => {
   let key: string | null = null, name = "video.mp4";
-  if (params.kind === "file" || params.kind === "file-poster") { const a = await db.asset.findFirst({ where: { id: params.id, userId } }); key = !a ? null : params.kind === "file" ? (a.playKey ?? a.key) : a.posterKey; name = a?.name ?? name; }
+  if (params.kind.startsWith("file")) { const a = await db.asset.findFirst({ where: { id: params.id, userId } }); key = !a ? null : params.kind === "file" ? (a.playKey ?? a.key) : params.kind === "file-strip" ? a.stripKey : a.posterKey; name = a?.name ?? name; }
   else if (params.kind === "video" || params.kind === "video-poster") { const r = await db.render.findFirst({ where: { id: params.id, version: { video: { project: { userId } } } }, include: { version: { include: { video: true } } } }); key = !r ? null : params.kind === "video" ? r.key : r.posterKey; if (r) name = `${r.version.video.title.replace(/[^\p{L}\p{N} _-]+/gu, "").trim() || "video"} ${r.shape.replace(":", "x")} v${r.version.number}.mp4`; }
   const size = key ? await storage.size(key) : null; if (!key || size === null) throw notFound();
   const h = new Headers({ "Content-Type": TYPES[key.split(".").pop()!] ?? "application/octet-stream", "Accept-Ranges": "bytes", "Cache-Control": "private, max-age=3600", "X-Content-Type-Options": "nosniff", "Content-Security-Policy": "default-src 'none'; media-src 'self'; sandbox" });

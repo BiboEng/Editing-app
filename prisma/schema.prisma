@@ -133,6 +133,10 @@ model Asset {
   /// A browser-friendly copy, when the original will not play
   playKey    String?
   posterKey  String?
+  /// A row of frames from the footage, for the progress strip
+  stripKey   String?
+  /// Loudness over time for sound files, 64 values from 0 to 1 (JSON)
+  peaks      String?
   /// uploaded, analysing, ready, failed
   state      String   @default("uploaded")
   /// Words, faces and pauses found in it (JSON file in storage)

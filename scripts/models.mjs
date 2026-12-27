@@ -24,7 +24,7 @@ export const MODELS = [
 ];
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
-export const modelsDir = () => join(resolve(ROOT, process.env.DATA_DIR || "./data"), "models");
+export const modelsDir = () => process.env.MODELS_DIR ? resolve(process.env.MODELS_DIR) : join(resolve(ROOT, process.env.DATA_DIR || "./data"), "models");
 
 const sizeOf = (p) => (existsSync(p) ? statSync(p).size : 0);
 const mb = (n) => (n / 1e6).toFixed(0) + " MB";

@@ -15,5 +15,5 @@ export const DELETE = route<P>("misc", async (_r, { userId, params }) => {
   // Anything still being made is stopped and paid back before its record goes.
   for (const x of renders) if (x.state === "queued" || x.state === "working") { await db.render.update({ where: { id: x.id }, data: { state: "cancelled" } }); await giveBack(x.id, "Project deleted, credits returned"); }
   await db.project.delete({ where: { id: params.id } });
-  for (const k of [...files.flatMap((f) => [f.key, f.playKey, f.posterKey, f.analysisKey]), ...renders.flatMap((x) => [x.key, x.posterKey])]) if (k) await storage.remove(k).catch(() => {});
+  for (const k of [...files.flatMap((f) => [f.key, f.playKey, f.posterKey, f.stripKey, f.analysisKey]), ...renders.flatMap((x) => [x.key, x.posterKey])]) if (k) await storage.remove(k).catch(() => {});
 });
