@@ -19,6 +19,8 @@ async function open(): Promise<{ s: ort.InferenceSession; ep: string }> {
   return { s: await ort.InferenceSession.create(path, { ...base, executionProviders: ["cpu"] }), ep: "cpu" };
 }
 
+/** Picture and mask must count time in the same unit. Without this the mask stands still on its first frame while the person moves on. */
+const CLOCK = `settb=1/${FPS},setpts=N`;
 const even = (n: number) => Math.max(2, Math.round(n / 2) * 2), by32 = (n: number) => Math.max(32, Math.round(n / 32) * 32);
 
 /** One picture through the model: how much of the person is in each pixel, 0 to 1. */
@@ -48,7 +50,7 @@ export async function cutGiven(base: Base, mask: Base, windows: Window[], kind: 
   const rect = cutRect(base, kind), parts: Cutout["parts"] = [], box = `crop=${rect.w}:${rect.h}:${rect.x}:${rect.y}`;
   for (const [k, w] of windows.entries()) {
     const n = Math.round((w.e - w.s) * FPS), file = join(dir, `cut${k}.webm`), span = `trim=start=${(w.s - 0.001).toFixed(4)}:end=${(w.e + 0.05).toFixed(4)}`;
-    await ffmpeg(["-i", base.file, "-i", mask.file, "-filter_complex", `[0:v]${span},${box},format=yuv444p,setpts=N[c];[1:v]${span},${box},format=gray,setpts=N[m];[c][m]alphamerge,format=yuva420p,setpts=N/${FPS}/TB[v]`, "-map", "[v]", "-frames:v", String(n), "-r", String(FPS), "-c:v", "libvpx-vp9", "-pix_fmt", "yuva420p", "-auto-alt-ref", "0", "-deadline", "realtime", "-cpu-used", "7", "-row-mt", "1", "-crf", "20", "-b:v", "0", "-g", "30", file], o); parts.push({ file, s: w.s, e: w.e });
+    await ffmpeg(["-i", base.file, "-i", mask.file, "-filter_complex", `[0:v]${span},${box},format=yuv444p,${CLOCK}[c];[1:v]${span},${box},format=gray,${CLOCK}[m];[c][m]alphamerge,format=yuva420p[v]`, "-map", "[v]", "-frames:v", String(n), "-r", String(FPS), "-c:v", "libvpx-vp9", "-pix_fmt", "yuva420p", "-auto-alt-ref", "0", "-deadline", "realtime", "-cpu-used", "7", "-row-mt", "1", "-crf", "20", "-b:v", "0", "-g", "30", file], o); parts.push({ file, s: w.s, e: w.e });
   }
   return { rect, parts };
 }
@@ -121,7 +123,7 @@ export async function cutOut(base: Base, windows: Window[], kind: "head" | "pers
       // Colour and matte are joined frame by frame. The matte edge is pulled in a touch so no old background shows.
       await ffmpeg([
         "-f", "rawvideo", "-pix_fmt", "gray", "-s", `${mw}x${mh}`, "-r", String(FPS), "-i", "pipe:0", "-i", base.file,
-        "-filter_complex", `[0:v]scale=${base.w}:${base.h}:flags=bicubic,erosion=threshold0=40,gblur=sigma=0.8,crop=${rect.w}:${rect.h}:${rect.x}:${rect.y},setpts=N[m];[1:v]trim=start=${(from - 0.001).toFixed(4)}:end=${(w.e + 0.05).toFixed(4)},crop=${rect.w}:${rect.h}:${rect.x}:${rect.y},format=yuv444p,setpts=N[c];[c][m]alphamerge,format=yuva420p,setpts=N/${FPS}/TB[v]`,
+        "-filter_complex", `[0:v]scale=${base.w}:${base.h}:flags=bicubic,erosion=threshold0=40,gblur=sigma=0.8,crop=${rect.w}:${rect.h}:${rect.x}:${rect.y},${CLOCK}[m];[1:v]trim=start=${(from - 0.001).toFixed(4)}:end=${(w.e + 0.05).toFixed(4)},crop=${rect.w}:${rect.h}:${rect.x}:${rect.y},format=yuv444p,${CLOCK}[c];[c][m]alphamerge,format=yuva420p[v]`,
         "-map", "[v]", "-frames:v", String(n), "-r", String(FPS), "-c:v", "libvpx-vp9", "-pix_fmt", "yuva420p", "-auto-alt-ref", "0", "-deadline", "realtime", "-cpu-used", "7", "-row-mt", "1", "-crf", "20", "-b:v", "0", "-g", "30", file,
       ], { ...o, input: mattes(), idle: 180 });
       parts.push({ file, s: w.s, e: w.e });
