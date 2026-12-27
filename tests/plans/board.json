@@ -1,11 +1,124 @@
-{ "v": 1, "style": "split-screen-whiteboard", "aspect": "9:16", "title": "Organ chips on Artemis II",
-  "keep": [{ "from": 0, "to": 60 }], "pace": "tight",
-  "scenes": [
-    { "kind": "full", "at": 0, "lead": "I am the", "key": "program manager", "graphic": null, "change": "auto" },
-    { "kind": "board", "at": 15, "lead": null, "key": null, "graphic": { "type": "steps", "items": [{ "text": "Space Tango", "icon": "rocket", "at": 16 }, { "text": "Avatar payload", "icon": "box", "at": 28 }, { "text": "Artemis II mission", "icon": "moon", "at": 32 }] }, "change": "auto" },
-    { "kind": "board", "at": 35, "lead": null, "key": null, "graphic": { "type": "list", "title": "Two main pieces", "items": [{ "text": "Organ chip science", "icon": null, "at": 47 }, { "text": "The hardware itself", "icon": null, "at": 53 }] }, "change": "auto" },
-    { "kind": "full", "at": 55, "lead": "The hardware enables", "key": "that science", "graphic": null, "change": "burn" }
-  ],
-  "keywords": [9, 10, 24, 32, 47, 48, 53, 60], "fixes": [{ "word": 13, "text": "AVATAR" }, { "word": 28, "text": "AVATAR" }, { "word": 39, "text": "AVATAR" }],
-  "captions": { "on": true, "size": 1, "place": "auto", "upper": false }, "look": { "accent": null, "variant": null },
-  "music": { "bed": "steady", "level": 1 }, "sounds": { "on": true, "level": 1 } }
+{
+ "v": 1,
+ "style": "split-screen-whiteboard",
+ "aspect": "9:16",
+ "title": "Organ chips on Artemis II",
+ "keep": [
+  {
+   "from": 0,
+   "to": 60
+  }
+ ],
+ "pace": "tight",
+ "scenes": [
+  {
+   "kind": "full",
+   "at": 0,
+   "lead": "I am the",
+   "key": "program manager",
+   "graphic": null,
+   "change": "auto"
+  },
+  {
+   "kind": "board",
+   "at": 15,
+   "lead": null,
+   "key": null,
+   "graphic": {
+    "type": "steps",
+    "items": [
+     {
+      "text": "Space Tango",
+      "icon": "rocket",
+      "at": 16
+     },
+     {
+      "text": "Avatar payload",
+      "icon": "box",
+      "at": 28
+     },
+     {
+      "text": "Artemis II mission",
+      "icon": "moon",
+      "at": 32
+     }
+    ]
+   },
+   "change": "auto"
+  },
+  {
+   "kind": "board",
+   "at": 35,
+   "lead": null,
+   "key": null,
+   "graphic": {
+    "type": "list",
+    "title": "Two main pieces",
+    "items": [
+     {
+      "text": "Organ chip science",
+      "icon": null,
+      "at": 47
+     },
+     {
+      "text": "The hardware itself",
+      "icon": null,
+      "at": 53
+     }
+    ]
+   },
+   "change": "auto"
+  },
+  {
+   "kind": "full",
+   "at": 55,
+   "lead": "The hardware enables",
+   "key": "that science",
+   "graphic": null,
+   "change": "burn"
+  }
+ ],
+ "keywords": [
+  9,
+  10,
+  24,
+  32,
+  47,
+  48,
+  53,
+  60
+ ],
+ "fixes": [
+  {
+   "word": 13,
+   "text": "AVATAR"
+  },
+  {
+   "word": 28,
+   "text": "AVATAR"
+  },
+  {
+   "word": 39,
+   "text": "AVATAR"
+  }
+ ],
+ "captions": {
+  "on": true,
+  "size": 1,
+  "place": "auto",
+  "upper": false
+ },
+ "look": {
+  "accent": null,
+  "variant": null
+ },
+ "music": {
+  "bed": "steady",
+  "level": 1
+ },
+ "sounds": {
+  "on": true,
+  "level": 1
+ },
+ "script": null
+}

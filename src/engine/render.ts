@@ -12,7 +12,7 @@ export const drawWorkers = () => Number(process.env.RENDER_WORKERS) || Math.max(
 export function drawFilm(o: { dir: string; out: string; workers?: number; quality?: "draft" | "standard" | "high"; crf?: number; signal?: AbortSignal; onProgress?: (fraction: number) => void }) {
   return new Promise<void>((ok, no) => {
     const arg = JSON.stringify({ dir: o.dir, out: o.out, fps: FPS, quality: o.quality ?? "standard", workers: o.workers ?? drawWorkers(), crf: o.crf ?? 19 });
-    const p = fork(join(ROOT, "src/engine/render-child.mjs"), [arg], { stdio: ["ignore", process.env.RENDER_LOG ? "inherit" : "ignore", "pipe", "ipc"], execArgv: [], env: { ...process.env, PRODUCER_HEADLESS_SHELL_PATH: chromePath() } });
+    const p = fork(join(ROOT, "src/engine/render-child.mjs"), [arg], { stdio: ["ignore", process.env.RENDER_LOG ? "inherit" : "ignore", "pipe", "ipc"], execArgv: [], env: { ...process.env, PRODUCER_HEADLESS_SHELL_PATH: chromePath(), ...(process.platform === "win32" ? { PRODUCER_WINDOWS_BEGINFRAME: "true", PRODUCER_FORCE_SCREENSHOT: "false" } : {}) } });
     let err = "", failed = "", finished = false, last = Date.now();
     const stop = (why: string) => { failed ||= why; p.kill("SIGKILL"); }, quit = () => stop("cancelled"), watch = setInterval(() => { if (Date.now() - last > 300_000) stop("The render stopped making progress."); }, 5000);
     o.signal?.addEventListener("abort", quit, { once: true });

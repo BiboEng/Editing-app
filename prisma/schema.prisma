@@ -1,0 +1,281 @@
+// SQLite through Prisma. Times are stored as dates, money-like amounts as whole credits.
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+// --- Accounts (the shape Better Auth expects) ---
+model User {
+  id            String    @id
+  name          String
+  email         String    @unique
+  emailVerified Boolean   @default(false)
+  image         String?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+  sessions      Session[]
+  accounts      Account[]
+  projects      Project[]
+  assets        Asset[]
+  credits       CreditEntry[]
+  settings      Settings?
+}
+
+model Session {
+  id        String   @id
+  expiresAt DateTime
+  token     String   @unique
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  ipAddress String?
+  userAgent String?
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+model Account {
+  id                    String    @id
+  accountId             String
+  providerId            String
+  userId                String
+  user                  User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  accessToken           String?
+  refreshToken          String?
+  idToken               String?
+  accessTokenExpiresAt  DateTime?
+  refreshTokenExpiresAt DateTime?
+  scope                 String?
+  password              String?
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @updatedAt
+
+  @@index([userId])
+}
+
+model Verification {
+  id         String   @id
+  identifier String
+  value      String
+  expiresAt  DateTime
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@index([identifier])
+}
+
+model RateLimit {
+  id          String @id
+  key         String @unique
+  count       Int
+  lastRequest BigInt
+}
+
+model Settings {
+  userId       String   @id
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  accent       String?
+  defaultShape String?
+  captionSize  Float    @default(1)
+  updatedAt    DateTime @updatedAt
+}
+
+// --- Work ---
+/// One conversation: the uploads, the questions, and the videos made from them.
+model Project {
+  id          String    @id @default(cuid())
+  userId      String
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  title       String    @default("New video")
+  description String?
+  /// new, analysing, asking, styles, ready, working, done, failed
+  state       String    @default("new")
+  /// null until several files are uploaded, then combine or separate
+  mode        String?
+  /// What is known so far: answers by topic, and the questions still to ask
+  brief       String    @default("{}")
+  styleId     String?
+  error       String?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  assets      Asset[]
+  messages    Message[]
+  videos      Video[]
+  jobs        Job[]
+  aiCalls     AiCall[]
+
+  @@index([userId, updatedAt])
+}
+
+/// One uploaded file.
+model Asset {
+  id         String   @id @default(cuid())
+  userId     String
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  projectId  String?
+  project    Project? @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  name       String
+  key        String
+  /// video or audio
+  kind       String
+  bytes      Int
+  seconds    Float
+  width      Int      @default(0)
+  height     Int      @default(0)
+  fps        Float    @default(0)
+  hasAudio   Boolean  @default(false)
+  hdr        Boolean  @default(false)
+  /// A browser-friendly copy, when the original will not play
+  playKey    String?
+  posterKey  String?
+  /// uploaded, analysing, ready, failed
+  state      String   @default("uploaded")
+  /// Words, faces and pauses found in it (JSON file in storage)
+  analysisKey String?
+  /// What the footage shows, in a sentence or two
+  summary    String?
+  position   Int      @default(0)
+  createdAt  DateTime @default(now())
+
+  @@index([projectId, position])
+  @@index([userId])
+}
+
+model Message {
+  id        String   @id @default(cuid())
+  projectId String
+  project   Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  /// user or assistant
+  role      String
+  /// text, upload, question, styles, confirm, video, error
+  kind      String
+  text      String   @default("")
+  data      String   @default("{}")
+  createdAt DateTime @default(now())
+
+  @@index([projectId, createdAt])
+}
+
+/// One deliverable. A project has one, or one per file when files are edited separately.
+model Video {
+  id        String    @id @default(cuid())
+  projectId String
+  project   Project   @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  title     String
+  /// Asset ids, in order (JSON)
+  assetIds  String
+  position  Int       @default(0)
+  createdAt DateTime  @default(now())
+  versions  Version[]
+
+  @@index([projectId, position])
+}
+
+/// One edit plan. Changes add a version and never overwrite one.
+model Version {
+  id        String   @id @default(cuid())
+  videoId   String
+  video     Video    @relation(fields: [videoId], references: [id], onDelete: Cascade)
+  number    Int
+  plan      String?
+  /// What the person asked to change, and what was changed
+  request   String?
+  summary   String?
+  createdAt DateTime @default(now())
+  renders   Render[]
+
+  @@unique([videoId, number])
+}
+
+/// One file: a version in one shape.
+model Render {
+  id         String    @id @default(cuid())
+  versionId  String
+  version    Version   @relation(fields: [versionId], references: [id], onDelete: Cascade)
+  shape      String
+  /// queued, working, done, failed, cancelled
+  state      String    @default("queued")
+  stage      String?
+  progress   Float     @default(0)
+  key        String?
+  posterKey  String?
+  bytes      Int       @default(0)
+  seconds    Float     @default(0)
+  /// Credits held for this render. 0 when it is free
+  cost       Int       @default(0)
+  error      String?
+  notes      String?
+  renderMs   Int       @default(0)
+  timings    String?
+  createdAt  DateTime  @default(now())
+  finishedAt DateTime?
+
+  @@unique([versionId, shape])
+  @@index([state])
+}
+
+/// Work for the background worker.
+model Job {
+  id          String    @id @default(cuid())
+  projectId   String
+  project     Project   @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  /// analyse, reply, render
+  type        String
+  payload     String    @default("{}")
+  /// queued, running, done, failed
+  state       String    @default("queued")
+  attempts    Int       @default(0)
+  maxAttempts Int       @default(2)
+  runAfter    DateTime  @default(now())
+  worker      String?
+  heartbeat   DateTime?
+  error       String?
+  createdAt   DateTime  @default(now())
+  finishedAt  DateTime?
+
+  @@index([state, runAfter])
+  @@index([projectId])
+}
+
+// --- Money ---
+/// The ledger. Rows are only ever added. The balance is the sum of `amount`.
+model CreditEntry {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  /// grant, hold, charge, return
+  kind      String
+  amount    Int
+  note      String
+  renderId  String?
+  /// Makes every entry happen once, however often the code that writes it runs
+  key       String   @unique
+  createdAt DateTime @default(now())
+
+  @@index([userId, createdAt])
+}
+
+/// Every AI request, so prices can be set from real numbers.
+model AiCall {
+  id           String   @id @default(cuid())
+  projectId    String?
+  project      Project? @relation(fields: [projectId], references: [id], onDelete: SetNull)
+  renderId     String?
+  purpose      String
+  model        String
+  inputTokens  Int      @default(0)
+  outputTokens Int      @default(0)
+  costUsd      Float    @default(0)
+  ms           Int      @default(0)
+  ok           Boolean  @default(true)
+  error        String?
+  createdAt    DateTime @default(now())
+
+  @@index([projectId])
+  @@index([createdAt])
+}

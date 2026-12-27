@@ -64,6 +64,8 @@ export const planSchema = z.strictObject({
   style: text(40),
   aspect: z.enum(ASPECTS),
   title: text(80),
+  /** On-screen lines for footage nobody speaks in. The words are then numbered from these lines. */
+  script: maybe(z.array(text(120)).min(1).max(24)),
   /** Ranges of words to keep, first and last word included, in the order they play. */
   keep: z.array(z.strictObject({ from: word, to: word })).min(1).max(80),
   /** How hard pauses are trimmed. */
@@ -98,7 +100,7 @@ export function checkPlan(raw: unknown): PlanCheck {
 }
 
 export const defaultPlan = (style: string, aspect: Aspect, lastWord: number): EditPlan => ({
-  v: 1, style, aspect, title: "My video",
+  v: 1, style, aspect, title: "My video", script: null,
   keep: [{ from: 0, to: lastWord }], pace: "tight",
   scenes: [{ kind: "auto", at: 0, lead: null, key: null, graphic: null, change: "auto" }],
   keywords: [], fixes: [],
@@ -106,3 +108,14 @@ export const defaultPlan = (style: string, aspect: Aspect, lastWord: number): Ed
   look: { accent: null, variant: null },
   music: { bed: "none", level: 1 }, sounds: { on: true, level: 1 },
 });
+
+/** Reading time for lines nobody says out loud: about 2.7 words a second and a short stop after each line. */
+export const SCRIPT = "script";
+export function scriptWords(lines: string[]): { words: SpokenWord[]; seconds: number } {
+  const words: SpokenWord[] = []; let t = 0.25;
+  for (const line of lines) {
+    for (const w of line.trim().split(/\s+/)) { const d = 0.2 + Math.min(12, w.length) * 0.03; words.push({ i: words.length, asset: SCRIPT, text: w, s: +t.toFixed(3), e: +(t + d).toFixed(3) }); t += d + 0.03; }
+    t += 0.55;
+  }
+  return { words, seconds: t + 0.4 };
+}

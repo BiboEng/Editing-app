@@ -14,7 +14,7 @@ style((K) => {
   // A jump under a layout move is already hidden, so only the others get a small push.
   K.punches(cam, film.jumps.filter((j) => !scenes.some((s, i) => i && Math.abs(s.s - j) < 0.5 && (isFull(s) !== isFull(scenes[i - 1]) || s.change === "burn"))), 1.07);
 
-  const board = el(null, "div.board", { at: BOARD }), b = N(board), off = pick({ yp: -101 }, { yp: -101 }, { xp: -101 }), on = pick({ yp: 0 }, { yp: 0 }, { xp: 0 });
+  const board = el(null, "div.board", { at: BOARD }), b = N(board), off = pick({ yp: -100 }, { yp: -100 }, { xp: -100 }), on = pick({ yp: 0 }, { yp: 0 }, { xp: 0 });
   scenes.forEach((s, i) => { const f = isFull(s); if (!i) { if (f) b.set(off); return; } if (f === isFull(scenes[i - 1])) return; if (s.change === "burn") b.to(s.s, 0.001, f ? off : on); else { b.to(s.s - MOVE * 0.55, MOVE, f ? off : on, "heavy"); sfx(s.s - 0.05, "whoosh_soft", 0.26); } });
   film.burns.forEach((x) => sfx(x.t, "whoosh-1", 0.34));
 
