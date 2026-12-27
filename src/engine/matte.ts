@@ -319,7 +319,7 @@ export async function cutOut(
     z = Math.min(1, 512 / short),
     mw = by32(base.w * z),
     mh = by32(base.h * z),
-    { s, ep } = await open();
+    { s } = await open();
   const all = windows.reduce((n, w) => n + Math.round((w.e - w.s) * FPS), 0);
   let done = 0;
   const parts: Cutout["parts"] = [];
@@ -421,6 +421,5 @@ export async function cutOut(
   } finally {
     await s.release().catch(() => {});
   }
-  void ep;
   return { rect, parts };
 }

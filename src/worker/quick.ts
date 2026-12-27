@@ -9,15 +9,13 @@ import { analyse } from "@/engine/analyse";
 import { ffmpeg, readPcm, SAFE_INPUT } from "@/engine/ff";
 import type { EditPlan } from "@/engine/plan";
 import { probe } from "@/engine/probe";
-import { style as findStyle } from "@/engine/styles";
 import type { Asset } from "@/generated/prisma/client";
 import { hold, NotEnoughCredits } from "@/lib/credits";
-import { db, parse } from "@/lib/db";
+import { db } from "@/lib/db";
 import { env } from "@/lib/env";
 import {
   briefOf,
   changesSoFar,
-  loadAnalysis,
   nextChangeCost,
   nextStep,
   notes,
@@ -25,7 +23,6 @@ import {
   planContext,
   roundAssets,
   say,
-  spoken,
   type Stored,
   stylesFor,
 } from "@/lib/flow";

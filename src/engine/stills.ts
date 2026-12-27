@@ -124,8 +124,6 @@ export async function stills(
 /** One picture holding many. `width` is the width of each. */
 export async function sheet(files: string[], out: string, cols: number, width: number) {
   const n = files.length,
-    rows = Math.ceil(n / cols),
-    h = "ih*" + width + "/iw",
     args = files.flatMap((f) => ["-i", f]);
   const graph =
     files.map((_, i) => `[${i}:v]scale=${width}:-2,format=rgb24,setsar=1[p${i}]`).join(";") +
@@ -134,8 +132,6 @@ export async function sheet(files: string[], out: string, cols: number, width: n
       ? "[p0]copy[o]"
       : files.map((_, i) => `[p${i}]`).join("") +
         `xstack=inputs=${n}:fill=0x303030:layout=${files.map((_, i) => `${Array.from({ length: i % cols }, (_, c) => `w${c}`).join("+") || "0"}_${Array.from({ length: Math.floor(i / cols) }, (_, r) => `h${r * cols}`).join("+") || "0"}`).join("|")}[o]`);
-  void h;
-  void rows;
   await ffmpeg([...args, "-filter_complex", graph, "-map", "[o]", "-frames:v", "1", "-update", "1", "-q:v", "3", out], {
     timeout: 60,
   });

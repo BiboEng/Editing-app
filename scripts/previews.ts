@@ -663,16 +663,14 @@ export async function previewOf(id: string): Promise<{ plan: EditPlan; words: Sp
     script: talk ? null : lines,
     keep: [{ from: 0, to: words.length - 1 }],
     pace: "natural",
-    scenes: p
-      .rows(at)
-      .map(([kind, line, lead, key, graphic]) => ({
-        kind,
-        at: starts[line - 1],
-        lead: lead ?? null,
-        key: key ?? null,
-        graphic: graphic ?? null,
-        change: "auto",
-      })),
+    scenes: p.rows(at).map(([kind, line, lead, key, graphic]) => ({
+      kind,
+      at: starts[line - 1],
+      lead: lead ?? null,
+      key: key ?? null,
+      graphic: graphic ?? null,
+      change: "auto",
+    })),
     keywords: words
       .filter((w) =>
         ["mornings", "phone", "water", "line", "five", "daybook", "week", "friday", "short", "idea", "sunday"].includes(

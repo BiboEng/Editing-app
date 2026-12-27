@@ -1,4 +1,4 @@
-import { copyFileSync, mkdirSync, rmSync } from "node:fs";
+import { mkdirSync, rmSync } from "node:fs";
 import { join } from "node:path";
 import { writePlan, writeScript } from "@/ai/planner";
 import { ffmpeg } from "@/engine/ff";
@@ -20,7 +20,7 @@ export async function afterRender(projectId: string) {
   });
 }
 
-export async function makeRender(o: { renderId: string; styleId?: string }, jobId: string) {
+export async function makeRender(o: { renderId: string; styleId?: string }) {
   const r = await db.render.findUnique({
     where: { id: o.renderId },
     include: { version: { include: { video: { include: { project: true } } } } },
@@ -36,7 +36,6 @@ export async function makeRender(o: { renderId: string; styleId?: string }, jobI
     work = join(env.dataDir, "work", `render-${r.id}`),
     stop = new AbortController(),
     t0 = Date.now();
-  void jobId;
   if (r.state === "cancelled") {
     await giveBack(r.id, "Cancelled, credits returned");
     await afterRender(project.id);
@@ -214,4 +213,3 @@ export async function makeRender(o: { renderId: string; styleId?: string }, jobI
   }
   await afterRender(project.id);
 }
-void copyFileSync;

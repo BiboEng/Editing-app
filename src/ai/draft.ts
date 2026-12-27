@@ -210,16 +210,14 @@ export function toPlan(d: Draft, c: PlanContext): EditPlan {
       .map((k) => (Array.isArray(k) ? { from: w(k[0]), to: w(k[1]) } : { from: w(k.from), to: w(k.to) }))
       .map((k) => (k.from <= k.to ? k : { from: k.to, to: k.from }))
       .slice(0, 80),
-    scenes: d.scenes
-      .slice(0, 40)
-      .map((s) => ({
-        kind: str(s.kind, 24) ?? c.style.defaultScene,
-        at: w(s.at),
-        lead: str(s.lead, 60),
-        key: str(s.key, 34),
-        graphic: fillGraphic(s.graphic),
-        change: s.change === "burn" ? ("burn" as const) : s.change === "soft" ? ("soft" as const) : ("auto" as const),
-      })),
+    scenes: d.scenes.slice(0, 40).map((s) => ({
+      kind: str(s.kind, 24) ?? c.style.defaultScene,
+      at: w(s.at),
+      lead: str(s.lead, 60),
+      key: str(s.key, 34),
+      graphic: fillGraphic(s.graphic),
+      change: s.change === "burn" ? ("burn" as const) : s.change === "soft" ? ("soft" as const) : ("auto" as const),
+    })),
     keywords: [...new Set((d.keywords ?? []).map(w))].slice(0, 60),
     fixes: some(
       (d.fixes ?? []).map((f) => {

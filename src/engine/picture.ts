@@ -1,7 +1,7 @@
 // Cuts the footage for one film: the edited picture, a soft copy for backgrounds, extra clips and the speaker's cutout.
 import { join } from "node:path";
 import type { Box } from "./faces";
-import { FFMPEG, ffmpeg, type RunOptions, SAFE_INPUT } from "./ff";
+import { ffmpeg, type RunOptions, SAFE_INPUT } from "./ff";
 import type { Asset, Film, Shot } from "./film";
 import { type Aspect, FPS, SIZES } from "./plan";
 
@@ -362,4 +362,3 @@ export function mainFace(base: Base, shots: Shot[]): Rect | null {
   };
   return { x: m("x"), y: m("y"), w: m("w"), h: m("h") };
 }
-void FFMPEG;

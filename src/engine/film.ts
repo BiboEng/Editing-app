@@ -287,7 +287,7 @@ export function makeFilm(
     };
   });
 
-  const burns = placeBurns(scenes, rules, plan);
+  const burns = placeBurns(scenes, rules);
   return {
     style: rules.id,
     aspect,
@@ -300,7 +300,7 @@ export function makeFilm(
     shots,
     words: film,
     scenes,
-    captions: captionLines(film, scenes, jumps, rules.caption),
+    captions: captionLines(film, scenes, rules.caption),
     burns,
     jumps,
   };
@@ -368,7 +368,6 @@ function timeGraphic(
 export function captionLines(
   words: FilmWord[],
   scenes: FilmScene[],
-  jumps: number[],
   rule: StyleRules["caption"] = { words: 3, chars: 18 },
 ): CaptionLine[] {
   const lines: CaptionLine[] = [],
@@ -429,13 +428,12 @@ export function captionLines(
     l.s = Math.max(0, l.s - 0.03);
     l.e = Math.min(next ? next.s - 0.03 : l.e + 0.5, l.e + 0.5, Math.max(end, l.e));
   });
-  void jumps;
   return lines;
 }
 
 const BURN_CLIPS = ["burn-44", "burn-20", "burn-37", "burn-02", "burn-33", "burn-40", "burn-43"];
 /** Burns sit on scene changes: the ones the plan asks for first, then a few at even spacing if the style wants them. */
-function placeBurns(scenes: FilmScene[], rules: StyleRules, plan: EditPlan): Burn[] {
+function placeBurns(scenes: FilmScene[], rules: StyleRules): Burn[] {
   const b = rules.burns;
   if (!b?.max) {
     for (const s of scenes) if (s.change === "burn") s.change = "soft";
@@ -454,7 +452,6 @@ function placeBurns(scenes: FilmScene[], rules: StyleRules, plan: EditPlan): Bur
   }
   want.sort((x, y) => x.s - y.s);
   for (const s of scenes) if (s.change === "burn" && !want.includes(s)) s.change = "soft";
-  void plan;
   return want.slice(0, clips.length).map((s, k) => {
     s.change = "burn";
     return { t: s.s, clip: clips[k % clips.length]! };

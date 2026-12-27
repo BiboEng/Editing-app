@@ -1,6 +1,5 @@
 // The background worker. Runs beside the website as its own process and does everything slow: listening to uploads,
 // asking the AI, and making videos. Quick jobs have their own lane, so an answer never waits behind a render.
-import { rmSync } from "node:fs";
 import type { Job } from "@/generated/prisma/client";
 import { AiFailed, AiNotConnected } from "@/ai/openrouter";
 import { giveBack } from "@/lib/credits";
@@ -37,7 +36,7 @@ async function run(job: Job) {
     else if (job.type === "understand") await understandProject(job.projectId, p);
     else if (job.type === "suggest") await suggest(job.projectId);
     else if (job.type === "change") await change(job.projectId, { videoId: p.videoId!, request: p.request! });
-    else if (job.type === "render") await makeRender({ renderId: p.renderId!, styleId: p.styleId }, job.id);
+    else if (job.type === "render") await makeRender({ renderId: p.renderId!, styleId: p.styleId });
     await finish(job.id);
     console.log(`[worker] ${job.type} done in ${((Date.now() - t0) / 1000).toFixed(1)}s`);
   } catch (e) {
@@ -139,7 +138,6 @@ process.on("message", (m) => {
   }
 });
 process.on("unhandledRejection", (e) => console.error("[worker] unhandled", e));
-void rmSync;
 
 // Anything this machine was in the middle of when it stopped is picked up again straight away.
 await db.job.updateMany({

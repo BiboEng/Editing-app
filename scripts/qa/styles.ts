@@ -3,7 +3,7 @@
 import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { basename, join, resolve } from "node:path";
-import { draftSchema, repair, toPlan, planProblems } from "../../src/ai/draft";
+import { draftSchema, repair, toPlan } from "../../src/ai/draft";
 import { styleDoc } from "../../src/ai/planner";
 import { type Analysis, analyse } from "../../src/engine/analyse";
 import { makeVideo } from "../../src/engine/make";
@@ -110,7 +110,6 @@ for (const id of ids) {
     plan = repair(toPlan(draft, ctx), ctx);
   if (opt("variant")) plan.look.variant = opt("variant");
   if (opt("size")) plan.captions.size = Number(opt("size"));
-  void planProblems;
   const times = (film: { scenes: { s: number; e: number }[]; seconds: number }) =>
     opt("at") ? opt("at")!.split(",").map(Number) : stillTimes(film, n);
   await Promise.all(

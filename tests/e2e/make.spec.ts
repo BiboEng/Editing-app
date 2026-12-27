@@ -1,6 +1,6 @@
-// The whole way through: sign up, upload, questions, style, render, a change, all three shapes, download.
+// The whole way through: sign up, questions, style, render, a change, all three shapes, download.
 import { expect, test } from "@playwright/test";
-import { answer, credits, log, person, probe, say, TALK, upload, watch } from "./helpers";
+import { answer, credits, log, person, probe, say, TALK, watch } from "./helpers";
 
 test("a talking video, from sign up to three finished shapes", async ({ page, context }) => {
   test.setTimeout(25 * 60_000);
@@ -45,13 +45,8 @@ test("a talking video, from sign up to three finished shapes", async ({ page, co
   const back = await context.newPage(),
     more = watch(back);
   await back.goto(url);
-  const card = back
-      .getByRole("region")
-      .filter({ has: back.locator("video, [aria-live]") })
-      .last(),
-    film = (shape: string) => back.locator(`video[aria-label$=", ${shape}"]`);
+  const film = (shape: string) => back.locator(`video[aria-label$=", ${shape}"]`);
   await expect(film("vertical")).toBeVisible({ timeout: 9 * 60_000 });
-  void card;
   // It plays, and it is what it says it is.
   await film("vertical").evaluate(async (v: HTMLVideoElement) => {
     v.muted = true;

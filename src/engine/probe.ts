@@ -1,5 +1,5 @@
 // What a file really is. The name and type the browser sends are never trusted.
-import { FFMPEG, FfError, ffmpeg, ffprobeJson, SAFE_INPUT } from "./ff";
+import { FfError, ffmpeg, ffprobeJson, SAFE_INPUT } from "./ff";
 
 export interface MediaInfo {
   kind: "video" | "audio";
@@ -114,4 +114,3 @@ async function countSeconds(file: string) {
   }).catch(() => {});
   return last;
 }
-void FFMPEG;

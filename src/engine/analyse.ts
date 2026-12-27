@@ -4,7 +4,7 @@ import type { Asset } from "./film";
 import type { RunOptions } from "./ff";
 import { hairAbove } from "./matte";
 import type { MediaInfo } from "./probe";
-import { activity, quietRuns } from "./sound";
+import { quietRuns } from "./sound";
 import { type TimedWord, transcribe } from "./transcribe";
 
 export interface Analysis {
@@ -55,4 +55,3 @@ export async function analyse(
     confidence: t?.confidence ?? 0,
   };
 }
-void activity;
