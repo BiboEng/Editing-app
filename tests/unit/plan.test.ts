@@ -31,6 +31,10 @@ describe("the 31 styles", () => {
   it("are all here, and no others", () => { expect([...styles().keys()].sort()).toEqual([...ALL].sort()); });
   it.each(ALL)("%s has its files", (id) => { const s = style(id), dir = join("templates", id); expect(existsSync(join(dir, "style.js"))).toBe(true); expect(existsSync(join(dir, "style.css"))).toBe(true); for (const a of s.assets) expect(existsSync(a.startsWith("_kit/") ? join("templates", a) : join(dir, a)), a).toBe(true); expect(s.scenes[s.defaultScene]).toBeTruthy(); expect(s.about.length).toBeLessThanOrEqual(140); expect(previews, "a preview plan").toContain(`"${id}": {`); });
   it("only name icons that exist", () => { for (const s of styles().values()) for (const i of s.icons) expect(findIcon(i), `${s.id}: ${i}`).toBeTruthy(); });
+  it("never reuse a class name the shared graphics rely on", () => {
+    const made = (t: string) => new Set([...t.matchAll(/["'`](?:div|span|i|b|p|h3|img)((?:\.[\w-]+)+)["'`]/g)].flatMap((m) => m[1]!.split(".").filter(Boolean))), kit = made(readFileSync("templates/_kit/graphics.js", "utf8")), inner = new Set([...kit].filter((c) => !c.startsWith("g-"))); for (const m of readFileSync("templates/_kit/kit.css", "utf8").matchAll(/\.g-[\w-]+[^{},]*?\s\.([\w-]+)/g)) inner.add(m[1]!);
+    for (const id of ALL) expect([...made(readFileSync(`templates/${id}/style.js`, "utf8"))].filter((c) => inner.has(c) && c !== "fill"), id).toEqual([]);
+  });
   it("have no leftover template folders", () => { expect(readdirSync("templates").filter((d) => d !== "_kit").sort()).toEqual([...ALL].sort()); });
 });
 

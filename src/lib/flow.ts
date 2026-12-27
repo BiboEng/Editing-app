@@ -5,7 +5,7 @@ import type { TimedWord } from "@/engine/transcribe";
 import type { Asset as FilmAsset } from "@/engine/film";
 import { type InputKind, type Style, styles } from "@/engine/styles";
 import type { Aspect, SpokenWord } from "@/engine/plan";
-import { changeCost, creditsFor, hold } from "./credits";
+import { changeCost, creditsFor, giveBack, hold } from "./credits";
 import { db, parse, type Tx } from "./db";
 import { Problem } from "./http-errors";
 import { enqueue } from "./jobs";
@@ -144,10 +144,11 @@ export async function retryRender(userId: string, renderId: string) {
   });
 }
 
-/** Stop a render the person no longer wants. The worker notices and returns the credits. */
+/** Stop a render the person no longer wants. The credits go back at once; the worker notices within a second and stops drawing. */
 export async function cancel(userId: string, renderId: string) {
   const r = await db.render.findFirst({ where: { id: renderId, version: { video: { project: { userId } } } }, include: { version: { include: { video: true } } } }); if (!r) throw new Problem(404, "We couldn't find that video.", "not_found");
-  await db.render.updateMany({ where: { id: renderId, state: { in: ["queued", "working"] } }, data: { state: "cancelled", finishedAt: new Date(), stage: null } });
+  const stopped = await db.render.updateMany({ where: { id: renderId, state: { in: ["queued", "working"] } }, data: { state: "cancelled", finishedAt: new Date(), stage: null } });
+  if (stopped.count) await giveBack(renderId, "Stopped, credits returned");
   return r;
 }
 

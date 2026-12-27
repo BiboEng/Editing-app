@@ -6,7 +6,7 @@ import { checkFilm, checkTimes } from "./browser";
 import { compose, type Media } from "./compose";
 import { ffmpeg, ffprobeJson } from "./ff";
 import { type Asset, type Film, makeFilm } from "./film";
-import { cutOut, emptyRoom, mergeWindows } from "./matte";
+import { cutGiven, cutOut, emptyRoom, mergeWindows } from "./matte";
 import { cutBackdrop, cutBase, cutClip, isLight, mainFace, softCopy, still } from "./picture";
 import { type Aspect, type EditPlan, SIZES, type SpokenWord } from "./plan";
 import { drawFilm } from "./render";
@@ -33,7 +33,7 @@ export async function makeVideo(o: MakeOptions): Promise<MakeResult> {
       : !pictures && st.layers.backdrop && footage.length ? cutBackdrop(film, footage, work, { whole: st.layers.backdrop === "whole", signal, grade: st.grade, onProgress: (f) => say("cutting", f * 0.9) }) : null,
     cutVoice(film, assets, work, { signal }),
   ]));
-  const media: Media = { base, soft: null, room: null, portrait: null, cut: null, clips: {}, face: base ? mainFace(base, film.shots) : null, light: base ? await isLight(base, { signal }) : false };
+  const media: Media = { base, soft: null, room: null, portrait: null, cut: null, clips: {}, face: base ? mainFace(base, film.shots) : null, light: base ? await isLight(base, { signal }) : false, hair: Math.max(0, ...film.shots.map((s) => by.get(s.asset)?.hair ?? 0.34)) };
   await clock("cut", async () => {
     if (base && st.layers.soft && !st.layers.cut) media.soft = await softCopy(base, film, work, { signal });
     if (base && st.layers.portrait && media.face) { const f = media.face, q = Math.min(base.w, base.h, f.h * 2.3), x = Math.min(base.w - q, Math.max(0, f.x + f.w / 2 - q / 2)), y = Math.min(base.h - q, Math.max(0, f.y + f.h * 0.52 - q / 2)); media.portrait = join(work, "portrait.jpg"); await still(base, film.seconds * 0.4, media.portrait, `crop=${Math.floor(q)}:${Math.floor(q)}:${Math.floor(x)}:${Math.floor(y)},scale=700:700`); }
@@ -46,8 +46,10 @@ export async function makeVideo(o: MakeOptions): Promise<MakeResult> {
   if (base && st.layers.cut) {
     say("cutout");
     const wins = o.stillsAt ? mergeWindows(o.stillsAt(film).map((t) => ({ s: t - 0.14, e: t + 0.12 })), film.seconds, 0) : mergeWindows(film.scenes.filter((s) => !st.layers.cutScenes || st.layers.cutScenes.includes(s.kind)).map((s) => ({ s: s.s - 0.7, e: s.e + 0.7 })), film.seconds);
-    if (wins.length) media.room = await clock("cutout", () => emptyRoom(base, film.seconds, work, { signal }));
-    if (wins.length) media.cut = await clock("cutout", () => cutOut(base, wins, st.layers.cut!, work, { signal, onFrame: (d, n) => say("cutout", d / n) }));
+    const own = film.shots.every((s) => by.get(s.asset)?.mask && by.get(s.asset)?.room), as = async (k: "mask" | "room") => { const d = join(work, k); mkdirSync(d, { recursive: true }); return cutBase(film, assets.map((a) => (a[k] ? { ...a, path: a[k]!, hdr: false } : a)), d, { signal }); };
+    if (wins.length && own) await clock("cutout", async () => { const [m, r] = await Promise.all([as("mask"), as("room")]), file = join(work, "room.jpg"); await still(r, 0.1, file, "null"); media.room = { file, w: base.w, h: base.h }; media.cut = await cutGiven(base, m, wins, st.layers.cut!, work, { signal }); });
+    if (wins.length && !own) media.room = await clock("cutout", () => emptyRoom(base, film.seconds, work, { signal }));
+    if (wins.length && !own) media.cut = await clock("cutout", () => cutOut(base, wins, st.layers.cut!, work, { signal, onFrame: (d, n) => say("cutout", d / n) }));
   }
 
   say("building");

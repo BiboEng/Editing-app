@@ -16,7 +16,7 @@ test("the server refuses them too", async ({ page }) => {
 
 test("a voice recording gets styles that need no camera", async ({ page }) => {
   const errors = watch(page); await join(page); await page.goto("/"); await upload(page, VOICE); await say(page, "A short fable for YouTube"); await answer(page, () => "You decide"); await expect(log(page).locator("ul").last().getByRole("button")).toHaveCount(3);
-  await page.getByRole("button", { name: "Browse more styles" }).click(); const all = page.getByRole("dialog"); await expect(all).toBeVisible(); await expect(all.locator("[data-style]")).toHaveCount(31); expect(errors).toEqual([]);
+  await page.getByRole("button", { name: "Browse more styles" }).click(); const all = page.getByRole("dialog"); await expect(all).toBeVisible(); await expect(all.getByRole("listitem")).toHaveCount(31); expect(errors).toEqual([]);
 });
 
 test("several files: asks whether to combine them, and prices both answers", async ({ page }) => {

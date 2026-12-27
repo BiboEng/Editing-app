@@ -10,6 +10,10 @@ export interface Asset {
   /** What it is used for: someone talking, a screen recording, other footage, or only a voice. */
   role: "talk" | "screen" | "broll" | "voice";
   faces: FaceAt[]; quiet: Quiet[];
+  /** How far the hair rises above the face, as a part of the face's height. */
+  hair?: number | null;
+  /** For drawn people only: a mask and an empty room with the same size and timing as the clip. */
+  mask?: string; room?: string;
 }
 
 export interface StyleRules {

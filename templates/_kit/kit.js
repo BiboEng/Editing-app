@@ -155,7 +155,8 @@ class Cam {
 /** Where the face is on screen, or null when no speaker is showing. The top of the head sits above the face box. */
 const hidden = [], covered = (a, b) => hidden.push([a, b]);
 const faceAt = (t) => { if (hidden.some(([a, b]) => t >= a && t <= b)) return null; for (const c of cams) { const n = byEl.get(c.box); if ((c.o.cut && !c.o.free) || c.o.quiet || !c.views.length || (n && (!n.on(t) || n.val("o", t) < 0.3))) continue; const s = c.at(t), f = s.face; if (!f) return null; const x = Math.max(f.x, s.rect.x), y = Math.max(f.y, s.rect.y), r = Math.min(f.x + f.w, s.rect.x + s.rect.w), b = Math.min(f.y + f.h, s.rect.y + s.rect.h); if (r > x && b > y) return { x, y, w: r - x, h: b - y, full: f }; } return null; };
-const hairTop = (f) => f.y - f.h * 0.34;
+/** The top of the hair, measured from the footage when it was read. */
+const HAIR = Math.max(0.3, (film.base && film.base.hair) || 0.34) + 0.02, hairTop = (f) => f.y - f.h * HAIR;
 /**
  * Free room for words around the face in a view: above the head if there is enough, else below the chin, and on wide
  * video the larger side. `min` is the height (or width, when wide) the words need.

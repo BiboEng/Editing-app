@@ -4,7 +4,7 @@ import { emptyBrief, type FileNote } from "@/ai/brief";
 import { styles } from "@/engine/styles";
 import { balance, grantSignup } from "@/lib/credits";
 import { db } from "@/lib/db";
-import { firstShape, make, own, stylesFor } from "@/lib/flow";
+import { cancel, firstShape, make, own, retryRender, stylesFor } from "@/lib/flow";
 
 let n = 0; const person = async () => { const id = `f${Date.now()}${n++}`; await db.user.create({ data: { id, name: "Test", email: `${id}@example.test` } }); await grantSignup(id); return id; };
 const ready = async (userId: string, seconds = 30) => { const p = await db.project.create({ data: { userId, state: "ready", styleId: "clean-grey-explainer" } }); const a = await db.asset.create({ data: { userId, projectId: p.id, name: "a.mp3", key: "x", kind: "audio", bytes: 1, seconds, hasAudio: true, state: "ready" } }); await db.project.update({ where: { id: p.id }, data: { brief: JSON.stringify({ ...emptyBrief(), round: [a.id] }) } }); return p.id; };
@@ -16,6 +16,9 @@ describe("Make my video", () => {
   });
   it("leaves the project as it was when there are not enough credits", async () => {
     const me = await person(), p = await ready(me, 60 * 11); await expect(make(p, me)).rejects.toThrow(/credit/); expect((await db.project.findUniqueOrThrow({ where: { id: p } })).state).toBe("ready"); expect(await balance(me)).toBe(10); expect(await db.render.count({ where: { version: { video: { projectId: p } } } })).toBe(0);
+  });
+  it("gives the credits back the moment it is stopped, once", async () => {
+    const me = await person(), p = await ready(me, 70); await make(p, me); const r = await db.render.findFirstOrThrow({ where: { version: { video: { projectId: p } } } }); expect(await balance(me)).toBe(8); await Promise.all([cancel(me, r.id), cancel(me, r.id)]); expect(await balance(me)).toBe(10); await retryRender(me, r.id); expect(await balance(me)).toBe(8);
   });
   it("does not open somebody else's project", async () => { const p = await ready(await person()), other = await person(); await expect(own(p, other)).rejects.toThrow(/find/); await expect(make(p, other)).rejects.toThrow(/find/); });
 });

@@ -8,5 +8,5 @@
 .big-word-app-cards .key{font-weight:760;letter-spacing:-.06em;line-height:.98;text-shadow:0 4px 26px rgba(0,0,0,.45)}
 .big-word-app-cards .brk{position:absolute;width:64px;height:64px;border:6px solid #fff;z-index:31}
 .big-word-app-cards .app{position:absolute;border-radius:36px;background:linear-gradient(165deg,#3b322b,#17120f 60%);box-shadow:inset 0 0 0 2px rgba(251,240,220,.28),inset 0 14px 24px rgba(255,255,255,.1),0 18px 40px rgba(0,0,0,.42);display:grid;place-items:center;z-index:28;color:#fff}
-.big-word-app-cards .sq{position:absolute;background:linear-gradient(160deg,#fffaf0,#f0e2c8);box-shadow:0 20px 44px rgba(0,0,0,.4);z-index:27}
+.big-word-app-cards .mover{position:absolute;background:linear-gradient(160deg,#fffaf0,#f0e2c8);box-shadow:0 20px 44px rgba(0,0,0,.4);z-index:27}
 .big-word-app-cards .vig{background:radial-gradient(90% 70% at 50% 45%,transparent 55%,rgba(0,0,0,.42));z-index:50}

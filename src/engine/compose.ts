@@ -22,7 +22,7 @@ const FONTS: Record<string, { file: string; weight?: string; style?: string; as?
   "Montserrat": { file: "Montserrat-Variable.ttf", weight: "100 900" }, "DM Serif Display": { file: "DMSerifDisplay-Italic.ttf", style: "italic" }, "Alex Brush": { file: "AlexBrush-Regular.ttf" }, "Bodoni Moda": { file: "BodoniModa-Variable.ttf", weight: "400 900" }, "Anton": { file: "Anton-Regular.ttf" },
 };
 
-export interface Media { base: Base | null; soft: Layer | null; room: Layer | null; portrait: string | null; cut: Cutout | null; clips: Record<string, Layer & { s: number; e: number }>; face: Rect | null; light: boolean }
+export interface Media { base: Base | null; soft: Layer | null; room: Layer | null; portrait: string | null; cut: Cutout | null; clips: Record<string, Layer & { s: number; e: number }>; face: Rect | null; light: boolean; hair: number }
 
 const json = (v: unknown) => JSON.stringify(v).replace(/[<>&\u2028\u2029]/g, (c) => `\\u${c.charCodeAt(0).toString(16).padStart(4, "0")}`);
 const T = (n: number) => String(+n.toFixed(5));
@@ -50,7 +50,7 @@ export function compose(dir: string, film: Film, plan: EditPlan, style: Style, m
 
   const data = {
     ...film, icons: iconsFor(names(film.scenes), style.icons), clips: Object.fromEntries(Object.entries(media.clips).map(([k, c]) => [k, { w: c.w, h: c.h }])),
-    base: media.base ? { w: media.base.w, h: media.base.h, faces: media.base.faces, boxes: media.base.boxes, face: media.face, light: media.light } : null,
+    base: media.base ? { w: media.base.w, h: media.base.h, faces: media.base.faces, boxes: media.base.boxes, face: media.face, light: media.light, hair: +media.hair.toFixed(3) } : null,
     cut: media.cut ? { rect: media.cut.rect, parts: media.cut.parts.map((p) => ({ s: p.s, e: p.e })) } : null, soft: !!media.soft,
     look: { accent: plan.look.accent ?? style.accent, custom: !!plan.look.accent, variant: plan.look.variant ?? style.variants[0]?.id ?? null, captions: plan.captions }, title: plan.title,
   };

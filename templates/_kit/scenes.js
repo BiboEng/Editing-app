@@ -38,7 +38,7 @@ K.lockup = (parent, s, o) => {
 /** The spoken words of a scene as large type, a few at a time, each on its moment. Returns the groups. */
 K.say = (parent, s, o) => {
   const ws = film.words.slice(s.words[0], s.words[1] + 1), groups = [], kw = s.key ? split(s.key).map(flat) : [], per = o.per || 9, r = o.rect; let cur = [];
-  ws.forEach((w) => { const p = cur.at(-1); if (p && (cur.length >= per || (w.s - p.e > 0.55 && cur.length > 2) || (/[.?!]$/.test(p.text) && cur.length > 2))) { groups.push(cur); cur = []; } cur.push(w); }); if (cur.length) { if (groups.length && cur.length < 3) groups.at(-1).push(...cur); else groups.push(cur); }
+  ws.forEach((w) => { const p = cur.at(-1); if (p && (cur.length >= per || (w.s - p.e > 0.55 && cur.length > 2) || (/[.?!]$/.test(p.text) && cur.length > 1))) { groups.push(cur); cur = []; } cur.push(w); }); if (cur.length) { if (groups.length && cur.length < 3 && !/[.?!]$/.test(groups.at(-1).at(-1).text)) groups.at(-1).push(...cur); else groups.push(cur); }
   const q = (K.shown[s.id] ||= new Set()); ws.forEach((w) => q.add(flat(w.text)));
   return groups.map((g, k) => {
     const a = k ? g[0].s - 0.04 : s.s, z = groups[k + 1] ? groups[k + 1][0].s - 0.05 : s.e + (o.keep || 0), d = el(parent, "div.say" + (o.cls ? "." + o.cls : ""), { at: { x: r.x, y: r.y, w: r.w }, audit: "caption" }); d.style.textAlign = o.align || "center";

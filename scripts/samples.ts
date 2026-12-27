@@ -8,11 +8,16 @@ import puppeteer from "puppeteer";
 import { chromePath } from "../src/engine/browser";
 import { FFMPEG } from "../src/engine/ff";
 
-export const SAMPLES: Record<string, { page: string; w: number; h: number; seconds: number }> = {
+export const SAMPLES: Record<string, { page: string; w: number; h: number; seconds: number; still?: boolean }> = {
   screen: { page: "screen.html", w: 1600, h: 900, seconds: 18 },
   footage: { page: "footage.html", w: 1080, h: 1920, seconds: 16 },
   presenter: { page: "presenter.html", w: 1080, h: 1440, seconds: 15 },
   "presenter-wide": { page: "presenter.html?wide", w: 1920, h: 1080, seconds: 15 },
+  // The exact mask of the drawn person, and the room without them.
+  "presenter-mask": { page: "presenter.html?mask", w: 1080, h: 1440, seconds: 15 },
+  "presenter-wide-mask": { page: "presenter.html?wide&mask", w: 1920, h: 1080, seconds: 15 },
+  "presenter-room": { page: "presenter.html?room", w: 1080, h: 1440, seconds: 15, still: true },
+  "presenter-wide-room": { page: "presenter.html?wide&room", w: 1920, h: 1080, seconds: 15, still: true },
 };
 const OUT = resolve("data/samples");
 /** Where a sample is, recording it first if needed. */
@@ -22,7 +27,7 @@ export async function sample(name: keyof typeof SAMPLES & string, again = false)
   try {
     const [file, query] = s.page.split("?"), url = pathToFileURL(resolve("samples", file!)).href + (query ? `?${query}` : ""), pages = await Promise.all(Array.from({ length: lanes }, async () => { const p = await b.newPage(); await p.setViewport({ width: s.w, height: s.h }); await p.goto(url); await p.evaluate(async () => { await document.fonts.ready; await (window as any).ready; }); return p; }));
     const ff = spawn(FFMPEG, ["-v", "error", "-y", "-f", "image2pipe", "-framerate", "30", "-c:v", "mjpeg", "-i", "-", "-c:v", "libx264", "-pix_fmt", "yuv420p", "-crf", "16", "-preset", "fast", "-g", "30", "-movflags", "+faststart", out], { stdio: ["pipe", "inherit", "inherit"] }), done = new Promise<void>((ok, no) => ff.on("close", (c) => (c ? no(new Error("ffmpeg failed")) : ok())));
-    const shot = async (k: number) => { const p = pages[k % lanes]!; await p.evaluate((t) => (window as any).at(t), k / 30); return p.screenshot({ type: "jpeg", quality: 94 }); };
+    let one: Uint8Array | null = null; const shot = async (k: number) => { if (s.still && one) return one; const p = pages[k % lanes]!; await p.evaluate((t) => (window as any).at(t), k / 30); const f = await p.screenshot({ type: "jpeg", quality: 94 }); if (s.still) one = f; return f; };
     for (let k = 0; k < n; k += lanes) for (const f of await Promise.all(Array.from({ length: Math.min(lanes, n - k) }, (_, i) => shot(k + i)))) if (!ff.stdin.write(f)) await new Promise((r) => ff.stdin.once("drain", r));
     ff.stdin.end(); await done; return out;
   } finally { await b.close(); }

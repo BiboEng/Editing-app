@@ -48,7 +48,9 @@ function run(bin: string, args: string[], o: RunOptions & { capture?: boolean; o
     p.on("close", (code) => finish(() => (code === 0 ? resolve({ out: Buffer.concat(out), err }) : reject(new FfError(`${bin.split(/[\\/]/).pop()} failed`, err.trim().split("\n").slice(-6).join("\n"))))));
     if (o.input && p.stdin) {
       const stdin = p.stdin; stdin.on("error", () => {});
-      (async () => { for await (const chunk of o.input!) { last = Date.now(); if (done) return; if (!stdin.write(chunk)) await new Promise((r) => { stdin.once("drain", r); stdin.once("close", r); }); } stdin.end(); })().catch((e) => { kill(String(e)); });
+      // Leaving the loop ends the source too, so whatever feeds it is stopped once ffmpeg has all it wants.
+      const room = () => new Promise<void>((ok) => { const go = () => { stdin.off("drain", go); stdin.off("close", go); ok(); }; stdin.once("drain", go); stdin.once("close", go); if (stdin.destroyed || done) go(); });
+      (async () => { for await (const chunk of o.input!) { last = Date.now(); if (done || stdin.destroyed) return; if (!stdin.write(chunk)) await room(); if (done || stdin.destroyed) return; } stdin.end(); })().catch((e) => { kill(String(e)); });
     }
   });
 }
