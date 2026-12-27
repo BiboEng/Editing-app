@@ -1,7 +1,152 @@
 # Reels site
 
-A website that edits short videos in 31 styles. Upload a clip, answer a few questions, pick a style, get a finished MP4.
+A website that edits videos. You upload a clip, answer a few questions in a chat, pick one of 31 styles and get a finished MP4 in three shapes.
 
-Work in progress. Setup steps will be added as each part lands.
+The styles are new templates written after [reels-edit](https://github.com/ryansimmpson/reels-edit) by Ryan Simpson (MIT). Nothing here runs Claude Code: the AI writes a small JSON plan, the server checks it, and code turns it into a video.
 
-The styles are based on [reels-edit](https://github.com/ryansimmpson/reels-edit) by ryansimmpson (MIT), pinned to commit `efac437`.
+## Start it
+
+You need [Node 22.19 or newer](https://nodejs.org), [ffmpeg](https://ffmpeg.org) and an [OpenRouter key](https://openrouter.ai/keys).
+
+```
+npm start
+```
+
+The first run takes a few minutes. It installs the packages, writes `.env`, downloads the video browser and three models (about 700 MB), prepares the database and builds the site. After that it starts in seconds. Put your key in `.env` on the line `OPENROUTER_API_KEY=`, start again, and open <http://localhost:3000>.
+
+`npm run dev` does the same with live reload. `npm run setup` prepares everything and stops.
+
+**ffmpeg on Windows with Smart App Control:** use a release build such as [gyan.dev's](https://www.gyan.dev/ffmpeg/builds/). Nightly builds are blocked because few people have run them.
+
+## How a video is made
+
+```
+upload > ffprobe > words with times > faces, pauses, footage > questions > style
+       > AI writes the plan (JSON) > check and repair > cut > cut out the person
+       > lay out > mix the sound > draw > join > check the file > MP4
+```
+
+- **The plan** (`src/engine/plan.ts`) is the only thing the AI controls. It holds cuts, scenes, captions, words, colours, graphics and sound. It points at spoken words by number, never at times, so it stays right when the cut changes. Anything that is not in the format is refused, and a number can only appear on screen if somebody said it.
+- **A change** such as "make the captions bigger" edits that plan and renders again. Earlier versions stay.
+- **Three shapes** come from the same plan. Each style lays itself out again for 9:16, 1:1 and 16:9, keeping the face and the captions inside the frame.
+- **Speech, faces and cutouts** run on your own machine: Parakeet (words, 25 European languages), YuNet (faces) and MODNet (removing backgrounds, on the processor or on a Windows graphics card). No Apple software is needed.
+- **AI** goes through OpenRouter, only from the server: Claude Haiku 5.5 for questions, plans and changes, Gemini 3.1 Flash-Lite when somebody has to look at the footage. Change the names in `.env`.
+- **Renders** run in a separate worker with a queue in the database. Closing the page changes nothing. If the worker stops halfway, the job starts again, and if a video fails the credits go back.
+
+## The 31 styles
+
+| Style | In reels-edit | Takes | First shape | Cutout |
+|---|---|---|---|---|
+| Best moments reel | `long-video-to-reels` | talking video | 9:16 | no |
+| Big word and app cards | `big-word-app-cards` | talking video | 9:16 | no |
+| Chrome serif | `chrome-serif-text` | talking video | 9:16 | yes |
+| Dark spotlight | `dark-spotlight-text` | talking video | 9:16 | yes |
+| Demo board | `demo-board-shorts` | talking video | 9:16 | no |
+| Giant text behind you | `giant-text-behind-head` | talking video | 9:16 | yes |
+| Glass graphics | `glass-ui-graphics` | talking video | 9:16 | yes |
+| Glowing keywords | `glowing-keywords` | talking video | 9:16 | yes |
+| Gradient backdrop | `gradient-backdrop-explainer` | talking video | 9:16 | yes |
+| Numbered list | `numbered-list-overlay` | talking video | 9:16 | no |
+| Paper pop-out | `paper-pop-out` | talking video | 9:16 | yes |
+| Scrapbook collage | `scrapbook-collage` | talking video | 9:16 | yes |
+| Split-screen whiteboard | `split-screen-whiteboard` | talking video | 9:16 | no |
+| Stacked words | `stacked-word-captions` | talking video | 9:16 | yes |
+| Video on top | `video-on-top-reaction` | talking video | 9:16 | no |
+| Podcast clip | `podcast-clip-styles` | talking video | 16:9 | no |
+| B-roll list | `faceless-broll-reel` | talking video, audio only, screen recording | 9:16 | no |
+| Clean grey explainer | `clean-grey-explainer` | talking video, audio only, screen recording | 9:16 | no |
+| Dreamy landscapes | `dreamy-landscape-explainer` | talking video, audio only, screen recording | 9:16 | no |
+| Feature news | `feature-news-reel` | talking video, audio only, screen recording | 9:16 | no |
+| Moving type | `narrated-motion-graphics` | talking video, audio only, screen recording | 16:9 | no |
+| Museum posters | `museum-poster-reel` | talking video, audio only, screen recording | 9:16 | no |
+| Paper cutouts | `paper-cutout-explainer` | talking video, audio only, screen recording | 9:16 | no |
+| Product demo | `saas-product-demo` | talking video, audio only, screen recording | 16:9 | no |
+| Product launch | `product-launch-promo` | talking video, audio only, screen recording | 9:16 | no |
+| Flower collage | `flower-collage-intro` | talking video | 16:9 | yes |
+| Full YouTube edit | `youtube-full-edit` | talking video, screen recording | 16:9 | no |
+| Hook intro | `youtube-hook-intro` | talking video | 16:9 | no |
+| Simple cuts | `youtube-simple-cuts` | talking video | 16:9 | no |
+| Split captions | `youtube-split-captions` | talking video | 16:9 | no |
+| Talk with cutaways | `youtube-broll-edit` | talking video | 16:9 | no |
+
+"Cutout" means the person is separated from the background, which is the slowest step. A style that works from a voice also takes a talking video, using only its sound, and silent footage, for which the AI writes short lines to put on screen.
+
+**Where they run.** All 31 run on Windows, where they were tested. Nothing in them is tied to Windows: on Linux the cutouts use the processor instead of the graphics card. Two were rendered on Ubuntu 26.04 as a check, one of them with a cutout, and came out the same. The other 29 use the same code but were not rendered there.
+
+## Settings
+
+Everything is in `.env`; `.env.example` explains each line. The ones you are most likely to change:
+
+| Name | What it does | At first |
+|---|---|---|
+| `OPENROUTER_API_KEY` | Questions, plans and changes. Without it the site opens but can't edit | empty |
+| `AI_PLAN_MODEL`, `AI_WATCH_MODEL` | Which models are used | Haiku 5.5, Gemini 3.1 Flash-Lite |
+| `APP_URL` | The address people use. Sign-in checks it | `http://localhost:3000` |
+| `SIGNUP_CREDITS`, `FREE_CHANGES` | Credits for new people, free changes per video | 10, 2 |
+| `MAX_UPLOAD_SECONDS` | Longest file | 120 |
+| `WORKER_CONCURRENCY`, `RENDER_WORKERS` | Videos at once, browser tabs per video | 1, 3 |
+
+## Credits
+
+One credit is one started minute of upload. The first two changes and the extra shapes are free, later changes cost one credit. Credits are held when a video starts, charged when it is finished and returned when it fails or is stopped. The ledger (`src/lib/credits.ts`) only ever adds rows, and each row has a key that can exist once, so nothing can be charged twice. There are no payments yet: "Buy credits" says "Coming soon".
+
+`npm run costs` lists the AI cost and the render time of every video, with averages for each style, so you can set prices.
+
+## Working on it
+
+| Where | What |
+|---|---|
+| `src/config/nav.ts` | The sidebar. Add a line and a page to add a feature |
+| `templates/<style>/` | One style: `style.json` (what it accepts), `style.css`, `style.js` (what moves) |
+| `templates/_kit/` | What the styles share: camera, captions, graphics, fonts, sounds |
+| `src/engine/` | Cutting, listening, cutouts, sound, drawing |
+| `src/ai/` | Prompts, the plan's repair rules, OpenRouter |
+| `src/lib/storage.ts` | Files, behind a small interface. Write a second class for S3 or R2 and pick it with `STORAGE_DRIVER` |
+| `src/worker/` | The background worker |
+
+**A new style** is a new folder in `templates/`. It shows up in the gallery by itself. Set `comingSoon` to a reason to show it greyed out.
+
+```
+npm test                 unit tests: credits, locks, plans, all 31 styles
+npm run test:e2e         browser tests: the whole journey, bad files, privacy (needs npm run build once)
+npm run previews         make the gallery films again
+npx tsx scripts/qa/styles.ts all --shapes 9:16,1:1,16:9     look at every style in every shape
+npx tsx scripts/qa/full.ts all --clip your-clip.mp4         render every style and measure the result
+```
+
+The browser tests use a stand-in for the AI, so they cost nothing. `E2E_REAL_AI=1 npm run test:e2e` uses your key.
+
+## Putting it online
+
+It needs a machine that stays on, not a serverless host: the worker runs for minutes and uses several processor cores. Start with 4 cores and 8 GB of memory.
+
+1. Install Node, ffmpeg and the libraries Chrome needs (`npx puppeteer browsers install chrome-headless-shell --install-deps` on Debian or Ubuntu).
+2. Set `APP_URL` to your https address and put the site behind a proxy such as Caddy or nginx. Allow uploads of 1 GB.
+3. Run `npm start` under systemd or in a container, with `data/` on a disk that is backed up. It holds the database and every video.
+4. Before strangers use it: add email confirmation and password reset (Better Auth supports both, but you need an email service), move files to cloud storage, and add a rule for deleting old files.
+
+SQLite is fine for one machine. For more than one, move to Postgres (Prisma supports it) and shared storage.
+
+## Where things stand (27 December 2026)
+
+**Tested and working**
+
+- Every one of the 31 styles has made one real 15-second video on Windows. Each file was measured for size, length, loudness and caption timing (typically 20 to 55 ms from the voice), and its frames were looked at.
+- Every style was laid out in 9:16, 1:1 and 16:9 and checked from still frames.
+- In a real browser: sign up, upload, questions, style suggestions, refusing long, broken and unsupported files, holding credits and returning them when a video fails, keeping people's files private, keyboard and phone use.
+- On Ubuntu: two finished videos, one with a cutout. The cutout was still using a faulty mask at that point. It has been fixed since, and checked on Windows only.
+
+**Not tested yet**
+
+- **The real AI.** There was no OpenRouter key, so questions, plans and changes ran against a stand-in that follows fixed rules.
+- **The whole journey through the website to a finished, downloaded video**, including a change request and the three shapes. The tests are written (`tests/e2e/make.spec.ts`, `tests/e2e/renders.spec.ts`) but have not passed yet.
+- A two-minute upload and 4K footage, all the way to a finished video.
+
+**Not finished**
+
+- Gallery films: 10 of 31. The others show their name instead.
+- Email confirmation, password reset and payments do not exist yet.
+
+## Licences
+
+See [NOTICE.md](NOTICE.md). Everything allows commercial use. One model, Parakeet, needs its credit to stay visible; the Settings page shows it.

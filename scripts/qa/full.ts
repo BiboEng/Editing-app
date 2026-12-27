@@ -33,8 +33,9 @@ const look = (f: string) =>
     .get(f)!;
 const flat = (s: string) => s.toLowerCase().replace(/[^\p{L}\p{N}]/gu, ""),
   q = (v: number[], p: number) => [...v].sort((a, b) => a - b)[Math.min(v.length - 1, Math.floor(v.length * p))] ?? 0;
+const tag = opt("tag") ?? "";
 for (const id of ids) {
-  if (report[id] && !args.includes("--again")) continue;
+  if (report[id + tag] && !args.includes("--again")) continue;
   const st = style(id),
     aspect = (opt("aspect") ?? st.aspect) as Aspect,
     clip =
@@ -76,8 +77,8 @@ for (const id of ids) {
         ),
         ctx,
       ),
-      work = join(dir, "work", id),
-      out = join(dir, `${id}.mp4`),
+      work = join(dir, "work", id + tag),
+      out = join(dir, `${id}${tag}.mp4`),
       r = await makeVideo({ plan, words, assets, aspect, work, out });
     const p = await ffprobeJson<{
         streams: { codec_type: string; codec_name: string; width?: number; height?: number; avg_frame_rate?: string }[];
@@ -118,7 +119,7 @@ for (const id of ids) {
       "1",
       "-q:v",
       "3",
-      join(dir, `${id}.jpg`),
+      join(dir, `${id}${tag}.jpg`),
     ]);
     rmSync(work, { recursive: true, force: true });
     const size = SIZES[aspect],
@@ -140,9 +141,9 @@ for (const id of ids) {
         syncP90Ms: Math.round(q(off, 0.9) * 1000),
         notes: r.notes,
       };
-    report[id] = row;
+    report[id + tag] = row;
     writeFileSync(file, JSON.stringify(report, null, 1));
-    console.log(id, JSON.stringify(row));
+    console.log(id + tag, JSON.stringify(row));
   } catch (e) {
     console.log(`XX ${id}: ${String((e as Error).message).slice(0, 400)}`);
   }
