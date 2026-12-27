@@ -5,4 +5,11 @@ import { needUser } from "@/lib/page";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Account" };
-export default async function Account() { const u = await needUser("/account"); return <Page title="Account"><AccountForm name={u.name} email={u.email} /></Page>; }
+export default async function Account() {
+  const u = await needUser("/account");
+  return (
+    <Page title="Account">
+      <AccountForm name={u.name} email={u.email} />
+    </Page>
+  );
+}

@@ -2,14 +2,14 @@
 
 @theme {
   --font-sans: var(--font-onest), system-ui, sans-serif;
-  --color-mist: #f1f3f5;       /* where the background starts */
-  --color-sky: #e9f3fe;        /* where it ends */
-  --color-graphite: #363c45;   /* text */
-  --color-slate: #5d6570;      /* quieter text, still 4.5:1 on the background */
+  --color-mist: #f1f3f5; /* where the background starts */
+  --color-sky: #e9f3fe; /* where it ends */
+  --color-graphite: #363c45; /* text */
+  --color-slate: #5d6570; /* quieter text, still 4.5:1 on the background */
   --color-line: #dfe4ea;
-  --color-signal: #2b69d6;     /* main buttons and focus, nowhere else */
+  --color-signal: #2b69d6; /* main buttons and focus, nowhere else */
   --color-signal-deep: #2258b8;
-  --color-wash: #dcebfd;       /* selected and progress tints of the same blue */
+  --color-wash: #dcebfd; /* selected and progress tints of the same blue */
   --color-alarm: #b3352b;
   --shadow-float: 0 1px 2px rgb(54 60 69 / 0.05), 0 12px 32px -8px rgb(54 60 69 / 0.12);
   --shadow-soft: 0 1px 2px rgb(54 60 69 / 0.05), 0 4px 14px -4px rgb(54 60 69 / 0.09);
@@ -17,38 +17,147 @@
 }
 
 @layer base {
-  html { background: var(--color-mist); }
-  body { min-height: 100dvh; background: linear-gradient(155deg, var(--color-mist) 12%, var(--color-sky) 96%) fixed; color: var(--color-graphite); font-family: var(--font-sans); font-size: 16px; line-height: 1.5; -webkit-font-smoothing: antialiased; }
-  h1, h2, h3 { text-wrap: balance; letter-spacing: -0.018em; }
-  button:not(:disabled), [role="button"], label[for], summary { cursor: pointer; }
-  :focus { outline: none; }
-  :focus-visible { outline: 2.5px solid var(--color-signal); outline-offset: 2.5px; border-radius: 10px; }
-  ::selection { background: var(--color-wash); }
-  video { background: #dde2e8; }
-  dialog { color: inherit; }
+  html {
+    background: var(--color-mist);
+  }
+  body {
+    min-height: 100dvh;
+    background: linear-gradient(155deg, var(--color-mist) 12%, var(--color-sky) 96%) fixed;
+    color: var(--color-graphite);
+    font-family: var(--font-sans);
+    font-size: 16px;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+    letter-spacing: -0.018em;
+  }
+  button:not(:disabled),
+  [role="button"],
+  label[for],
+  summary {
+    cursor: pointer;
+  }
+  :focus {
+    outline: none;
+  }
+  :focus-visible {
+    outline: 2.5px solid var(--color-signal);
+    outline-offset: 2.5px;
+    border-radius: 10px;
+  }
+  ::selection {
+    background: var(--color-wash);
+  }
+  video {
+    background: #dde2e8;
+  }
+  dialog {
+    color: inherit;
+  }
 }
 
 @layer components {
-  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; min-height: 44px; padding: 0.55rem 1.15rem; border-radius: 16px; font-weight: 550; transition: background-color 0.18s, box-shadow 0.18s, transform 0.18s var(--ease-out), opacity 0.18s; }
-  .btn:active:not(:disabled) { transform: scale(0.985); }
-  .btn:disabled { cursor: not-allowed; opacity: 0.5; }
-  .btn-main { background: var(--color-signal); color: #fff; }
-  .btn-main:hover:not(:disabled) { background: var(--color-signal-deep); }
-  .btn-plain { background: #fff; color: var(--color-graphite); box-shadow: inset 0 0 0 1px var(--color-line); }
-  .btn-plain:hover:not(:disabled) { background: #f8fafc; box-shadow: inset 0 0 0 1px #c9d1da; }
-  .btn-ghost { color: var(--color-slate); }
-  .btn-ghost:hover:not(:disabled) { background: rgb(54 60 69 / 0.06); color: var(--color-graphite); }
-  .field { width: 100%; min-height: 48px; padding: 0.65rem 1rem; border-radius: 16px; background: #fff; box-shadow: inset 0 0 0 1px var(--color-line); }
-  .field:focus { box-shadow: inset 0 0 0 2px var(--color-signal); outline: none; }
-  .panel { background: #fff; border-radius: 26px; box-shadow: var(--shadow-soft); }
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-height: 44px;
+    padding: 0.55rem 1.15rem;
+    border-radius: 16px;
+    font-weight: 550;
+    transition:
+      background-color 0.18s,
+      box-shadow 0.18s,
+      transform 0.18s var(--ease-out),
+      opacity 0.18s;
+  }
+  .btn:active:not(:disabled) {
+    transform: scale(0.985);
+  }
+  .btn:disabled {
+    cursor: not-allowed;
+    opacity: 0.5;
+  }
+  .btn-main {
+    background: var(--color-signal);
+    color: #fff;
+  }
+  .btn-main:hover:not(:disabled) {
+    background: var(--color-signal-deep);
+  }
+  .btn-plain {
+    background: #fff;
+    color: var(--color-graphite);
+    box-shadow: inset 0 0 0 1px var(--color-line);
+  }
+  .btn-plain:hover:not(:disabled) {
+    background: #f8fafc;
+    box-shadow: inset 0 0 0 1px #c9d1da;
+  }
+  .btn-ghost {
+    color: var(--color-slate);
+  }
+  .btn-ghost:hover:not(:disabled) {
+    background: rgb(54 60 69 / 0.06);
+    color: var(--color-graphite);
+  }
+  .field {
+    width: 100%;
+    min-height: 48px;
+    padding: 0.65rem 1rem;
+    border-radius: 16px;
+    background: #fff;
+    box-shadow: inset 0 0 0 1px var(--color-line);
+  }
+  .field:focus {
+    box-shadow: inset 0 0 0 2px var(--color-signal);
+    outline: none;
+  }
+  .panel {
+    background: #fff;
+    border-radius: 26px;
+    box-shadow: var(--shadow-soft);
+  }
 }
 
 /* One arrival for new messages, one dissolve for dialogs, and the progress strip. Nothing else moves by itself. */
-@keyframes arrive { from { opacity: 0; transform: translateY(8px); } }
-.arrive { animation: arrive 0.42s var(--ease-out) both; }
-@keyframes breathe { 50% { opacity: 0.45; } }
-.breathe { animation: breathe 1.8s ease-in-out infinite; }
-dialog::backdrop { background: rgb(54 60 69 / 0.28); backdrop-filter: blur(3px); }
-dialog[open] { animation: arrive 0.3s var(--ease-out); }
+@keyframes arrive {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+.arrive {
+  animation: arrive 0.42s var(--ease-out) both;
+}
+@keyframes breathe {
+  50% {
+    opacity: 0.45;
+  }
+}
+.breathe {
+  animation: breathe 1.8s ease-in-out infinite;
+}
+dialog::backdrop {
+  background: rgb(54 60 69 / 0.28);
+  backdrop-filter: blur(3px);
+}
+dialog[open] {
+  animation: arrive 0.3s var(--ease-out);
+}
 
-@media (prefers-reduced-motion: reduce) { *, ::before, ::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; } }
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

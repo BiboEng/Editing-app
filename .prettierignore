@@ -1,0 +1,14 @@
+node_modules
+.next
+src/generated
+data
+reels-edit
+.tmp
+public
+licenses
+*.min.js
+package-lock.json
+AGENTS.md
+README.md
+NOTICE.md
+docs

@@ -23,7 +23,8 @@ export function session(file: string, o: { threads?: number } = {}) {
 
 /** Let go of a model's memory once a step is done with it. */
 export async function release(file: string) {
-  const s = open.get(file); if (!s) return;
+  const s = open.get(file);
+  if (!s) return;
   open.delete(file);
   await (await s.catch(() => null))?.release().catch(() => {});
 }

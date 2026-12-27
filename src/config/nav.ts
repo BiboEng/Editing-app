@@ -1,7 +1,23 @@
 // The sidebar. To add a feature: add a line here and a page at its href. Set `soon` until it is ready.
-import { AudioLines, Clapperboard, FolderOpen, Image, type LucideIcon, Send, Settings, UserRound, WalletCards } from "lucide-react";
+import {
+  AudioLines,
+  Clapperboard,
+  FolderOpen,
+  Image,
+  type LucideIcon,
+  Send,
+  Settings,
+  UserRound,
+  WalletCards,
+} from "lucide-react";
 
-export interface NavItem { id: string; label: string; icon: LucideIcon; href?: string; soon?: boolean }
+export interface NavItem {
+  id: string;
+  label: string;
+  icon: LucideIcon;
+  href?: string;
+  soon?: boolean;
+}
 
 export const mainNav: NavItem[] = [
   { id: "edit", label: "Video editing", icon: Clapperboard, href: "/" },

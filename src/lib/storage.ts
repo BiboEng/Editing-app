@@ -7,7 +7,12 @@ import { Readable, Transform } from "node:stream";
 import { pipeline } from "node:stream/promises";
 import { env } from "./env";
 
-export class TooBig extends Error { constructor() { super("too big"); this.name = "TooBig"; } }
+export class TooBig extends Error {
+  constructor() {
+    super("too big");
+    this.name = "TooBig";
+  }
+}
 
 export interface Storage {
   /** Save a stream under a key. Stops and cleans up once it is larger than `max` bytes. */
@@ -30,17 +35,56 @@ class LocalStorage implements Storage {
     return p;
   }
   async save(key: string, body: ReadableStream<Uint8Array>, max: number) {
-    const to = this.path(key), part = `${to}.part`; let n = 0; await mkdir(dirname(to), { recursive: true });
-    const meter = new Transform({ transform(c: Buffer, _e, cb) { n += c.length; cb(n > max ? new TooBig() : null, c); } });
-    try { await pipeline(Readable.fromWeb(body as never), meter, createWriteStream(part)); await rename(part, to); return n; }
-    catch (e) { await rm(part, { force: true }); throw e; }
+    const to = this.path(key),
+      part = `${to}.part`;
+    let n = 0;
+    await mkdir(dirname(to), { recursive: true });
+    const meter = new Transform({
+      transform(c: Buffer, _e, cb) {
+        n += c.length;
+        cb(n > max ? new TooBig() : null, c);
+      },
+    });
+    try {
+      await pipeline(Readable.fromWeb(body as never), meter, createWriteStream(part));
+      await rename(part, to);
+      return n;
+    } catch (e) {
+      await rm(part, { force: true });
+      throw e;
+    }
   }
-  async put(key: string, path: string) { const to = this.path(key); await mkdir(dirname(to), { recursive: true }); await copyFile(path, `${to}.part`); await rename(`${to}.part`, to); return (await stat(to)).size; }
-  async text(key: string, value: string) { const to = this.path(key); await mkdir(dirname(to), { recursive: true }); await writeFile(`${to}.part`, value); await rename(`${to}.part`, to); }
-  async local(key: string) { const p = this.path(key); if (!existsSync(p)) throw new Error("file is gone"); return p; }
-  async size(key: string) { try { return (await stat(this.path(key))).size; } catch { return null; } }
-  async read(key: string, range?: { start: number; end: number }) { return Readable.toWeb(createReadStream(this.path(key), range)) as unknown as ReadableStream<Uint8Array>; }
-  async remove(key: string) { await rm(this.path(key), { force: true, recursive: true }); }
+  async put(key: string, path: string) {
+    const to = this.path(key);
+    await mkdir(dirname(to), { recursive: true });
+    await copyFile(path, `${to}.part`);
+    await rename(`${to}.part`, to);
+    return (await stat(to)).size;
+  }
+  async text(key: string, value: string) {
+    const to = this.path(key);
+    await mkdir(dirname(to), { recursive: true });
+    await writeFile(`${to}.part`, value);
+    await rename(`${to}.part`, to);
+  }
+  async local(key: string) {
+    const p = this.path(key);
+    if (!existsSync(p)) throw new Error("file is gone");
+    return p;
+  }
+  async size(key: string) {
+    try {
+      return (await stat(this.path(key))).size;
+    } catch {
+      return null;
+    }
+  }
+  async read(key: string, range?: { start: number; end: number }) {
+    return Readable.toWeb(createReadStream(this.path(key), range)) as unknown as ReadableStream<Uint8Array>;
+  }
+  async remove(key: string) {
+    await rm(this.path(key), { force: true, recursive: true });
+  }
 }
 
 function open(): Storage {
