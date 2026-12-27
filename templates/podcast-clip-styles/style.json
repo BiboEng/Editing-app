@@ -1,0 +1,11 @@
+{ "id": "podcast-clip-styles", "name": "Podcast clip", "group": "Podcast", "about": "A designed film from a clip of someone talking, in one of five looks.",
+  "fits": "A moment from a podcast, interview or conversation: one complete thought of 10 to 60 seconds.", "inputs": ["talking"], "aspect": "16:9", "fonts": ["Playfair Italic", "Playfair Display", "League Gothic", "Kaushan Script", "Anton"], "accent": "#c4552d",
+  "variants": [{ "id": "warm-serif", "name": "brown and cream with italic serif words" }, { "id": "amber-caps", "name": "tall white and gold capitals" }, { "id": "cyan-glow", "name": "dark with a glowing blue bar" }, { "id": "gold-script", "name": "gold handwriting" }, { "id": "yellow-caps", "name": "wide yellow capitals, loud" }],
+  "layers": { "base": true, "soft": true }, "music": "calm", "musicUnder": 14,
+  "scenes": {
+    "speaker": { "use": "The speaker, with the words of the sentence set as type beside or above them.", "lead": "the plain words", "key": "the one word the sentence is about" },
+    "dark": { "use": "A dark ground with one picture of what the sentence says.", "graphics": ["number", "chart", "list", "icons", "steps", "compare", "chat", "window", "phone", "quote"], "needsGraphic": true, "lead": "a short line, as said" },
+    "light": { "use": "A light ground with a plain line and one very large word.", "lead": "the plain words", "key": "one word or a number", "graphics": ["number", "quote"] }
+  },
+  "defaultScene": "speaker", "minScene": 1.8, "maxScene": 5.5, "caption": { "words": 5, "chars": 30 }, "burns": { "max": 2, "auto": 1 },
+  "guide": "One sentence, one scene, one picture idea that comes from what the sentence says. Open on the speaker and end on the speaker; they return at least every third scene. Never the same ground twice in a row. Pick the variant for the subject: warm-serif for thoughtful talk, amber-caps for sport and drive, cyan-glow for tech, gold-script for personal stories, yellow-caps for loud advice." }

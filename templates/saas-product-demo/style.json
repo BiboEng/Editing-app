@@ -1,0 +1,11 @@
+{ "id": "saas-product-demo", "name": "Product demo", "group": "Faceless", "about": "The problem, the reveal, then your product working, one claim at a time.",
+  "fits": "Showing what software does: a demo, a teaser or an advert for an app, from a voice or a screen recording.", "inputs": ["audio", "screen"], "aspect": "16:9", "fonts": ["Geist"], "accent": "#0b8a66",
+  "layers": { "base": false }, "music": "upbeat", "musicUnder": 14, "icons": ["inbox", "calendar", "users", "file-text", "bell", "search", "folder", "clock", "mail"],
+  "scenes": {
+    "hook": { "use": "The problem in large plain words on a dark ground. The first one or two scenes only.", "graphics": ["list", "chat", "number", "icons"], "key": "the word that hurts" },
+    "reveal": { "use": "Cards spin past and the name lands. Once, on the sentence that names the product.", "lead": "the words before the name", "key": "the product's name" },
+    "feature": { "use": "One claim on one side, the product doing it on the other.", "graphics": ["window", "clip", "list", "number", "chart", "steps", "phone", "chat", "compare", "icons"], "needsGraphic": true, "lead": "the start of the claim, two to six words", "key": "its strongest one to three words" },
+    "end": { "use": "The last card: one line, and what to do next as a button. Last scene only.", "lead": "one line", "key": "what to do, two to four words, as said" }
+  },
+  "defaultScene": "feature", "minScene": 2, "maxScene": 6, "caption": { "words": 6, "chars": 34 },
+  "guide": "hook, then reveal, then two to five features, then end. A feature shows the product doing what the sentence says: a window whose lines appear and whose button is pressed, or a clip from the uploaded screen recording at the right moment. End needs at least 2.5 seconds. No burns." }

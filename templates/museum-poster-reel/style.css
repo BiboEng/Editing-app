@@ -1,0 +1,11 @@
+/* Museum posters, after reels-edit (MIT). Near-black and cream, League Gothic, one gold object at a time. */
+.museum-poster-reel{--red:#b3121f}
+.museum-poster-reel .black{background:radial-gradient(70% 50% at 50% 56%,#2a160c,#0b0908 72%)}.museum-poster-reel .cream{background:url(assets/paper.jpg) center/cover,#f3e7cf}
+.museum-poster-reel .arc{position:absolute;border-radius:50%;border:26px solid var(--accent);opacity:.9}
+.museum-poster-reel .obj{position:absolute;display:grid;place-items:center;perspective:1500px}.museum-poster-reel .obj img{width:100%;height:100%;object-fit:contain}.museum-poster-reel .halo{position:absolute;border-radius:50%;background:radial-gradient(circle,rgba(255,196,96,.4),transparent 66%)}
+.museum-poster-reel .pc{font-family:"League Gothic",sans-serif;text-transform:uppercase;line-height:.88;letter-spacing:-.012em;color:#f3e7cf}.museum-poster-reel .ps{font-family:"Tinos",serif;font-style:italic;font-weight:400;letter-spacing:-.02em;line-height:1.08;color:#f3e7cf}
+.museum-poster-reel .cream .pc{color:#17110c}.museum-poster-reel .cream .ps{color:#17110c}.museum-poster-reel .red .pc{color:var(--accent)}.museum-poster-reel .cream .red .pc{color:var(--red)}
+.museum-poster-reel .frame{position:absolute;border:3px solid rgba(23,17,12,.6)}.museum-poster-reel .qm{position:absolute;font:700 420px/1 "Tinos",serif;color:#10272e}.museum-poster-reel .hl{display:inline-block;background:#17110c;padding:.04em .12em .02em}.museum-poster-reel .hl .w{color:#f3e7cf}
+.museum-poster-reel .bill{position:absolute;overflow:hidden}.museum-poster-reel .bill i{position:absolute;top:0;bottom:0;background-size:auto 100%}
+/* Captions are the little label beside the piece. */
+.museum-poster-reel .cap-t{display:inline-block;font-family:"Tinos",serif;font-style:italic;font-weight:400;color:#2a1c10;letter-spacing:-.01em;background:#fdf6e6;padding:.14em .6em .2em;border-radius:5px;box-shadow:0 12px 30px rgba(0,0,0,.34)}

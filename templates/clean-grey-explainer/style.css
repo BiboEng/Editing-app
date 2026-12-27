@@ -1,0 +1,5 @@
+/* Clean grey, after reels-edit (MIT). Flat ground, big soft shadows, ink words. */
+.clean-grey-explainer{--ink:#2b2b2b;--muted:#7d7d7d;--card:#fff;--line:#dcdcdc;--shadow:0 34px 70px -10px rgba(0,0,0,.2),0 8px 18px rgba(0,0,0,.06);--r:34px;--font:"Inter",sans-serif}
+.clean-grey-explainer .ground{background:#e5e5e5}.clean-grey-explainer .ring{position:absolute;border-radius:50%;border:2px solid rgba(255,255,255,.75)}.clean-grey-explainer .dotg{background:radial-gradient(#cfcfcf 2.2px,transparent 2.8px) 0 0/62px 62px;opacity:.6}
+.clean-grey-explainer .cap-t{color:#2b2b2b;font-weight:480;letter-spacing:-.035em;line-height:1.16}.clean-grey-explainer .cap .key{font-weight:760;font-size:1.16em}
+.clean-grey-explainer .g-tile .sq{width:250px;height:250px;border-radius:64px}.clean-grey-explainer .g-tile{width:280px}.clean-grey-explainer .g-tile .ic{transform:scale(1.5)}

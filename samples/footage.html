@@ -1,0 +1,5 @@
+<!doctype html><meta charset="utf-8"><title>Quiet footage</title>
+<!-- Slow moves over the storybook landscapes from reels-edit (MIT), used as stand-in b-roll. window.at(seconds). -->
+<style>*{margin:0}body{width:1080px;height:1920px;overflow:hidden;background:#222}img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0}</style>
+<img src="../templates/dreamy-landscape-explainer/assets/mailbox-hill.jpg"><img src="../templates/dreamy-landscape-explainer/assets/peach-valley.jpg"><img src="../templates/dreamy-landscape-explainer/assets/door-dusk.jpg"><img src="../templates/dreamy-landscape-explainer/assets/cream-valley.jpg">
+<script>const I = [...document.images]; window.ready = Promise.all(I.map((i) => i.decode())); window.at = (t) => I.forEach((im, k) => { const q = t - k * 4; im.style.opacity = q >= 0 && q < 4 ? 1 : 0; im.style.transform = `scale(${1.08 + q * 0.022}) translate(${(k % 2 ? 1 : -1) * q * 7}px,${q * 3}px)`; }); at(0);</script>

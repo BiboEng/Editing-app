@@ -1,0 +1,6 @@
+/* Product launch, after reels-edit (MIT). Headline of spoken words, one orange, tiles as the particle. */
+.product-launch-promo{--card:#fff;--cardink:#14161a;--cardmuted:#7b808a;--line:#e7e2dd;--shadow:0 40px 80px -20px rgba(60,40,25,.28),0 6px 16px rgba(60,40,25,.07)}
+.product-launch-promo .light{background:linear-gradient(180deg,#f8f4f2,#fcf8f6);--ink:#14161a;--muted:#7b808a}.product-launch-promo .dark{background:radial-gradient(90% 40% at 50% 108%,#5a2a10,transparent),linear-gradient(180deg,#2c2c2e,#161618);--ink:#f5f6f8;--muted:#a5a9b3;--card:#1f2023;--cardink:#f5f6f8;--cardmuted:#9499a4;--line:#34363c;--shadow:0 40px 80px -20px rgba(0,0,0,.6),inset 0 0 0 2px rgba(255,255,255,.08)}
+.product-launch-promo .stage3{position:absolute;inset:0;perspective:2200px}.product-launch-promo .mosa{position:absolute}
+.product-launch-promo .say{color:var(--ink);font-weight:720;letter-spacing:-.034em;line-height:1.08;text-align:center}.product-launch-promo .say .key{color:var(--accent)}
+.product-launch-promo .hero{position:absolute;font-weight:820;letter-spacing:-.055em;color:var(--accent);line-height:1;white-space:nowrap;z-index:42}

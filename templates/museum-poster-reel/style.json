@@ -1,0 +1,13 @@
+{ "id": "museum-poster-reel", "name": "Museum posters", "group": "Faceless", "about": "Gold objects and big poster type on black and cream, one poster flowing into the next.",
+  "fits": "Quotes, short persuasive scripts, business or money advice, history. Luxurious and dramatic, best at 10 to 30 seconds.", "inputs": ["audio"], "aspect": "9:16", "fonts": ["League Gothic", "Tinos", "Tinos Bold", "Tinos Italic", "Kaushan Script"], "accent": "#cf1b2e",
+  "layers": { "base": false }, "music": "calm", "musicUnder": 12, "assets": ["assets/magnet.webp", "assets/telephone.webp", "assets/hourglass.webp", "assets/framed-bust.webp", "assets/dollar.jpg", "assets/lilies_soft.webp", "assets/paper.jpg"],
+  "scenes": {
+    "magnet": { "use": "A gold magnet on black. For wanting more, attracting people, customers, attention.", "lead": "the words before it", "key": "one or two words" },
+    "telephone": { "use": "A gold telephone on black. For calls, answers, talking to people, service.", "lead": "the words before it", "key": "one or two words" },
+    "hourglass": { "use": "An hourglass on cream paper. For time, waiting, speed, patience, age.", "lead": "the words before it", "key": "one or two words" },
+    "bust": { "use": "A framed bust on cream paper with lilies. For people, character, knowledge, history, beauty.", "lead": "the words before it", "key": "one or two words" },
+    "money": { "use": "A waving dollar note on black. For price, sales, saving, value.", "lead": "the words before it", "key": "one or two words" },
+    "words": { "use": "Cream poster with type only. For the last line and any line no object fits.", "lead": "the words before it", "key": "one or two words" }
+  },
+  "defaultScene": "words", "minScene": 1.6, "maxScene": 4.5, "caption": { "words": 4, "chars": 26 },
+  "guide": "One poster per line, 2 to 3 seconds each. Choose the object that pictures the line and never the same one twice in a row. End on words. Every scene needs a lead and a key, copied from what is said. No graphics." }

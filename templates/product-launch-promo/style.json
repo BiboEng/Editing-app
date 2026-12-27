@@ -1,0 +1,9 @@
+{ "id": "product-launch-promo", "name": "Product launch", "group": "Faceless", "about": "A fast launch film: your words as the headline, product screens assembling underneath.",
+  "fits": "Announcing an app, product, feature or offer with a voice. Fast, confident, up to a minute.", "inputs": ["audio", "screen"], "aspect": "9:16", "fonts": ["DM Mono"], "accent": "#f26b1d",
+  "layers": { "base": false }, "music": "upbeat", "musicUnder": 15,
+  "scenes": {
+    "light": { "use": "Warm white ground. A headline of the spoken words on top and one product card below that does what the sentence says.", "graphics": ["window", "list", "number", "chart", "icons", "steps", "phone", "chat", "compare", "clip"], "needsGraphic": true, "key": "the one spoken word that punches up large" },
+    "dark": { "use": "The same on graphite. Change ground every one or two sentences.", "graphics": ["window", "list", "number", "chart", "icons", "steps", "phone", "chat", "compare", "clip"], "needsGraphic": true, "key": "the one spoken word that punches up large" }
+  },
+  "defaultScene": "light", "minScene": 1.7, "maxScene": 5, "caption": { "words": 6, "chars": 34, "gap": 0.6 }, "speed": { "natural": 1, "tight": 1, "fast": 1.04 },
+  "guide": "The spoken words are the headline, so every scene needs a card that shows the claim happening: a window whose button is pressed, a list that fills, a number that counts. Change between light and dark every one or two sentences. key is one strong word early in the sentence. No burns." }

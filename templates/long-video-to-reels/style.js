@@ -16,6 +16,6 @@ style((K) => {
     if (!i && s.key) { const r = K.band(cam, 0.5, { min: pick(200, 150, 520) }); K.lockup(null, { ...s, keyAt: -0.5, lead: null }, { cls: "hook", rect: r.where === "above" ? r : { ...r, h: Math.min(r.h, 330) }, align: WIDE ? "left" : "center", va: r.where === "above" ? "bottom" : "top", key: { size: pick(82, 70, 92), in: () => {}, lines: 3, sound: false }, out: Math.min(s.e, 3.2) }).n.show(0, Math.min(s.e, 3.2)); s.hook = Math.min(s.e, 3.2); }
   });
   const mode = v === "bold" ? "pop" : v === "cobalt" ? "box" : "rise", at = (l) => scenes[l.scene], big = (l) => at(l).kind === "line" && (at(l).key || at(l).lead);
-  K.captions({ mode, upper: v === "bold", size: pick(66, 54, 64), box: LOW, skip: (l) => at(l).kind !== "split" });
+  K.captions({ cls: "over", mode, upper: v === "bold", size: pick(66, 54, 64), box: LOW, skip: (l) => at(l).kind !== "split" });
   K.captions({ mode, upper: v === "bold", size: pick(74, 62, 72), box: (l) => { const f = K.faceAt(l.s) || cam.at(l.s).face, y = f ? f.y + f.h * 1.16 : 1200, h = pick(200, 150, 160); return pick({ x: 100, y: Math.min(1560 - h, Math.max(y, 1180)), w: 780, h }, { x: 80, y: Math.min(1010 - h, Math.max(y, 780)), w: 920, h }, { x: 360, y: Math.min(1000 - h, Math.max(y, 800)), w: 1200, h }); }, skip: (l) => at(l).kind === "split" || big(l) || (at(l).hook && l.s < at(l).hook - 0.2 && K.band(cam, l.s, { min: pick(200, 150, 520) }).where === "below") });
 });

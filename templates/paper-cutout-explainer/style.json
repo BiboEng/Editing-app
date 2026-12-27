@@ -1,0 +1,13 @@
+{ "id": "paper-cutout-explainer", "name": "Paper cutouts", "group": "Faceless", "about": "Handmade paper stop motion: cutouts land on torn paper, a tower climbs, a headline is struck out.",
+  "fits": "Stories told by a narrator: history, places, how something changed, documentary style.", "inputs": ["audio"], "aspect": "9:16", "fonts": ["Kaushan Script", "JetBrains Mono Bold", "Bodoni Moda", "DM Serif Display"], "accent": "#ff6a1f",
+  "layers": { "base": false }, "music": "warm-pulse", "musicUnder": 14, "assets": ["assets/editor.webp", "assets/hall.webp", "assets/houses.webp", "assets/tower.webp", "assets/camera.webp", "assets/laptop.webp", "assets/cypress.webp", "assets/blackpaper.jpg", "assets/bluepaper.jpg", "assets/desk.jpg", "assets/black_top.webp", "assets/black_bot.webp"],
+  "scenes": {
+    "place": { "use": "Torn dark paper opens on a town: a grand building, houses and trees. For where it happens, or the opening.", "lead": "script line, two to five words", "key": "one big word" },
+    "person": { "use": "A person at work, cut out of a photo. For someone doing something.", "lead": "script line", "key": "one big word" },
+    "climb": { "use": "The camera climbs a tall tower into the sky. For growth, size, rising, dreams.", "lead": "script line", "key": "one big word" },
+    "news": { "use": "A newspaper on a desk whose headline is struck out. For what was wrong, old or stopped.", "lead": "script line", "key": "the headline, one to three words" },
+    "board": { "use": "Paper notes pinned to a board, one for each thing named.", "graphics": ["list", "steps", "icons"], "needsGraphic": true },
+    "thing": { "use": "An old camera or a laptop lands on coloured paper. For tools, film, computers, making.", "lead": "script line", "key": "one big word" }
+  },
+  "defaultScene": "thing", "minScene": 2, "maxScene": 5.5, "caption": { "words": 4, "chars": 24 }, 
+  "guide": "Tell it as one small story, one scene per sentence. Pick the scene whose picture fits the line, never the same twice in a row. Give every scene except board a lead and a key from its words." }

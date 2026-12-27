@@ -1,0 +1,10 @@
+{ "id": "youtube-broll-edit", "name": "Talk with cutaways", "group": "YouTube", "about": "You on camera, with quick looks at the screens, clips and numbers you mention.",
+  "fits": "Talking videos about things that can be shown: tools, sites, places, results. Best with your own clips or screen recordings added.", "inputs": ["talking"], "aspect": "16:9", "fonts": ["Montserrat"], "accent": "#ff8a3d",
+  "layers": { "base": true, "soft": true }, "music": "none",
+  "scenes": {
+    "talk": { "use": "The speaker, full frame. At least two thirds of the time.", "graphics": [] },
+    "cutaway": { "use": "A full frame look at the thing being named: part of an uploaded clip, or the screen rebuilt from the words. 3 to 10 seconds.", "graphics": ["clip", "window", "chart", "compare", "phone", "chat", "steps", "list", "number"], "needsGraphic": true },
+    "side": { "use": "The speaker slides over and one small thing appears beside them, 2 to 5 seconds.", "graphics": ["icons", "number", "list", "quote", "window", "chart", "clip"], "needsGraphic": true, "lead": "a short line, as said" }
+  },
+  "defaultScene": "talk", "minScene": 2, "maxScene": 14, "caption": { "words": 7, "chars": 40, "gap": 0.7 }, "speed": { "natural": 1, "tight": 1, "fast": 1.04 },
+  "guide": "The person stays on screen 70 to 85 percent of the time. Cut away only when something is named that can be shown, and prefer uploaded clips over drawn screens. Open and end on the speaker. Set captions to false unless they asked for words on screen. No music unless asked. No burns." }

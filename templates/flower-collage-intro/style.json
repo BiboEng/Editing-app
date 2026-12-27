@@ -1,0 +1,11 @@
+{ "id": "flower-collage-intro", "name": "Flower collage", "group": "YouTube", "about": "A collage opening with paper, orange flowers, a black and white cutout and film burns.",
+  "fits": "Warm, crafted openings for channels about making, design, wellbeing, food or small business. 10 to 30 seconds.", "inputs": ["talking"], "aspect": "16:9", "fonts": ["Poppins", "Playfair Italic", "League Gothic"], "accent": "#ff6a1f",
+  "layers": { "base": true, "cut": "person" }, "music": "steady", "musicUnder": 13,
+  "assets": ["assets/star_a.png", "assets/star_b.png", "assets/dahlia.png", "assets/sprig.png", "assets/branch_a.png", "assets/branch_b.png", "assets/branch_c.png", "assets/paper.png"],
+  "scenes": {
+    "room": { "use": "The speaker in their room turned deep blue, with big words beside the head. Open on this and come back every third scene.", "lead": "the plain words", "key": "the one word or number it is about" },
+    "paper": { "use": "Cream paper with flowers and a black and white cutout of the speaker, moving in stop motion.", "lead": "the plain words", "key": "one word" },
+    "night": { "use": "A dark scene with an orange glow and one picture of what is named.", "graphics": ["list", "number", "icons", "steps", "window", "quote", "phone", "compare"], "lead": "a short line, as said", "key": "one word, when there is no graphic" }
+  },
+  "defaultScene": "night", "minScene": 1.3, "maxScene": 3.8, "caption": { "words": 4, "chars": 26 }, "burns": { "max": 5, "auto": 2 },
+  "guide": "Dense: a new scene about every two seconds, rotating room, paper, night and never the same twice in a row. Open on room and end on night or paper. Every scene has a lead and a key. Burns on two or three turns." }

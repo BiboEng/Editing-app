@@ -1,0 +1,6 @@
+{ "id": "clean-grey-explainer", "name": "Clean grey explainer", "group": "Faceless", "about": "Calm light grey, one floating object at a time, and your words building underneath.",
+  "fits": "Explaining a tool, an idea or how something works with only a voice. Clear, neutral and tidy.", "inputs": ["audio", "screen"], "aspect": "9:16", "fonts": [], "accent": "#f26a1b",
+  "layers": { "base": false }, "music": "steady", "musicUnder": 17,
+  "scenes": { "object": { "use": "One object or small group floats above while the words of the sentence build below it. Every scene is this.", "graphics": ["icons", "window", "list", "steps", "phone", "chat", "compare", "number", "chart", "quote", "word", "clip"], "needsGraphic": true } },
+  "defaultScene": "object", "minScene": 1.7, "maxScene": 5, "caption": { "words": 6, "chars": 26, "gap": 0.6 }, "speed": { "natural": 1, "tight": 1, "fast": 1.04 },
+  "guide": "One hero object at a time, a new one every 2 to 4 seconds. Prefer icons for things that are named (real logos for real products), windows for things done on a screen, steps for how it works. The spoken words are all shown, so graphics must add a picture, not repeat the sentence. No burns." }

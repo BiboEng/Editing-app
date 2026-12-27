@@ -1,0 +1,14 @@
+// Dreamy landscapes. Every step is a place: it opens wide, settles, then drifts in while the card does the work.
+style((K) => {
+  const { film, el, N, E, pick, W, H, V, WIDE, SAFE, sfx, scenes, rng, tick } = K, WORLDS = ["peach-valley", "mailbox-hill", "door-dusk", "cream-valley", "petrol-silk"], R = rng(4), digits = Array.from({ length: 2 }, () => Array.from({ length: 900 }, () => (R() < 0.36 ? " " : R() < 0.5 ? "0" : "1")).join("").replace(/ /g, "\u00a0"));
+  const ls = K.layers({ how: () => "cut", quiet: true }); let k = 0;
+  scenes.forEach((s, i) => {
+    const d = ls[i], end = s.kind === "end"; if (i) { sfx(s.s, "whoosh_soft", 0.2); sfx(s.s + 0.03, "thump", 0.16); }
+    if (end) d.classList.add("cream"); else { const w = el(d, "div.world"); w.style.backgroundImage = `url(assets/${WORLDS[k++ % WORLDS.length]}.jpg)`; N(w).from(s.s, 0.58, { s: 1.107 }, "sine").to(s.s + 0.58, Math.max(0.3, s.e - s.s - 0.58), { s: 1.05 }, "out2"); const b = digits.map((q) => el(d, "div.bits", { text: q })); tick((t) => { const f = Math.floor(t * 5) % 2; b[0].style.visibility = f ? "hidden" : "visible"; b[1].style.visibility = f ? "visible" : "hidden"; }, s.s, s.e); }
+    const only = !s.graphic, HR = only ? pick({ x: 100, y: end ? 700 : 470, w: 880, h: 420 }, { x: 80, y: end ? 330 : 260, w: 920, h: 400 }, { x: 260, y: end ? 330 : 270, w: 1400, h: 420 }) : pick({ x: 100, y: 282, w: 880, h: 270 }, { x: 80, y: 60, w: 920, h: 200 }, { x: SAFE.x, y: 260, w: 700, h: 460 }), veil = end ? null : el(d, "div.veil", { at: { x: HR.x - 240, y: HR.y - 180, w: HR.w + 480, h: HR.h + 360 } }), big = only ? pick(124, 104, 130) : pick(98, 78, 94), inn = (n, t) => N(n).from(t, 0.3, { x: 22, o: 0, blur: 16 }, "out3");
+    if (end) { const q = pick(150, 120, 140), ic = el(d, "div", { at: { x: W / 2 - q / 2, y: HR.y - q - 40, w: q, h: q } }); K.icon(ic, "sun", q, { color: "var(--accent)" }); N(ic).from(s.s + 0.1, 0.5, { s: 0.3, o: 0 }, "pop"); }
+    K.lockup(d, s, { rect: HR, align: !only && WIDE ? "left" : "center", va: only ? "center" : "top", lead: { cls: "h1", size: big, in: inn, lines: 2, gap: 0 }, key: { cls: "h2", size: big * 1.08, in: inn, lines: 2, sound: false }, out: s.e - 0.1, leave: (n, t) => n.to(t - 0.24, 0.24, { o: 0, x: -26, blur: 12 }, "in2") });
+    if (s.graphic) K.graphic(d, s, pick({ x: 100, y: 640, w: 880, h: 760 }, { x: 80, y: 300, w: 920, h: 570 }, { x: 860, y: 130, w: 960, h: 760 }), { max: 1.3, width: pick(840, 840, 820), out: s.e - 0.14, enter: (e, t) => N(e).from(t, 0.55, { y: 90, o: 0 }, "out4"), leave: (n, t) => n.to(t - 0.2, 0.2, { o: 0 }, "in2") });
+  });
+  K.captions({ mode: "rise", size: pick(52, 46, 50), box: pick({ x: 100, y: 1430, w: 780, h: 140 }, { x: 80, y: 900, w: 920, h: 110 }, { x: 260, y: 910, w: 1400, h: 100 }), each: (l, d) => { d.style.zIndex = 46; if (scenes[l.scene].kind === "end") d.classList.add("dk"); } }); K.grain(0.08);
+});

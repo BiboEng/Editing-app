@@ -4,6 +4,8 @@
 const K = window.K, { film, el, N, E, W, H, V, WIDE, SAFE, sfx, split, fit, pick, Cam, clamp, scenes, rng } = K;
 const flat = (s) => s.toLowerCase().replace(/[^\p{L}\p{N}]/gu, "");
 
+/** Words already on screen as big type, by scene. Captions leave these out, so nothing is written twice. */
+K.shown = {};
 /** When each word of a line is said in this scene. Words that are not found follow the one before. */
 K.saidAt = (txt, s, t0) => { const list = film.words.slice(s.words[0], s.words[1] + 1); let from = 0, last = t0 - 0.1; return split(txt).map((w) => { let k = -1; for (let i = from; i < list.length; i++) if (flat(list[i].text) === flat(w)) { k = i; break; } if (k >= 0) { from = k + 1; last = Math.max(last, list[k].s - 0.02); } else last += 0.1; return clamp(last, s.s, Math.max(s.s, s.e - 0.45)); }); };
 
@@ -23,13 +25,26 @@ K.enter = {
 K.lockup = (parent, s, o) => {
   const r = o.rect, box = el(parent, "div.lockup" + (o.cls ? "." + o.cls : ""), { at: { x: r.x, y: r.y, w: r.w }, audit: o.audit === false ? undefined : "text" }), al = o.align || "center", out = o.out ?? s.e, made = {}; box.style.textAlign = al; if (o.behind) box.dataset.behind = "1"; if (o.audit === false) delete box.dataset.audit;
   const line = (txt, f, t0, name) => {
-    if (!txt || !f) return; const d = el(box, "div." + (f.cls || name)); d.style.marginBottom = (f.gap ?? o.gap ?? f.size * 0.06) + "px"; const show = f.lower ? txt.toLowerCase() : f.upper ? txt.toUpperCase() : txt, times = K.saidAt(txt, s, t0); let es;
-    if (f.letters) { const cs = K.chars(d, show), ws = [...d.querySelectorAll(".cw")]; let i = 0; ws.forEach((w, k) => { const n = w.children.length; [...w.children].forEach((c, q) => (f.in || K.enter.blur)(c, times[k] + q * (f.each ?? Math.min(0.05, 0.42 / n)), i++)); }); es = cs; } else { es = K.words(d, split(show)); es.forEach((w, i) => (f.in || K.enter.rise)(w, times[i], i)); }
-    fit(d, f.size, r.w, f.lines ? f.size * 1.3 * f.lines : 1e6, f.min || 40); if (f.sound !== false && name === "key") sfx(times[0] + 0.02, f.sound || "pop-1", f.v ?? 0.26); made[name] = { el: d, es, times };
+    if (!txt || !f) return; if (s.id) { const q = (K.shown[s.id] ||= new Set()); split(txt).forEach((w) => q.add(flat(w))); } const d = el(box, "div." + (f.cls || name)); d.style.marginBottom = (f.gap ?? o.gap ?? f.size * 0.06) + "px"; const show = f.lower ? txt.toLowerCase() : f.upper ? txt.toUpperCase() : txt, times = K.saidAt(txt, s, t0); let es;
+    if (f.whole) { es = K.words(d, split(show)); d.style.width = "fit-content"; if (al === "center") d.style.margin = "0 auto"; } else if (f.letters) { const cs = K.chars(d, show), ws = [...d.querySelectorAll(".cw")]; let i = 0; ws.forEach((w, k) => { const n = w.children.length; [...w.children].forEach((c, q) => (f.in || K.enter.blur)(c, times[k] + q * (f.each ?? Math.min(0.05, 0.42 / n)), i++)); }); es = cs; } else { es = K.words(d, split(show)); es.forEach((w, i) => (f.in || K.enter.rise)(w, times[i], i)); }
+    fit(d, f.size, r.w, f.lines ? f.size * 1.3 * f.lines : 1e6, f.min || 40); if (f.whole) f.whole(d, times[0]); if (f.sound !== false && name === "key") sfx(times[0] + 0.02, f.sound || "pop-1", f.v ?? 0.26); made[name] = { el: d, es, times };
   };
   const L = () => line(s.lead, o.lead, s.leadAt, "lead"), Q = () => line(s.key, o.key, s.keyAt, "key"); if (o.order === "key") { Q(); L(); } else { L(); Q(); }
   const h = box.offsetHeight, z = Math.min(1, r.h / Math.max(1, h)), va = o.va || "center"; box.style.transformOrigin = al === "left" ? "0 0" : al === "right" ? "100% 0" : "50% 0"; box.style.top = r.y + (r.h - h * z) * (va === "top" ? 0 : va === "bottom" ? 1 : 0.5) + "px";
+  box.style.transform = `scale(${z})`; box.dataset.a = s.s + 0.3; box.dataset.b = Math.min(s.e, out) - 0.2;
   const n = N(box).set({ s: z }).show(s.s - (o.pre || 0), s.e + (o.keep || 0)); if (o.leave) o.leave(n, out); else n.to(out - 0.16, 0.16, { o: 0, y: -16 }, "in2"); return { box, n, z, h: h * z, top: parseFloat(box.style.top), ...made };
+};
+
+/** The spoken words of a scene as large type, a few at a time, each on its moment. Returns the groups. */
+K.say = (parent, s, o) => {
+  const ws = film.words.slice(s.words[0], s.words[1] + 1), groups = [], kw = s.key ? split(s.key).map(flat) : [], per = o.per || 9, r = o.rect; let cur = [];
+  ws.forEach((w) => { const p = cur.at(-1); if (p && (cur.length >= per || (w.s - p.e > 0.55 && cur.length > 2) || (/[.?!]$/.test(p.text) && cur.length > 2))) { groups.push(cur); cur = []; } cur.push(w); }); if (cur.length) { if (groups.length && cur.length < 3) groups.at(-1).push(...cur); else groups.push(cur); }
+  const q = (K.shown[s.id] ||= new Set()); ws.forEach((w) => q.add(flat(w.text)));
+  return groups.map((g, k) => {
+    const a = k ? g[0].s - 0.04 : s.s, z = groups[k + 1] ? groups[k + 1][0].s - 0.05 : s.e + (o.keep || 0), d = el(parent, "div.say" + (o.cls ? "." + o.cls : ""), { at: { x: r.x, y: r.y, w: r.w }, audit: "caption" }); d.style.textAlign = o.align || "center";
+    const es = K.words(d, g.map((w) => ({ t: w.text.replace(/[,;:]$/, "").replace(/\.$/, ""), key: kw.length ? kw.includes(flat(w.text)) : w.key }))); fit(d, o.size * film.look.captions.size, r.w, r.h, o.min || 40);
+    const h = d.offsetHeight; d.style.top = r.y + (r.h - h) * (o.va === "top" ? 0 : o.va === "bottom" ? 1 : 0.5) + "px"; const n = N(d).show(a, z); if (o.leave !== false) n.to(z - 0.14, 0.14, { o: 0 }); es.forEach((e, i) => (o.in || K.enter.blur)(e, Math.max(a, g[i].s - 0.04), i)); return { d, es, words: g, a, z, h };
+  });
 };
 
 /** One full-size layer per scene. how(s, i) names the change into it: cut, fade, zoom, left, up, down. Burns are always cuts. */

@@ -129,7 +129,8 @@ class Cam {
   solve(v, k) {
     const b = film.base, box = b.boxes[k] || { x: 0, y: 0, w: b.w, h: b.h }, f = b.faces[k] || b.face || { x: box.x + box.w * 0.4, y: box.y + box.h * 0.18, w: box.w * 0.2, h: box.h * 0.24 }, r = v.rect;
     if (this.o.free) { const cx = f.x + f.w / 2, cy = f.y + f.h / 2, py = r.y + v.face[1] * r.h, z = Math.max((v.size * r.h) / f.h, (r.y + r.h + 4 - py) / Math.max(1, box.y + box.h - cy)); return { z, px: r.x + v.face[0] * r.w, py, cx, cy, f, box }; }
-    const cover = Math.max(r.w / box.w, r.h / box.h), z = clamp((v.size * r.h) / f.h, cover, Math.max(cover, cover * v.max)), cx = f.x + f.w / 2, cy = f.y + f.h / 2;
+    // Close enough that the picture still reaches the bottom of its frame with the face where the view wants it.
+    const cover = Math.max(r.w / box.w, r.h / box.h), low = ((1 - v.face[1]) * r.h) / Math.max(1, box.y + box.h - f.y - f.h / 2), z = clamp(Math.max((v.size * r.h) / f.h, low), cover, Math.max(cover, cover * v.max)), cx = f.x + f.w / 2, cy = f.y + f.h / 2;
     return { z, px: r.x + clamp(v.face[0] * r.w, r.w - (box.x + box.w - cx) * z, (cx - box.x) * z), py: r.y + clamp(v.face[1] * r.h, r.h - (box.y + box.h - cy) * z, (cy - box.y) * z), cx, cy, f, box };
   }
   at(t) {
@@ -179,9 +180,10 @@ function captions(o) {
   const made = [], base = o.size * (o.fixed ? 1 : c.size), lines = o.mode === "one" ? film.captions.flatMap((l) => l.words.map((w, i) => ({ s: w.s - 0.03, e: Math.min((l.words[i + 1]?.s ?? l.e + 0.03) - 0.03, w.e + 0.45), words: [w], scene: l.scene }))) : film.captions;
   for (const l of lines) {
     if (o.skip && o.skip(l)) continue;
+    const big = !o.twice && K.shown && K.shown[film.scenes[l.scene]?.id]; if (big) { const left = l.words.map((w) => w.t.toLowerCase().replace(/[^\p{L}\p{N}]/gu, "")).filter((w) => !big.has(w)); if (!left.length || (l.words.length > 2 && left.length === 1 && left[0].length < 4)) continue; }
     const a = l.s, b = Math.max(l.e, a + 0.12); let r = typeof o.box === "function" ? o.box(l) : o.box; if (!r) continue;
     if (c.place !== "auto" && !o.fixed) r = movedBox(r, c.place, (a + b) / 2);
-    const d = el(o.parent, "div.cap" + (o.cls ? "." + o.cls : ""), { audit: "caption" }), va = o.va || "center"; Object.assign(d.style, { position: "absolute", left: r.x + "px", top: r.y + "px", width: r.w + "px", height: r.h + "px", display: "flex", justifyContent: o.align === "left" ? "flex-start" : o.align === "right" ? "flex-end" : "center", alignItems: va === "top" ? "flex-start" : va === "bottom" ? "flex-end" : "center" });
+    const d = el(o.parent, "div.cap" + (o.cls ? "." + o.cls : ""), { audit: "caption" }), va = o.va || "center"; Object.assign(d.style, { position: "absolute", left: r.x + "px", top: r.y + "px", width: r.w + "px", height: r.h + "px", justifyContent: o.align === "left" ? "flex-start" : o.align === "right" ? "flex-end" : "center", alignItems: va === "top" ? "flex-start" : va === "bottom" ? "flex-end" : "center" });
     const t = el(d, "div.cap-t"); t.style.textAlign = o.align || "center"; if (c.upper || o.upper) t.style.textTransform = "uppercase";
     const ws = words(t, l.words.map((w) => (o.clean ? { ...w, t: w.t.replace(/[.,;:]+$/, "") } : w))); fit(t, base, r.w, r.h, 24); N(d).show(a, b);
     ws.forEach((w, i) => { const s = Math.max(a, l.words[i].s - 0.03), nx = l.words[i + 1]?.s ?? b;
@@ -208,6 +210,7 @@ function render(t) {
 function audit(t) {
   render(t); const f = faceAt(t), out = [];
   for (const e of document.querySelectorAll("[data-audit]")) {
+    if (e.dataset.a && (t < +e.dataset.a || t > +e.dataset.b)) continue;      // still arriving, or already on its way out
     let o = 1, hidden = false; for (let p = e; p && p !== root; p = p.parentElement) { const s = getComputedStyle(p); if (s.display === "none" || s.visibility === "hidden") { hidden = true; break; } o *= Number(s.opacity); } if (hidden || o < 0.4) continue;
     const kids = e.dataset.audit === "caption" || e.dataset.audit === "text" ? [...e.querySelectorAll(".w,.c,.t")].filter((k) => k.offsetWidth && getComputedStyle(k).opacity > 0.4) : [], rs = (kids.length ? kids : [e]).map((k) => k.getBoundingClientRect()).filter((r) => r.width > 1); if (!rs.length) continue;
     const x = Math.min(...rs.map((r) => r.left)), y = Math.min(...rs.map((r) => r.top)), r = Math.max(...rs.map((q) => q.right)), b = Math.max(...rs.map((q) => q.bottom));
@@ -217,12 +220,15 @@ function audit(t) {
   }
   return { t, face: f && { x: Math.round(f.x), y: Math.round(f.y), w: Math.round(f.w), h: Math.round(f.h) }, items: out };
 }
+if (film.base && film.base.light) root.classList.add("light-footage");
 const K = (window.K = { film, W, H, END, FPS, V, SQ, WIDE, pick, SAFE, clamp, lerp, rng, bez, spring, E, N, drive, tick, track, el, svg, icon, isLogo, words, split, chars, fit, place, sfx, Cam, shotAt, faceAt, covered, hairTop, band, punches, captions, stage, root, scenes: film.scenes, burnAt: (t) => film.burns.find((b) => Math.abs(b.t - t) < 0.02) });
 /** A style calls this once with the function that builds it. */
 window.style = (build) => {
   const go = async () => {
     await Promise.all([...document.fonts].map((f) => f.load().catch(() => {}))); await document.fonts.ready;
     const paint = (c) => { const n = parseInt(c.slice(1), 16), l = 0.299 * (n >> 16) + 0.587 * ((n >> 8) & 255) + 0.114 * (n & 255); root.style.setProperty("--accent", c); root.style.setProperty("--onaccent", l > 165 ? "#17181c" : "#ffffff"); }; K.paint = paint; paint(film.look.accent); build(K);
+    const urls = new Set(); for (const e of document.querySelectorAll("#root *")) if (e.tagName !== "IMG") for (const m of getComputedStyle(e).backgroundImage.matchAll(/url\("?([^")]+)"?\)/g)) if (!m[1].startsWith("data:")) urls.add(m[1]);
+    K.pictures = [...[...document.images].filter((i) => i.getAttribute("src")), ...[...urls].map((u) => Object.assign(new Image(), { src: u }))]; await Promise.all(K.pictures.map((i) => i.decode().catch(() => {})));
     for (const n of nodes) n.done(); ready = true; render(window.__t || 0);
   };
   const p = go(); window.__hf = window.__hf || {}; (window.__hf.buildReady = window.__hf.buildReady || {}).film = p;

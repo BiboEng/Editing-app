@@ -1,0 +1,10 @@
+{ "id": "faceless-broll-reel", "name": "B-roll list", "group": "Faceless", "about": "Bold list text and cards over your own quiet footage.",
+  "fits": "Lists over footage: 5 tools, 3 recipes, places, products. Works with footage and no voice at all.", "inputs": ["screen", "audio"], "aspect": "9:16", "fonts": ["DM Mono"], "accent": "#ff6a1f",
+  "layers": { "base": true, "backdrop": true }, "music": "upbeat", "musicUnder": 12,
+  "scenes": {
+    "hook": { "use": "The opening line, big, with one word in a tilted white bar.", "lead": "the start of the line", "key": "the word in the bar, one or two words" },
+    "item": { "use": "One numbered item with a short title, one plain line, and part of the footage or a card.", "graphics": ["clip", "window", "icons", "list", "number", "quote"], "key": "the title, two or three words", "lead": "one plain line about it, up to seven words" },
+    "end": { "use": "The closing line on a dark glass panel. Last scene.", "lead": "the line", "key": "its last word or two" }
+  },
+  "defaultScene": "item", "minScene": 1.8, "maxScene": 5, "caption": { "words": 5, "chars": 28 },
+  "guide": "Open on hook, then three to six item scenes, then end. Give every item a clip from the footage with a different start second when there is footage, so the picture keeps changing. Titles of two or three words. Set captions to false when nobody speaks: the titles are the text." }

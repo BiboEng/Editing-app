@@ -1,0 +1,10 @@
+{ "id": "dreamy-landscape-explainer", "name": "Dreamy landscapes", "group": "Faceless", "about": "Soft storybook hills and clouds with frosted cards that act out each step.",
+  "fits": "Gentle how-tos, tips, stories about apps or habits, anything that should feel warm and unhurried without a face.", "inputs": ["audio", "screen"], "aspect": "9:16", "fonts": ["Lora", "JetBrains Mono"], "accent": "#ff8a3d",
+  "layers": { "base": false }, "music": "steady", "musicUnder": 13, "assets": ["assets/cream-valley.jpg", "assets/door-dusk.jpg", "assets/mailbox-hill.jpg", "assets/peach-valley.jpg", "assets/petrol-silk.jpg"], "icons": ["sun"],
+  "scenes": {
+    "step": { "use": "A landscape with a two-line headline and a card that acts out the step.", "graphics": ["window", "chat", "list", "phone", "steps", "number", "icons", "compare", "quote", "clip"], "needsGraphic": true, "lead": "first line of the headline, two to four words", "key": "second line, two to four words" },
+    "view": { "use": "Only the landscape and the headline. For the opening, a turn or a breath.", "lead": "first line, two to five words", "key": "second line, two to four words" },
+    "end": { "use": "A plain cream card with two lines. Last scene only.", "lead": "first line", "key": "second line" }
+  },
+  "defaultScene": "step", "minScene": 2.2, "maxScene": 7, "caption": { "words": 4, "chars": 26 },
+  "guide": "Open on view with the hook. Then steps, 3 to 7 seconds each, each with a headline of two short lines taken from the words and one card that does the thing. End on end. No burns." }

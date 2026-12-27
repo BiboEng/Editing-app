@@ -1,0 +1,10 @@
+{ "id": "narrated-motion-graphics", "name": "Moving type", "group": "Faceless", "about": "A voice turned into a film of moving words and shapes, loud and neon or soft and warm.",
+  "fits": "Turning a voice into something to watch: an idea, an argument, a short lesson, a message with energy or with calm.", "inputs": ["audio"], "aspect": "16:9", "fonts": ["League Gothic", "DM Mono"], "accent": "#c8ff1f",
+  "variants": [{ "id": "loud", "name": "black and neon, fast and hard" }, { "id": "soft", "name": "warm paper, words melting in gently" }],
+  "layers": { "base": false }, "music": "upbeat", "musicUnder": 13,
+  "scenes": {
+    "type": { "use": "One huge word fills the frame. For strong claims, turns and names. More than half the scenes.", "lead": "the words just before it", "key": "the strongest word or two" },
+    "figure": { "use": "One picture of what is said fills the frame.", "graphics": ["number", "icons", "chart", "steps", "list", "compare", "window", "quote", "chat", "phone"], "needsGraphic": true, "lead": "a short line, as said" }
+  },
+  "defaultScene": "type", "minScene": 1.2, "maxScene": 3.6, "caption": { "words": 4, "chars": 24 }, "speed": { "natural": 1, "tight": 1, "fast": 1.05 },
+  "guide": "Fast: a new scene every 1.2 to 3 seconds. Choose loud for energy, sport, tech and hard claims, soft for calm, care, craft and stories. Mostly type scenes with one or two strong words; a figure when there is a number, a list or a process. No burns." }

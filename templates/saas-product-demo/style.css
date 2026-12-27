@@ -1,0 +1,10 @@
+/* Product demo, after reels-edit (MIT). Dark problem, bright product, one claim per beat. */
+.saas-product-demo{--font:"Geist",sans-serif;--card:#fff;--cardink:#12201b;--cardmuted:#6b7a74;--line:#dfe7e3;--shadow:0 50px 100px -30px rgba(10,50,38,.35),0 8px 22px rgba(10,50,38,.08);--r:30px}
+.saas-product-demo .night{background:radial-gradient(80% 70% at 50% 120%,#16302a,#0b0f0e 70%);--ink:#f2f6f4;--muted:#9db0a8;--card:#17201d;--cardink:#f2f6f4;--cardmuted:#9db0a8;--line:#293631;--shadow:inset 0 0 0 2px rgba(255,255,255,.07),0 40px 80px -20px rgba(0,0,0,.6)}
+.saas-product-demo .day{background:linear-gradient(150deg,#f3f6f4,#e6eeea);--ink:#12201b;--muted:#5d6d66}.saas-product-demo .day .slab{position:absolute;background:color-mix(in srgb,var(--accent) 13%,#fff);border-radius:60px}
+.saas-product-demo .done{background:var(--accent)}
+.saas-product-demo .say{font-weight:640;letter-spacing:-.05em;line-height:1.05;color:var(--ink)}.saas-product-demo .night .say .key{color:#ff7a66}
+.saas-product-demo .cl{font-weight:560;letter-spacing:-.045em;line-height:1.08;color:var(--ink)}.saas-product-demo .ck{font-weight:700;letter-spacing:-.055em;line-height:1.02;color:var(--accent)}.saas-product-demo .night .cl{color:#cfdcd6}.saas-product-demo .night .ck{color:#fff}
+.saas-product-demo .done .cl{color:var(--onaccent)}.saas-product-demo .done .btn{background:#fff;color:var(--accent);border-radius:999px;padding:.24em .8em .32em;font-weight:680;letter-spacing:-.035em;line-height:1.1;box-shadow:0 26px 60px -12px rgba(0,0,0,.4)}
+.saas-product-demo .rc{position:absolute;border-radius:32px;background:#17201d;box-shadow:inset 0 0 0 2px rgba(255,255,255,.08);display:flex;align-items:center;gap:28px;padding:0 34px}.saas-product-demo .rc i{display:block;height:20px;border-radius:10px;background:rgba(255,255,255,.2)}
+.saas-product-demo .cap-t{font-weight:560;letter-spacing:-.025em;color:#33443d}.saas-product-demo .cap.lt .cap-t{color:#f2f6f4}

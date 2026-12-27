@@ -20,5 +20,5 @@ style((K) => {
   }
   const box = { ...R, y: up && !WIDE ? R.y + Math.max(0, R.h - 240) : R.y, h: WIDE ? R.h : Math.min(R.h, 240) };
   for (const s of scenes) if (s.kind === "hero" && s.key) K.lockup(text, { ...s, lead: null }, { rect: box, align: WIDE ? "left" : "center", va: up ? "bottom" : "center", key: { cls: "st", size: pick(200, 160, 220) * Math.min(1.2, sz), in: K.enter.cut, sound: false }, leave: (n, t) => [[0, 0.7], [0.07, 1], [0.13, 0.28], [0.18, 0.9], [0.24, 0]].forEach(([d, o]) => n.to(t - 0.3 + d, 0.01, { o })) }).box.querySelectorAll(".st").forEach((d) => { d.style.position = "static"; });
-  K.captions({ parent: text, mode: "one", s0: 1, y: 0, d: 0.01, size: one / sz, clean: true, align: WIDE ? "left" : "center", va: up && !WIDE ? "bottom" : "center", box, skip: (l) => { const s = scenes[l.scene]; return s.kind === "stack" || (s.kind === "hero" && s.key && l.s >= s.keyAt - 0.05); } });
+  K.captions({ twice: true, parent: text, mode: "one", s0: 1, y: 0, d: 0.01, size: one / sz, clean: true, align: WIDE ? "left" : "center", va: up && !WIDE ? "bottom" : "center", box, skip: (l) => { const s = scenes[l.scene]; return s.kind === "stack" || (s.kind === "hero" && s.key && l.s >= s.keyAt - 0.05); } });
 });

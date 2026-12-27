@@ -1,0 +1,11 @@
+/* Moving type, two looks after reels-edit (MIT). */
+.narrated-motion-graphics.loud{--ink:#fff;--muted:rgba(255,255,255,.66);--card:#101010;--cardink:#fff;--cardmuted:#a3a3a3;--line:#333;--shadow:0 0 0 3px #333;--r:10px;--pink:#ff2bd6;--good:var(--accent)}
+.narrated-motion-graphics.loud .ground{background:#000}.narrated-motion-graphics .dotf{background:radial-gradient(rgba(255,255,255,.2) 2.2px,transparent 2.8px) 0 0/54px 54px;inset:-120px}
+.narrated-motion-graphics .inv{background:var(--accent)}.narrated-motion-graphics .inv .big,.narrated-motion-graphics .inv .small{color:#000}
+.narrated-motion-graphics .big{font-family:"League Gothic",sans-serif;text-transform:uppercase;line-height:.86;letter-spacing:-.012em;color:#fff}.narrated-motion-graphics .small{font-weight:640;letter-spacing:-.045em;line-height:1.05;color:#fff}
+.narrated-motion-graphics .read{position:absolute;font:500 27px/1 "DM Mono",monospace;color:#9a9a9a;z-index:44;mix-blend-mode:difference}.narrated-motion-graphics .rail{position:absolute;height:6px;background:var(--accent);z-index:44;transform-origin:0 50%;mix-blend-mode:difference}
+.narrated-motion-graphics .flood{position:absolute;border-radius:50%;z-index:40}.narrated-motion-graphics .slab{position:absolute;left:0;z-index:41}.narrated-motion-graphics .spl{position:absolute;border-radius:50%}.narrated-motion-graphics .bit{position:absolute;color:var(--accent);font:500 44px/1 "DM Mono",monospace}
+.narrated-motion-graphics.loud .cap-t{font-weight:760;letter-spacing:-.035em}.narrated-motion-graphics.loud .cap .cbox{background:var(--accent);color:#000;border-radius:4px}
+.narrated-motion-graphics.soft{--ink:#2b221a;--muted:#8b7b6a;--card:rgba(255,255,255,.72);--cardink:#2b221a;--cardmuted:#8b7b6a;--line:rgba(60,40,20,.12);--shadow:inset 0 0 0 2px rgba(255,255,255,.85),0 34px 80px -24px rgba(120,80,40,.36);--r:42px}
+.narrated-motion-graphics.soft .ground{background:#f8f1e7}.narrated-motion-graphics .pool{position:absolute;border-radius:50%}
+.narrated-motion-graphics .say{font-weight:560;letter-spacing:-.05em;line-height:1.07;color:#2b221a}.narrated-motion-graphics .say .key{color:var(--accent)}.narrated-motion-graphics .bloom{background:#fffaf2;z-index:45}

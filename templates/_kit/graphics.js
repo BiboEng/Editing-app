@@ -14,16 +14,16 @@ K.check = (parent, t, color = "var(--good)", size = 56) => { const s = svg(paren
 K.wire = (parent, d, t, dur = 0.4, o = {}) => { const s = svg(parent, K.W, K.H, `<path d="${d}" stroke="${o.color || "var(--accent)"}" stroke-width="${o.w || 5}" stroke-linecap="round" pathLength="1" stroke-dasharray="1"/>`, { cls: "wire" }); Object.assign(s.style, { position: "absolute", left: 0, top: 0 }); N(s.firstElementChild).set({ dash: 0 }).from(t, dur, { dash: 1 }, "io2"); return s; };
 
 /** A piece is there from the start as an empty card, and its words arrive when they are said. So no scene opens on nothing. */
-const ghost = (card, body, t, o, i, w) => { if (o.solid || t - o.start < 0.5) return o.enter(card, Math.min(t, Math.max(t, o.start)), i); o.enter(card, o.start + 0.06 + i * 0.09, i); const b = el(card, "i.g-sk"); b.style.width = w + "%"; N(b).show(o.start, t + 0.12).to(t - 0.06, 0.16, { o: 0 }); N(body).from(t, 0.34, { o: 0, x: 18 }, "land"); };
+const ghost = (card, body, t, o, i, w) => { if (o.solid || t - o.start < 0.5) return o.enter(card, Math.min(t, Math.max(t, o.start)), i); o.enter(card, o.start + 0.06 + i * 0.09, i); const b = el(card, "i.g-sk"); b.style.width = w + "%"; if (card.parentNode.classList.contains("row")) b.style.left = (100 - w) / 2 + "%"; N(b).show(o.start, t + 0.12).to(t - 0.06, 0.16, { o: 0 }); N(body).from(t, 0.34, { o: 0, x: 18 }, "land"); };
 G.list = (h, g, o) => {
   if (g.title) o.enter(el(h, "div.g-title", g.title), g.t, 0);
   const rows = el(h, "div.g-rows");
   g.items.forEach((it, i) => { const r = el(rows, "div.g-row"), m = el(r, "div.g-mark"); if (it.icon) { m.style.border = "0"; icon(m, it.icon, 46, { color: K.isLogo(it.icon) ? undefined : "var(--accent)" }); } else K.check(m, it.t + 0.28); const x = el(r, "div.g-tx", it.text); if (it.icon) N(m).from(it.t, 0.3, { s: 0.4, o: 0 }, "pop"); ghost(r, x, it.t, o, i, 46 + ((i * 17) % 26)); o.sound(it.t + 0.05, "pop-1", 0.26); if (!it.icon) o.sound(it.t + 0.36, "tick-1", 0.2); });
 };
 G.number = (h, g, o) => {
-  const n = el(h, "div.g-num"); if (g.prefix) el(n, "small", g.prefix); const v = el(n, "span", "0"); if (g.suffix) el(n, "small", (/^[%xX+KkMmBb]/.test(g.suffix) ? "" : " ") + g.suffix);
+  h.style.width = "max-content"; h.style.maxWidth = o.wide + "px"; const n = el(h, "div.g-num"); if (g.prefix) el(n, "small", g.prefix); const v = el(n, "span", "0"); if (g.suffix) el(n, "small", (/^[%xX+KkMmBb]/.test(g.suffix) ? "" : " ") + g.suffix);
   const land = Math.min(g.t + 0.75, o.end - 0.35), from = g.from ?? (Math.abs(g.value) >= 1000 ? Math.round(g.value * 0.6) : 0); K.count(v, from, g.value, g.t, Math.max(g.t + 0.3, land));
-  o.enter(n, g.t - 0.05, 0); const l = el(h, "div.g-label", g.label); o.enter(l, g.t + 0.16, 1); fit(n, 230, h.offsetWidth, 1e6, 90); for (let k = 0; k < 5; k++) o.sound(g.t + 0.06 + k * 0.1, k % 2 ? "tick-2" : "tick-1", 0.13); o.sound(land, "ding-1", 0.22);
+  o.enter(n, g.t - 0.05, 0); const l = el(h, "div.g-label", g.label); o.enter(l, g.t + 0.16, 1); fit(n, 230, o.wide, 1e6, 90); fit(l, 44, Math.max(n.offsetWidth, 520), 160, 28); for (let k = 0; k < 5; k++) o.sound(g.t + 0.06 + k * 0.1, k % 2 ? "tick-2" : "tick-1", 0.13); o.sound(land, "ding-1", 0.22);
 };
 G.chart = (h, g, o) => {
   const c = el(h, "div.g-card.g-chart"); if (g.title) el(c, "div.g-title", g.title); const cw = h.offsetWidth - 80, ch = Math.round(cw * 0.5), vs = g.points.map((p) => p.value), hi = Math.max(...vs, 0), lo = Math.min(...vs, 0), Y = (v) => ch - 54 - ((v - lo) / Math.max(1e-9, hi - lo)) * (ch - 100), n = vs.length, esc = (s) => String(s).replace(/[&<>"]/g, (q) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[q]);
@@ -51,12 +51,12 @@ G.phone = (h, g, o) => {
   const c = el(h, "div.g-notes"); g.notes.forEach((n, i) => { const b = el(c, "div.g-note"), t = el(b, "div.tile"); if (n.icon && K.isLogo(n.icon)) { t.style.background = "var(--card)"; t.style.boxShadow = "inset 0 0 0 2px var(--line)"; } icon(t, n.icon || "bell", 46, { color: n.icon && K.isLogo(n.icon) ? undefined : "var(--onaccent)" }); const x = el(b, "div"); el(x, "em", n.app); el(x, "strong", n.title); if (n.text) el(x, "span.tx", n.text); N(b).from(n.t, 0.5, { y: -70, o: 0, s: 0.92 }, "soft"); o.sound(n.t + 0.04, "ding-2", 0.2); });
 };
 G.steps = (h, g, o) => {
-  const row = o.rect.w > o.rect.h * 1.7 && g.items.length <= 4, c = el(h, "div.g-steps." + (row ? "row" : "col")); if (row) { h.style.width = "max-content"; }
+  const row = o.rect.w > o.rect.h * 2.1 && g.items.length <= 4, c = el(h, "div.g-steps." + (row ? "row" : "col")); if (row) { h.style.width = "max-content"; }
   const bs = g.items.map((it, i) => { const s = el(c, "div.g-step"), d = el(s, "div.g-dot"); if (it.icon) icon(d, it.icon, 46, { color: K.isLogo(it.icon) ? undefined : "var(--accent)" }); else el(d, "span", String(i + 1)).style.display = "inline-block"; const x = el(s, "div", it.text); N(d.firstElementChild || d).from(it.t, 0.3, { s: 0.4, o: 0 }, "pop"); ghost(s, x, it.t, o, i, row ? 64 : 48 + ((i * 13) % 20)); o.sound(it.t + 0.05, "pop-1", 0.26); return s; });
   bs.slice(1).forEach((b, i) => { const a = bs[i], x1 = row ? a.offsetLeft + a.offsetWidth : a.offsetLeft + 70, y1 = row ? a.offsetTop + a.offsetHeight / 2 : a.offsetTop + a.offsetHeight, x2 = row ? b.offsetLeft : x1, y2 = row ? y1 : b.offsetTop; const s = svg(c, 10, 10, `<path d="M${x1} ${y1} L${x2} ${y2}" stroke="var(--accent)" stroke-width="6" stroke-linecap="round" pathLength="1" stroke-dasharray="1"/>`); Object.assign(s.style, { position: "absolute", left: 0, top: 0 }); N(s.firstElementChild).set({ dash: 0 }).from(g.items[i + 1].t - 0.12, 0.26, { dash: 1 }, "out2"); });
 };
 G.icons = (h, g, o) => {
-  const c = el(h, "div.g-tiles"), n = g.items.length; if (n <= 2) c.style.gap = "60px"; g.items.forEach((it, i) => { const t = el(c, "div.g-tile"), q = el(t, "div.sq"); icon(q, it.icon || "dot", 92); el(t, "p", it.text); N(t).from(it.t, 0.5, { s: 0.4, o: 0, y: 30 }, "pop"); o.sound(it.t + 0.04, i % 2 ? "pop-2" : "pop-1", 0.3); });
+  const c = el(h, "div.g-tiles"), n = g.items.length; if (n <= 3) { h.style.width = "max-content"; c.style.flexWrap = "nowrap"; } else if (n === 4) h.style.width = "560px"; if (n <= 2) c.style.gap = "60px"; g.items.forEach((it, i) => { const t = el(c, "div.g-tile"), q = el(t, "div.sq"); icon(q, it.icon || "dot", 92); el(t, "p", it.text); N(t).from(it.t, 0.5, { s: 0.4, o: 0, y: 30 }, "pop"); o.sound(it.t + 0.04, i % 2 ? "pop-2" : "pop-1", 0.3); });
 };
 G.quote = (h, g, o) => { const c = el(h, "div.g-card.g-quote"), q = el(c, "div.q"); const ws = words(q, split(g.text)), d = clamp(o.end - g.t - 0.6, 0.3, 1.6); ws.forEach((w, i) => N(w).from(g.t + 0.1 + (d * i) / ws.length, 0.24, { o: 0, y: 14 }, "out3")); if (g.by) el(c, "div.by", g.by); o.enter(c, Math.min(g.t, o.start + 0.1), 0); o.sound(g.t + 0.05, "pop-2", 0.24); };
 G.clip = (h, g, o) => { const c = el(h, "div.g-card.g-clip"), L = document.getElementById("L-" + o.scene.id), m = film.clips[o.scene.id]; if (!L || !m) { c.style.display = "none"; return; } const w = h.offsetWidth, r = m.h / m.w; c.style.height = Math.round(Math.min(w * r, (w * o.rect.h) / o.rect.w)) + "px"; L.className = "fillvid"; c.appendChild(L); o.enter(c, o.start, 0); o.sound(o.start + 0.1, "swish-1", 0.18); if (g.caption) { const p = el(h, "div.g-label", g.caption); o.enter(p, o.start + 0.3, 1); } };
@@ -70,8 +70,9 @@ K.graphic = (parent, sc, rect, o = {}) => {
   const g = sc.graphic; if (!g || !G[g.type]) return null;
   const outer = el(parent, "div.g-hold"); Object.assign(outer.style, { position: "absolute", inset: 0 }); const h = el(outer, "div.g.gt-" + g.type, { audit: o.audit === false ? undefined : "graphic" }); if (o.audit === false) delete h.dataset.audit;
   h.style.width = Math.round(clamp(o.width || rect.w, 460, 1000)) + "px";
-  G[g.type](h, g, { enter: o.enter || rise, sound: o.quiet ? () => {} : (t, n, v) => sfx(t, n, v * (o.vol ?? 1)), rect, start: sc.s, end: o.out ?? sc.e, scene: sc });
-  const box = place(h, rect, { max: o.max ?? 1.2, ax: o.ax, ay: o.ay }), n = N(outer), out = o.out ?? sc.e;
+  G[g.type](h, g, { enter: o.enter || rise, sound: o.quiet ? () => {} : (t, n, v) => sfx(t, n, v * (o.vol ?? 1)), rect, wide: Math.round(clamp(o.width || rect.w, 460, 1000)), start: sc.s, end: o.out ?? sc.e, scene: sc });
+  const own = film.scenes.find((x) => x.id === sc.id) || sc; if (["quote", "word", "chat"].includes(g.type) && K.shown) { const q = (K.shown[own.id] ||= new Set()); (g.text || g.messages.map((m) => m.text).join(" ")).split(/\s+/).forEach((w) => q.add(w.toLowerCase().replace(/[^\p{L}\p{N}]/gu, ""))); } h.dataset.a = own.s + Math.min(0.5, (own.e - own.s) * 0.4); h.dataset.b = own.e - 0.3;
+  const box = place(h, rect, { max: (o.max ?? 1.2) * ({ icons: 1.35, number: 1.25, word: 1.2 }[g.type] || 1), ax: o.ax, ay: o.ay }), n = N(outer), out = o.out ?? sc.e;
   n.show(sc.s, sc.e + (o.keep || 0)); if (o.leave) o.leave(n, out); else n.to(out - 0.22, 0.22, { o: 0, y: -18 }, "in2");
   return { el: h, outer, box };
 };

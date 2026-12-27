@@ -19,5 +19,5 @@ style((K) => {
       ch++; const d = el(null, "div.fill.dark"), x = pick(110, 100, 260), y = pick(800, 430, 440); N(d).show(s.s, s.e); el(d, "div.num", { text: String(ch).padStart(2, "0"), at: { x, y: y - 64 } }); const t = el(d, "div.typed", { at: { x, y, w: pick(860, 880, 1400) }, audit: "text" }), txt = s.key || film.title, sp = el(t, "span"), cs = K.chars(sp, txt), c = el(t, "i.caret"); K.fit(t, pick(112, 104, 128), pick(860, 880, 1400), 320); const step = Math.min(0.055, (s.e - s.s - 0.7) / cs.length); cs.forEach((q, k) => { N(q).from(s.s + 0.2 + k * step, 0.01, { o: 0 }); if (k % 2 === 0) sfx(s.s + 0.2 + k * step, "tick-3", 0.14); }); K.tick((n) => { c.style.opacity = Math.floor((n - s.s) * 2.4) % 2 ? 0 : 1; }, s.s, s.e);
     }
   }
-  K.captions({ mode: "rise", size: pick(60, 50, 52), box: pick({ x: 100, y: 1330, w: 780, h: 170 }, { x: 70, y: 900, w: 940, h: 120 }, { x: 260, y: 900, w: 1400, h: 110 }), skip: (l) => scenes[l.scene].kind !== "talk" });
+  K.captions({ cls: "over", mode: "rise", size: pick(60, 50, 52), box: pick({ x: 100, y: 1330, w: 780, h: 170 }, { x: 70, y: 900, w: 940, h: 120 }, { x: 260, y: 900, w: 1400, h: 110 }), skip: (l) => scenes[l.scene].kind !== "talk" });
 });

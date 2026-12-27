@@ -1,0 +1,7 @@
+// Clean grey. The narration is the type; one object at a time floats above it and nothing is ever quite still.
+style((K) => {
+  const { film, el, N, E, pick, W, H, sfx, scenes } = K, g = el(null, "div.fill.ground"); const dots = el(g, "div.fill.dotg"); N(dots).to(0, film.seconds, { y: -60 }, "lin"); for (const [x, y, q, d] of [[0.9, 0.16, 900, 1], [0.05, 0.8, 1200, -1]]) { const r = el(g, "div.ring", { at: { x: W * x - q / 2, y: H * y - q / 2, w: q, h: q } }); N(r).to(0, film.seconds, { x: 90 * d, y: -50 * d }, "lin"); }
+  const R = pick({ x: 115, y: 300, w: 850, h: 880 }, { x: 80, y: 60, w: 920, h: 640 }, { x: 300, y: 70, w: 1320, h: 690 }), CAP = pick({ x: 100, y: 1235, w: 790, h: 330 }, { x: 60, y: 750, w: 960, h: 260 }, { x: 200, y: 800, w: 1520, h: 220 });
+  scenes.forEach((s, i) => { const q = K.orWord(s); if (!q.graphic) return; const G = K.graphic(null, q, R, { max: 1.35, width: pick(820, 820, 860), enter: (e, t) => N(e).from(t, 0.6, { s: 0.4, o: 0 }, "pop"), leave: (n, t) => n.to(t - 0.12, 0.36, { y: -H * 0.5, o: 0 }, "in3"), keep: 0.25 }); if (G) { N(G.el).to(s.s, s.e - s.s, { s: (N(G.el).z0 || 1) * 1.035 }, "lin"); if (i) N(G.outer).from(s.s, 0.5, { y: 260 }, "land"); } if (i) sfx(s.s, "whoosh_soft", 0.18); });
+  K.captions({ mode: "rise", twice: true, blur: 0, y: 6, d: 0.24, size: pick(86, 72, 80), box: CAP, va: "top", clean: true, each: (l, d, ws) => ws.forEach((w, i) => { const t = Math.max(l.s, l.words[i].s - 0.03); N(w).from(t, 0.3, { s: 0.72 }, "out3"); const c = document.createElement("i"); void c; }) });
+});

@@ -11,7 +11,7 @@ html{--ink:#1d1d1f;--muted:#7b7f87;--card:#fff;--line:#e3e4e8;--good:#1f9d55;--b
 #root>.fillvid,#root>.layer{display:none}
 .burn{position:absolute;inset:0;mix-blend-mode:screen;z-index:60;pointer-events:none}.burn video,.burn img{position:absolute;inset:0;width:100%!important;height:100%!important;object-fit:cover}
 .ic{display:inline-block;flex:none;line-height:0;vertical-align:middle}.ic svg{display:block}
-.cap{z-index:40}.cap-t{max-width:100%;font-family:var(--font);font-weight:650;line-height:1.12;letter-spacing:-.02em}
+.cap{z-index:40;display:flex}.light-footage .cap.over .cap-t{background:rgba(14,15,18,.76);border-radius:.32em;padding:.12em .44em .2em;text-shadow:none}.cap-t{max-width:100%;font-family:var(--font);font-weight:650;line-height:1.12;letter-spacing:-.02em}
 .cap .w{white-space:pre}.hot{position:absolute;inset:-.06em -.14em;border-radius:.22em;background:var(--accent);z-index:-1}
 /* graphic blocks */
 .g{color:var(--ink);font-family:var(--font);text-align:left}
@@ -21,7 +21,7 @@ html{--ink:#1d1d1f;--muted:#7b7f87;--card:#fff;--line:#e3e4e8;--good:#1f9d55;--b
 .g-row{display:flex;align-items:center;gap:24px;background:var(--card);border-radius:calc(var(--r)*.8);box-shadow:var(--shadow);padding:22px 30px;font-size:42px;font-weight:600;letter-spacing:-.02em;line-height:1.14}
 .g-mark{position:relative;flex:none;width:56px;height:56px;border-radius:50%;border:4px solid var(--line);display:grid;place-items:center;font-size:30px;font-weight:700}
 .g-mark svg{position:absolute;inset:0;width:100%;height:100%}
-.g-row,.g-step{position:relative}.g-sk{position:absolute;left:110px;top:50%;height:22px;margin-top:-11px;border-radius:11px;background:var(--line);max-width:calc(100% - 150px)}.g-steps.row .g-sk{left:50%;top:auto;bottom:44px;transform:translateX(-50%)}
+.g-row,.g-step{position:relative}.g-sk{position:absolute;left:110px;top:50%;height:22px;margin-top:-11px;border-radius:11px;background:var(--line);max-width:calc(100% - 150px)}.g-steps.row .g-sk{top:auto;bottom:44px;max-width:none}
 .g-num{font-family:var(--display);font-weight:800;font-size:230px;line-height:.92;letter-spacing:-.055em;font-variant-numeric:tabular-nums;white-space:nowrap;text-align:center}
 .g-num small{font-size:.52em;letter-spacing:-.03em;font-weight:700}
 .g-label{font-size:44px;font-weight:600;color:var(--muted);text-align:center;margin-top:20px;letter-spacing:-.02em;line-height:1.15}

@@ -1,0 +1,5 @@
+/* Feature news, after reels-edit (MIT). White canvas, black words that darken as they are said. */
+.feature-news-reel{--font:"Inter",sans-serif;--ink:#101114;--muted:#737780;--card:#fff;--line:#e6e8ec;--shadow:0 30px 70px -14px rgba(20,30,50,.2),0 0 0 2px #e9ebef;--r:30px}
+.feature-news-reel .canvas{background:#fff}.feature-news-reel .world{position:absolute;left:0;top:0;transform-origin:0 0}.feature-news-reel .plus{position:absolute;color:#cfd5df;font:300 56px/1 "Inter",sans-serif}
+.feature-news-reel .cap-t{color:#101114;font-weight:680;letter-spacing:-.036em;line-height:1.14}.feature-news-reel .cap .key{color:var(--accent)}
+.feature-news-reel .head{position:absolute;background:linear-gradient(180deg,#fff 82%,transparent);z-index:39;left:0;right:0;top:0}.feature-news-reel .cursor{position:absolute;z-index:30}

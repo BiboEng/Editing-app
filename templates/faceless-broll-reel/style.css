@@ -1,0 +1,9 @@
+/* B-roll list, after reels-edit (MIT). A light line against a heavy one, one word in a white bar. */
+.faceless-broll-reel{--ink:#fff;--muted:rgba(255,255,255,.8);--card:rgba(255,255,255,.96);--cardink:#15171b;--cardmuted:#6d727b;--shadow:0 30px 70px rgba(0,0,0,.42)}
+.faceless-broll-reel .foot{position:absolute;inset:0;overflow:hidden;background:radial-gradient(70% 50% at 50% 70%,#5a3324,#26201f 55%,#141416)}.faceless-broll-reel .foot .fillvid,.faceless-broll-reel .foot .cam{position:absolute}
+.faceless-broll-reel .dim{background:linear-gradient(180deg,rgba(0,0,0,.6),rgba(0,0,0,.26) 34%,rgba(0,0,0,.18) 60%,rgba(0,0,0,.55))}
+.faceless-broll-reel .li{font-weight:500;letter-spacing:-.045em;line-height:1.08;text-shadow:0 2px 20px rgba(0,0,0,.45)}.faceless-broll-reel .he{font-weight:820;letter-spacing:-.05em;line-height:1.04;text-shadow:0 2px 22px rgba(0,0,0,.4)}
+.faceless-broll-reel .bar{background:#fff;color:#15171b;text-shadow:none;padding:.02em .22em .08em;border-radius:.16em}
+.faceless-broll-reel .no{position:absolute;font:500 34px "DM Mono",monospace;color:#fff;background:var(--accent);border-radius:14px;padding:8px 18px}.faceless-broll-reel .shot{position:absolute;overflow:hidden;border-radius:34px;box-shadow:0 34px 80px rgba(0,0,0,.5),0 0 0 3px rgba(255,255,255,.3)}
+.faceless-broll-reel .glass{position:absolute;border-radius:46px;background:rgba(18,19,23,.78);box-shadow:inset 0 0 0 2px rgba(255,255,255,.18),0 34px 80px rgba(0,0,0,.45)}
+.faceless-broll-reel .cap-t{color:#fff;font-weight:600;letter-spacing:-.03em;text-shadow:0 2px 14px rgba(0,0,0,.7)}

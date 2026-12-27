@@ -3,7 +3,7 @@ import { join } from "node:path";
 import type { Box } from "./faces";
 import { FFMPEG, ffmpeg, type RunOptions, SAFE_INPUT } from "./ff";
 import type { Asset, Film, Shot } from "./film";
-import { type Aspect, FPS } from "./plan";
+import { type Aspect, FPS, SIZES } from "./plan";
 
 export interface Rect { x: number; y: number; w: number; h: number }
 export interface Layer { file: string; w: number; h: number }
@@ -21,6 +21,26 @@ const KEEP: Record<Aspect, number> = { "9:16": 1.2, "1:1": 1.45, "16:9": 9 };
 export function cropFor(a: Asset, face: Box | null, aspect: Aspect, keep = KEEP[aspect]): Rect {
   const w = Math.min(a.w, a.h * keep), cx = face ? (face.x + face.w / 2) * a.w : a.w / 2;
   return { x: Math.min(Math.max(0, cx - w / 2), a.w - w), y: 0, w, h: a.h };
+}
+
+/** Is the lower middle of the picture, where captions sit, so light that white words would be lost on it? Looks at one frame a second. */
+export async function isLight(base: Base, o: RunOptions = {}): Promise<boolean> {
+  let sum = 0, n = 0; await ffmpeg(["-skip_frame", "nokey", "-i", base.file, "-vf", "crop=iw*0.72:ih*0.3:iw*0.14:ih*0.62,scale=1:1:flags=area,format=gray", "-fps_mode", "passthrough", "-f", "rawvideo", "-"], { ...o, onData: (b) => { for (const v of b) { sum += v; n++; } } }); return n > 0 && sum / n > 150;
+}
+
+/** Silent footage as the background of a film that is told by a voice or by written lines. It plays on from scene to scene, and is softened where the scene shows a clip of its own. */
+export async function cutBackdrop(film: Film, footage: Asset[], dir: string, o: RunOptions & { grade?: string | null } = {}): Promise<Base> {
+  const { w: W, h: H } = SIZES[film.aspect], file = join(dir, "base.mp4"), inputs: string[] = [], chains: string[] = [], at = new Map(footage.map((a) => [a.id, 0])); let k = 0, turn = 0;
+  film.scenes.forEach((s, i) => {
+    const own = (s.graphic as { type: string; asset?: string } | null)?.type === "clip" ? (s.graphic as { asset?: string }).asset : null, pool = own && footage.length > 1 ? footage.filter((a) => a.id !== own) : footage, a = pool[turn++ % pool.length]!; let left = Math.round((i === film.scenes.length - 1 ? film.seconds : s.e) * FPS) - Math.round(s.s * FPS);
+    while (left > 0) {
+      let from = at.get(a.id)!; if (from > a.seconds - 0.5) from = 0; const n = Math.max(1, Math.min(left, Math.floor((a.seconds - from) * FPS))); inputs.push(...SAFE_INPUT, "-ss", from.toFixed(4), "-t", (n / FPS + 0.25).toFixed(4), "-i", a.path); at.set(a.id, from + n / FPS); left -= n;
+      chains.push(`[${k}:v]setpts=PTS-STARTPTS,fps=${FPS}:start_time=0,scale=${W}:${H}:force_original_aspect_ratio=increase:flags=bicubic,crop=${W}:${H},${a.hdr ? TONEMAP + "," : ""}${o.grade ? o.grade + "," : ""}${own ? "gblur=sigma=22," : ""}tpad=stop_mode=clone:stop=${n},trim=end_frame=${n},setpts=PTS-STARTPTS,setsar=1,format=yuv420p[v${k}]`); k++;
+    }
+  });
+  chains.push(`${chains.map((_, i) => `[v${i}]`).join("")}concat=n=${k}:v=1:a=0[out]`);
+  await ffmpeg([...inputs, "-filter_complex", chains.join(";"), "-map", "[out]", "-r", String(FPS), "-an", "-c:v", "libx264", "-preset", "veryfast", "-crf", "15", "-g", "30", "-color_range", "tv", "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709", "-movflags", "+faststart", file], { duration: film.seconds, ...o });
+  return { file, w: W, h: H, boxes: film.shots.map(() => ({ x: 0, y: 0, w: W, h: H })), faces: film.shots.map(() => null) };
 }
 
 export async function cutBase(film: Film, assets: Asset[], dir: string, o: RunOptions & { maxH?: number; grade?: string | null } = {}): Promise<Base> {

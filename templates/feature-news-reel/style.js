@@ -1,0 +1,12 @@
+// Feature news. Every sentence has its own place on one huge canvas, and the camera flies between them.
+style((K) => {
+  const { film, el, N, E, pick, W, H, WIDE, SAFE, sfx, scenes, svg } = K, cv = el(null, "div.fill.canvas"), world = el(cv, "div.world"), n = N(world), HEAD = pick({ x: 100, y: 280, w: 880, h: 260 }, { x: 70, y: 50, w: 940, h: 190 }, { x: 200, y: 50, w: 1520, h: 190 }), AREA = pick({ x: 110, y: 610, w: 860, h: 840 }, { x: 80, y: 270, w: 920, h: 740 }, { x: 300, y: 270, w: 1320, h: 740 }), sx = W * 1.3, sy = H * 1.05, PATH = [[1, 0], [1, 1], [0, 1], [-1, 1], [-1, 0], [1, 1]]; let X = 0, Y = 0;
+  const place = scenes.map((s, i) => { if (i) { const [a, b] = PATH[(i - 1) % PATH.length]; X += a * sx; Y += b * sy; } return [X, Y]; }), xs = place.map((p) => p[0]), minX = Math.min(...xs); for (let q = 0; q < 60; q++) el(world, "div.plus", { text: "+", at: { x: minX - W + ((q * 733) % (Math.max(...xs) - minX + W * 3)), y: ((q * 977) % (Y + H * 2)) - H * 0.5 } });
+  scenes.forEach((s, i) => {
+    const [x, y] = place[i], g = K.orWord(s), hold = el(world, "div", { at: { x, y, w: W, h: H } }); if (g.graphic) { const G = K.graphic(hold, { ...g, s: i ? s.s - 0.35 : 0, e: s.e + 0.55 }, AREA, { max: 1.35, width: pick(870, 860, 900), leave: () => {}, out: s.e, enter: (e, t) => N(e).from(t, 0.6, { y: 130, o: 0 }, "land") });
+      // A pointer comes in and presses the button, on the moment the window presses it.
+      if (G && g.graphic.type === "window" && g.graphic.button) { const b = G.el.querySelector(".g-btn").getBoundingClientRect(), o = hold.getBoundingClientRect(), t = Math.min(s.e - 0.5, g.graphic.lines.at(-1).t + 0.7), c = el(hold, "div.cursor", { at: { x: b.left - o.left + b.width * 0.6, y: b.top - o.top + b.height * 0.55 } }); K.icon(c, "mouse-pointer-2", 74, { color: "#111", stroke: 1.6 }); c.querySelector("svg").setAttribute("fill", "#fff"); N(c).show(Math.max(s.s, t - 0.9), s.e + 0.4).from(t - 0.9, 0.8, { x: 260, y: 300, o: 0 }, "glide").to(t, 0.08, { s: 0.82 }, "out2").to(t + 0.08, 0.2, { s: 1 }, "back"); } }
+    const pos = { x: -x, y: -y }; if (!i) n.set(pos); else { const d = 0.78; n.to(s.s - d * 0.55, d, pos, "heavy"); sfx(s.s, "whoosh_soft", 0.24); } n.to(s.s + 0.45, 0.001, {}, "lin");
+  });
+  const hd = el(null, "div.head"); hd.style.height = HEAD.y + HEAD.h + 50 + "px"; K.captions({ mode: "ink", dim: 0.18, twice: true, size: pick(76, 60, 72), box: HEAD, clean: false });
+});

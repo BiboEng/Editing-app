@@ -1,0 +1,11 @@
+{ "id": "youtube-full-edit", "name": "Full YouTube edit", "group": "YouTube", "about": "A complete edit of a talk: tight cuts, push-ins, and clear figures only where an idea needs one.",
+  "fits": "Main channel videos: lessons, reviews and explanations where the talk leads and a few ideas need a picture.", "inputs": ["talking", "screen"], "aspect": "16:9", "fonts": ["Montserrat", "Playfair Italic"], "accent": "#ff8a3d",
+  "layers": { "base": true, "soft": true, "backdrop": true }, "music": "none",
+  "scenes": {
+    "talk": { "use": "The footage, full frame. Most of the video.", "graphics": [] },
+    "point": { "use": "One slow push in on the sentence that is the point. Rare.", "graphics": [] },
+    "figure": { "use": "The speaker moves aside for one clear glass figure: a number, a short list, a named thing.", "graphics": ["number", "list", "icons", "steps", "chart", "compare", "quote", "window"], "needsGraphic": true, "lead": "a short line, as said", "key": "one word, set in italics" },
+    "board": { "use": "A large board floats over the footage and the camera travels across its parts. For a system or a process with three or more parts.", "graphics": ["steps", "list", "compare", "chart", "icons", "window", "clip"], "needsGraphic": true, "lead": "its title, as said" }
+  },
+  "defaultScene": "talk", "minScene": 2.4, "maxScene": 16, "caption": { "words": 7, "chars": 40, "gap": 0.7 }, "speed": { "natural": 1, "tight": 1, "fast": 1.04 },
+  "guide": "Mostly cutting. Take out false starts, repeats and long pauses. A figure only for a named source, a number or an explained idea, a board only for a system. Set captions to false unless they asked for words on screen. No music unless asked. No burns." }

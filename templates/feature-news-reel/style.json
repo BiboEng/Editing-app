@@ -1,0 +1,8 @@
+{ "id": "feature-news-reel", "name": "Feature news", "group": "Faceless", "about": "A camera flies over a big white canvas where the new feature is rebuilt and clicked through.",
+  "fits": "Explaining news: a new feature, an update, a change in an app, or steps on a screen. A voice or a screen recording.", "inputs": ["audio", "screen"], "aspect": "9:16", "fonts": [], "accent": "#2f6fe0",
+  "layers": { "base": false }, "music": "none", "musicUnder": 18, "icons": ["mouse-pointer-2"],
+  "scenes": {
+    "area": { "use": "One stop on the canvas: a rebuilt screen, a step, a diagram or a number, with the spoken words in black type above.", "graphics": ["window", "steps", "list", "number", "chart", "compare", "chat", "phone", "icons", "quote", "clip"], "needsGraphic": true }
+  },
+  "defaultScene": "area", "minScene": 1.8, "maxScene": 6, "caption": { "words": 7, "chars": 38, "gap": 0.7 }, "speed": { "natural": 1, "tight": 1, "fast": 1.04 },
+  "guide": "Lead with the news. Rebuild what happens on screen as windows with lines that appear and a button that is pressed; explain the rest with steps, numbers and comparisons. If a screen recording was uploaded, show its best moments as clip. End on what it changes for the viewer. No burns." }
