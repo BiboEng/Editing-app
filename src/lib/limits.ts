@@ -1,6 +1,6 @@
 // How often one person may do one thing. Kept in memory: enough for one server. With several, swap in Redis here.
 const seen = new Map<string, number[]>();
-const RULES = { upload: [40, 600], send: [30, 300], make: [20, 3600], read: [600, 60], misc: [120, 60] } as const;
+const RULES = { upload: [40, 600], send: [30, 300], make: [20, 3600], create: [40, 600], read: [600, 60], misc: [120, 60] } as const;
 
 export class SlowDown extends Error { constructor(readonly seconds: number) { super(`That was a lot in a short time. Please wait ${seconds > 90 ? `${Math.ceil(seconds / 60)} minutes` : `${seconds} seconds`} and try again.`); this.name = "SlowDown"; } }
 

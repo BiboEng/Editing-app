@@ -35,8 +35,10 @@ export function spoken(all: Stored[]): SpokenWord[] { let i = 0; return all.flat
 /** Which kind of input this is, for choosing styles. */
 export const inputOf = (f: FileNote[]): InputKind => (f.some((x) => x.role === "talk") ? "talking" : f.some((x) => x.kind === "video") ? "screen" : "audio");
 /** Every style these files can be made into. A style told by a voice also works with a talking video or a silent recording: it uses the sound, or written lines. */
-export function stylesFor(f: FileNote[]): Style[] {
-  const kind = inputOf(f); return [...styles().values()].filter((s) => !s.comingSoon && (s.inputs.includes(kind) || s.inputs.includes("audio")));
+export function stylesFor(f: FileNote[], mode?: string | null): Style[] {
+  // Made separately, every file has to work on its own. Joined, one talking video is enough.
+  const kinds = mode === "separate" ? [...new Set(f.map((x) => inputOf([x])))] : [inputOf(f)];
+  return [...styles().values()].filter((s) => !s.comingSoon && kinds.every((k) => s.inputs.includes(k) || s.inputs.includes("audio")));
 }
 
 /** The shape to start with: where it will be posted, then the person's setting, then what the style was made for. */
@@ -92,7 +94,7 @@ export const costOf = (assets: { seconds: number }[], mode: string | null) => (m
 export async function chooseStyle(projectId: string, userId: string, styleId: string) {
   const p = await own(projectId, userId), s = styles().get(styleId); if (!s || s.comingSoon) throw new Problem(400, "That style isn't available yet.", "style");
   if (!["styles", "ready", "asking", "thinking"].includes(p.state)) throw new Problem(409, "This video is already being made.", "state");
-  const assets = await roundAssets(p); if (!stylesFor(await notes(assets)).some((x) => x.id === styleId)) throw new Problem(400, "That style needs a different kind of file than the one you uploaded.", "style");
+  const assets = await roundAssets(p); if (!stylesFor(await notes(assets), p.mode).some((x) => x.id === styleId)) throw new Problem(400, "That style needs a different kind of file than the one you uploaded.", "style");
   await db.$transaction(async (tx) => {
     for (const m of await tx.message.findMany({ where: { projectId, kind: { in: ["styles", "confirm", "question"] } } })) { const d = parse<{ open?: boolean }>(m.data, {}); if (d.open) await tx.message.update({ where: { id: m.id }, data: { data: JSON.stringify({ ...d, open: false, ...(m.kind === "styles" ? { chosen: styleId } : {}) }) } }); }
     await tx.project.update({ where: { id: projectId }, data: { styleId, state: "ready" } });

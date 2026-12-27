@@ -68,7 +68,8 @@ G.word = (h, g, o) => { const w = el(h, "div.g-word", g.text); fit(w, 210, h.off
  */
 K.graphic = (parent, sc, rect, o = {}) => {
   const g = sc.graphic; if (!g || !G[g.type]) return null;
-  const outer = el(parent, "div.g-hold"); Object.assign(outer.style, { position: "absolute", inset: 0 }); const h = el(outer, "div.g.gt-" + g.type, { audit: o.audit === false ? undefined : "graphic" }); if (o.audit === false) delete h.dataset.audit;
+  const outer = el(parent, "div.g-hold"); Object.assign(outer.style, { position: "absolute", inset: 0, ...(parent ? {} : { zIndex: 12 }) });   // on the stage itself: in front of the speaker
+  const h = el(outer, "div.g.gt-" + g.type, { audit: o.audit === false ? undefined : "graphic" }); if (o.audit === false) delete h.dataset.audit;
   h.style.width = Math.round(clamp(o.width || rect.w, 460, 1000)) + "px";
   G[g.type](h, g, { enter: o.enter || rise, sound: o.quiet ? () => {} : (t, n, v) => sfx(t, n, v * (o.vol ?? 1)), rect, wide: Math.round(clamp(o.width || rect.w, 460, 1000)), start: sc.s, end: o.out ?? sc.e, scene: sc });
   const own = film.scenes.find((x) => x.id === sc.id) || sc; if (["quote", "word", "chat"].includes(g.type) && K.shown) { const q = (K.shown[own.id] ||= new Set()); (g.text || g.messages.map((m) => m.text).join(" ")).split(/\s+/).forEach((w) => q.add(w.toLowerCase().replace(/[^\p{L}\p{N}]/gu, ""))); } h.dataset.a = own.s + Math.min(0.5, (own.e - own.s) * 0.4); h.dataset.b = own.e - 0.3;

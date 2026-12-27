@@ -71,7 +71,7 @@ export async function understandProject(projectId: string, o: { later?: boolean;
 }
 
 export async function suggest(projectId: string) {
-  const p = await db.project.findUniqueOrThrow({ where: { id: projectId } }), files = await notes(await roundAssets(p)), can = stylesFor(files);
+  const p = await db.project.findUniqueOrThrow({ where: { id: projectId } }), files = await notes(await roundAssets(p)), can = stylesFor(files, p.mode);
   if (can.length < 3) throw new Error("Fewer than three styles suit this upload.");
   const r = await suggestStyles({ files, brief: briefOf(p), styles: can, projectId }), picks = r.picks.filter((x, i) => can.some((s) => s.id === x.id) && r.picks.findIndex((y) => y.id === x.id) === i);
   for (const s of can) { if (picks.length >= 3) break; if (!picks.some((x) => x.id === s.id)) picks.push({ id: s.id, reason: s.about }); }

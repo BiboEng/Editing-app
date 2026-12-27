@@ -26,6 +26,7 @@ describe("Make my video", () => {
 describe("which styles fit", () => {
   const ids = (f: FileNote[]) => stylesFor(f).map((s) => s.id);
   it("offers everything for a talking video, and never on-camera styles for a voice", () => { expect(ids([file({})]).length).toBe([...styles().values()].filter((s) => !s.comingSoon && (s.inputs.includes("talking") || s.inputs.includes("audio"))).length); for (const s of stylesFor([file({ kind: "audio", role: "voice" })])) expect(s.inputs).toContain("audio"); });
+  it("asks every file to fit when they are edited separately", () => { const f = [file({}), file({ kind: "audio", role: "voice" })]; for (const s of stylesFor(f, "separate")) expect(s.inputs).toContain("audio"); expect(stylesFor(f, "combine").length).toBeGreaterThan(stylesFor(f, "separate").length); expect(stylesFor(f, "separate").length).toBeGreaterThanOrEqual(3); });
   it("always has at least three to suggest", () => { for (const f of [file({}), file({ kind: "audio", role: "voice" }), file({ role: "screen", words: 0 }), file({ role: "broll", words: 0 })]) expect(ids([f]).length).toBeGreaterThanOrEqual(3); });
 });
 

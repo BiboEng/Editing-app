@@ -1,5 +1,5 @@
 /* Stacked words, after reels-edit (MIT). White, tight, with a soft grey fall toward the baseline. */
-.stacked-word-captions .cap-t,.stacked-word-captions .st{font-family:"Inter",sans-serif;font-weight:700;letter-spacing:-.035em}
-.stacked-word-captions .cap .w,.stacked-word-captions .st .w{background:linear-gradient(180deg,#fff 34%,#b9bcc1 92%);-webkit-background-clip:text;background-clip:text;color:transparent;padding:.02em .04em .12em;margin:-.02em -.04em -.12em}
+.stacked-word-captions .cap-t,.stacked-word-captions .st,.stacked-word-captions .hw{font-family:"Inter",sans-serif;font-weight:700;letter-spacing:-.035em}
+.stacked-word-captions .cap .w,.stacked-word-captions .st .w,.stacked-word-captions .hw .w{background:linear-gradient(180deg,#fff 34%,#b9bcc1 92%);-webkit-background-clip:text;background-clip:text;color:transparent;padding:.02em .04em .12em;margin:-.02em -.04em -.12em}
 .stacked-word-captions .st{position:absolute;text-align:center;line-height:1;white-space:nowrap}.stacked-word-captions .st:before{content:attr(data-t);position:absolute;inset:0;color:transparent;text-shadow:0 6px 26px rgba(0,0,0,.55),0 2px 6px rgba(0,0,0,.35);z-index:-1}
-.stacked-word-captions .cap-t{filter:none}
+.stacked-word-captions .cap-t{filter:none}.stacked-word-captions .hw{line-height:1;filter:drop-shadow(0 6px 20px rgba(0,0,0,.45))}
