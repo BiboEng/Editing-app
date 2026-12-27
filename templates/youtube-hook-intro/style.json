@@ -1,0 +1,10 @@
+{ "id": "youtube-hook-intro", "name": "Hook intro", "group": "YouTube", "about": "A fast opening built from your best lines, with your words landing beside you.",
+  "fits": "The first 15 to 40 seconds of a video: a strong claim, a number, a promise of what comes next.", "inputs": ["talking"], "aspect": "16:9", "fonts": [], "accent": "#f26b1d",
+  "layers": { "base": true, "soft": true }, "music": "steady", "musicUnder": 15,
+  "scenes": {
+    "words": { "use": "The speaker to one side and their own words landing beside them as they say them. Most scenes are this.", "key": "the one spoken word that gets the white bar" },
+    "count": { "use": "A number that was said counts up beside the speaker.", "graphics": ["number"], "needsGraphic": true, "lead": "the words before the number" },
+    "card": { "use": "A quick card on a dark studio ground: something real that was named.", "graphics": ["window", "icons", "list", "chart", "clip", "chat", "phone", "compare", "quote"], "needsGraphic": true }
+  },
+  "defaultScene": "words", "minScene": 1.3, "maxScene": 4, "caption": { "words": 3, "chars": 18 }, "speed": { "natural": 1, "tight": 1, "fast": 1.05 },
+  "guide": "Pick the strongest lines from anywhere in the talk and put them in the best order: the stakes, the proof, the promise. Keep it under 40 seconds and open on a complete sentence that makes sense alone. Two or three cards, one or two counts if numbers were said. Something new every one to three seconds." }

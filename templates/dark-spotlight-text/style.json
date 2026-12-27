@@ -1,0 +1,10 @@
+{ "id": "dark-spotlight-text", "name": "Dark spotlight", "group": "On camera", "about": "You in a dark room under one soft light, with big quiet type above your head.",
+  "fits": "A serious or cinematic thought, a story turn, a claim that deserves silence around it. 10 to 35 seconds.", "inputs": ["talking"], "aspect": "9:16", "fonts": ["Alex Brush"], "accent": "#ff6a1f",
+  "layers": { "base": true, "cut": "person" }, "music": "steady", "musicUnder": 14,
+  "scenes": {
+    "wide": { "use": "The speaker small and low under the light. A thin line, then one big word tucked behind the hair. For the lines that make a point.", "lead": "the words before it", "key": "one or two words" },
+    "card": { "use": "Black, no speaker, one giant word. For a claim or a source. One and a half to two and a half seconds.", "graphics": ["number"], "lead": "the words before it", "key": "one or two words" },
+    "close": { "use": "Head and shoulders, closer, for the line with the key phrase.", "lead": "the words before it", "key": "one or two words" }
+  },
+  "defaultScene": "wide", "minScene": 1.5, "maxScene": 5.5, "caption": { "words": 4, "chars": 24 }, "burns": { "max": 3, "auto": 1 },
+  "guide": "Few, slow scenes: about one every 3 to 4 seconds. Alternate the speaker and black cards, open and end on the speaker. Every scene has a lead and a key taken from its words. Burns only from a card back to the speaker." }

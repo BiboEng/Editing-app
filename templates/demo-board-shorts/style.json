@@ -1,0 +1,10 @@
+{ "id": "demo-board-shorts", "name": "Demo board", "group": "On camera", "about": "Working demos on a clean board above you, with a camera that flies along the steps.",
+  "fits": "How-to and tutorials: how to do something on a screen, a system with steps, a workflow explained to camera.", "inputs": ["talking"], "aspect": "9:16", "fonts": ["DM Serif Display", "JetBrains Mono"], "accent": "#ff6a1f",
+  "layers": { "base": true }, "music": "none", "musicUnder": 18,
+  "scenes": {
+    "split": { "use": "The board above, the speaker below. Each scene is the next stop on the board: a screen being used, a message arriving, a step done.", "graphics": ["window", "chat", "phone", "steps", "list", "icons", "compare", "number", "chart", "quote", "clip"], "needsGraphic": true },
+    "canvas": { "use": "The speaker slides away and the board fills the frame for something tall: a chat, a list, a phone. Short.", "graphics": ["chat", "phone", "list", "steps", "window", "clip"], "needsGraphic": true },
+    "full": { "use": "The speaker fills the frame. For the hook, feelings, the payoff and any call to action they said.", "graphics": [] }
+  },
+  "defaultScene": "split", "minScene": 1.5, "maxScene": 5, "caption": { "words": 3, "chars": 18 }, "speed": { "natural": 1, "tight": 1.02, "fast": 1.06 },
+  "guide": "Demos, not decoration: rebuild what is done as windows with lines that appear and a button that is pressed, messages, phone notifications. One element should come back fuller later, such as a checklist. The speaker stays on screen about 70 percent of the time. Start by showing the result or the problem." }

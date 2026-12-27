@@ -1,13 +1,14 @@
 /* Shared by every template. Styles set the variables and restyle the g- blocks. */
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{background:#000;overflow:hidden}
-#root{position:relative;overflow:hidden;background:#000;font-family:"Inter","Inter Tight",sans-serif;-webkit-font-smoothing:antialiased;
-  --ink:#1d1d1f;--muted:#7b7f87;--card:#fff;--line:#e3e4e8;--good:#1f9d55;--bad:#e0342b;--r:30px;--shadow:0 18px 46px rgba(20,24,34,.16);--font:"Inter Tight","Inter",sans-serif;--display:var(--font);--mono:"JetBrains Mono",monospace;--onaccent:#fff}
+#root{position:relative;overflow:hidden;background:#000;font-family:"Inter","Inter Tight",sans-serif;-webkit-font-smoothing:antialiased;}
+html{--ink:#1d1d1f;--muted:#7b7f87;--card:#fff;--line:#e3e4e8;--good:#1f9d55;--bad:#e0342b;--r:30px;--shadow:0 18px 46px rgba(20,24,34,.16);--font:"Inter Tight","Inter",sans-serif;--display:var(--font);--mono:"JetBrains Mono",monospace;--onaccent:#fff}
 #stage{position:absolute;inset:0}
 .abs{position:absolute}.fill{position:absolute;inset:0}
 .cam{position:absolute;overflow:hidden}.vbox{position:absolute;left:0;top:0;transform-origin:0 0}
 .layer{position:absolute}.vbox>.layer{left:0;top:0;width:100%;height:100%}.layer video,.layer img{position:absolute;left:0;top:0;width:100%!important;height:100%!important;max-width:none;object-fit:fill}
 .fillvid{position:absolute;inset:0;width:100%;height:100%}.fillvid video,.fillvid img{position:absolute;inset:0;width:100%!important;height:100%!important;object-fit:cover}
+#root>.fillvid,#root>.layer{display:none}
 .burn{position:absolute;inset:0;mix-blend-mode:screen;z-index:60;pointer-events:none}.burn video,.burn img{position:absolute;inset:0;width:100%!important;height:100%!important;object-fit:cover}
 .ic{display:inline-block;flex:none;line-height:0;vertical-align:middle}.ic svg{display:block}
 .cap{z-index:40}.cap-t{max-width:100%;font-family:var(--font);font-weight:650;line-height:1.12;letter-spacing:-.02em}
@@ -52,3 +53,6 @@ html,body{background:#000;overflow:hidden}
 .g-quote{padding:46px 50px}.g-quote .q{font-family:var(--display);font-size:56px;line-height:1.18;letter-spacing:-.025em;font-weight:650}.g-quote .by{margin-top:24px;font-size:32px;color:var(--muted);font-weight:600}
 .g-quote:before{content:"\201C";display:block;height:62px;font:800 130px/1 Georgia,"Playfair Display",serif;color:var(--accent)}
 .g-clip{overflow:hidden;position:relative;background:#111}.g-word{font-family:var(--display);font-weight:800;font-size:210px;letter-spacing:-.05em;line-height:.95;text-align:center}
+.sc{position:absolute;inset:0;overflow:hidden}.lockup{position:absolute;color:#fff;font-family:var(--font);z-index:30}.lockup .w,.lockup .c{white-space:pre}.spk-back{z-index:0}.spk-mid{z-index:1}.spk-front{z-index:2}.spk-dim{background:rgba(8,10,16,.3)}.roofed #L-soft{transform:scale(1.35,4.2);transform-origin:50% 0}.roofed .spk-back{z-index:0}.spk-mid{z-index:1}.spk-front{z-index:2}.spk-dim{background:rgba(8,10,14,.6)}
+/* Words on a card take the card's ink. Words standing free take the scene's. */
+.g-card,.g-row,.g-step,.g-note,.g-b.left{color:var(--cardink,var(--ink))}.g-card p,.g-note em,.g-note span.tx,.g-bar,.g-quote .by{color:var(--cardmuted,var(--muted))}.g-card .lab{fill:var(--cardmuted,var(--muted))}

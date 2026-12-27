@@ -1,0 +1,11 @@
+/* Numbered list, after reels-edit (MIT). One locked shot, a quiet list, one card at a time. */
+.numbered-list-overlay{--ink:#16171a;--card:#fff;--cardink:#16171a;--cardmuted:#5f646d}
+.numbered-list-overlay .title{position:absolute;color:#fff;font-weight:650;letter-spacing:-.02em;text-shadow:0 1px 6px rgba(0,0,0,.5);z-index:20;line-height:1.1}
+.numbered-list-overlay .row{position:absolute;display:flex;gap:14px;color:#fff;font-weight:550;letter-spacing:-.015em;text-shadow:0 1px 5px rgba(0,0,0,.5);white-space:nowrap;z-index:20}
+.numbered-list-overlay .row b{font-weight:550;opacity:.92;min-width:1.45em;text-align:right;font-variant-numeric:tabular-nums}
+.numbered-list-overlay .row .hot{position:static;background:none;color:var(--accent)}
+.numbered-list-overlay .slot{position:absolute;border-radius:26px;overflow:hidden;box-shadow:0 8px 26px rgba(0,0,0,.36);z-index:15}
+.numbered-list-overlay .slot .g-card,.numbered-list-overlay .slot .g-row,.numbered-list-overlay .slot .g-note,.numbered-list-overlay .slot .g-tile .sq{box-shadow:0 6px 20px rgba(0,0,0,.14)}
+.numbered-list-overlay .slot.dark{--ink:#fff;--muted:rgba(255,255,255,.72)}.numbered-list-overlay .slot.dark .g-tile p,.numbered-list-overlay .slot.dark .g-word,.numbered-list-overlay .slot.dark .g-num{color:#fff}
+.numbered-list-overlay .slot .g-row,.numbered-list-overlay .slot .g-card,.numbered-list-overlay .slot .g-note,.numbered-list-overlay .slot .g-b.left{color:#16171a}.numbered-list-overlay .slot .g-side p{color:#5f646d}
+.numbered-list-overlay .slot .g-word em{font-style:normal;background:var(--accent);color:#16171a;padding:0 .12em;border-radius:.12em}

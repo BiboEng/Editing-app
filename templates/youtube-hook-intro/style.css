@@ -1,0 +1,7 @@
+/* Hook intro, after reels-edit (MIT). Light and bold words beside the speaker, one of them in a white bar. */
+.youtube-hook-intro{--card:#fff;--ink:#fff;--muted:#c3c7cf;--cardink:#15161a;--cardmuted:#6b7078}
+.youtube-hook-intro .col{position:absolute;color:#fff;font-weight:500;letter-spacing:-.045em;line-height:1.12;text-shadow:0 2px 20px rgba(0,0,0,.5);z-index:12}
+.youtube-hook-intro .col .key{font-weight:800}.youtube-hook-intro .col .bar{position:relative;margin:0 .14em;font-weight:800;color:#15161a;text-shadow:none}.youtube-hook-intro .col .bar:before{content:"";position:absolute;inset:-.02em -.18em -.06em;background:#fff;border-radius:.2em;transform:rotate(-2deg);z-index:-1}
+.youtube-hook-intro .studio{background:radial-gradient(80% 90% at 50% 40%,#23242c,#0d0e12);z-index:20}.youtube-hook-intro .trace{position:absolute;z-index:22}
+.youtube-hook-intro .col .g-num{color:#fff;text-align:left}.youtube-hook-intro .g-hold .g-num{color:#fff}.youtube-hook-intro .g-hold .g-label{color:rgba(255,255,255,.8)}
+.youtube-hook-intro .say{position:absolute;color:#fff;font-weight:650;letter-spacing:-.035em;text-align:center;z-index:23}

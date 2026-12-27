@@ -1,0 +1,11 @@
+{ "id": "long-video-to-reels", "name": "Best moments reel", "group": "On camera", "about": "The strongest moment of a longer talk, with captions and animated figures under a hook.",
+  "fits": "A clip from a longer video, podcast, lesson or phone recording that should become one tight, captioned reel.", "inputs": ["talking"], "aspect": "9:16", "fonts": ["Montserrat"], "accent": "#ff6a1f",
+  "variants": [{ "id": "studio", "name": "warm orange, calm" }, { "id": "cobalt", "name": "blue, clean" }, { "id": "bold", "name": "yellow capitals, loud" }, { "id": "neon", "name": "green on dark" }],
+  "layers": { "base": true, "soft": true }, "music": "none", "musicUnder": 18,
+  "scenes": {
+    "full": { "use": "The speaker fills the frame with captions. For the hook, feelings and the payoff. On the first scene key is shown as a title.", "key": "for the first scene only: a hook of up to six spoken words" },
+    "split": { "use": "The speaker sits in a rounded band at the bottom and one animated figure shows the point above.", "graphics": ["phone", "icons", "number", "list", "chart", "window", "compare", "steps", "chat", "quote", "clip"], "needsGraphic": true },
+    "line": { "use": "One line fills the screen and slams in word by word. For the one or two lines worth stopping for.", "lead": "the start of the line", "key": "the end of the line, one to three words" }
+  },
+  "defaultScene": "split", "minScene": 1.8, "maxScene": 7, "caption": { "words": 3, "chars": 20 },
+  "guide": "Cut hard: keep the single best stretch and open on its strongest short line. Start on full with a hook, switch to split for steps, numbers and names, come back to full for the payoff. At most two line scenes. Every number said gets a number figure, every tool gets its logo." }

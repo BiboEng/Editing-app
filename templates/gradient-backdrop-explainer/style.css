@@ -1,0 +1,10 @@
+/* Gradient backdrop, after reels-edit (MIT). A still two-tone wall behind the head; everything else moves. */
+.gradient-backdrop-explainer{--font:"Archivo","Inter Tight",sans-serif;--card:#1b1c22;--ink:#fdfbff;--muted:#9da2b0;--line:#33353f;--shadow:0 26px 60px rgba(0,0,0,.5)}
+.gradient-backdrop-explainer .wall{position:absolute;inset:0}
+.gradient-backdrop-explainer .heavy{font-weight:900;letter-spacing:-.035em;line-height:.9;color:#fdfbff}
+.gradient-backdrop-explainer .serif{font-family:"Playfair Display",serif;font-style:italic;font-weight:500;letter-spacing:-.045em;line-height:1;color:#fff}
+.gradient-backdrop-explainer .sel{position:absolute;border:4px solid var(--accent);z-index:29}.gradient-backdrop-explainer .sel i{position:absolute;width:20px;height:20px;background:#fff;border:4px solid var(--accent);border-radius:4px}
+.gradient-backdrop-explainer .canvas{background:#121114;z-index:20;overflow:hidden}.gradient-backdrop-explainer .world{position:absolute;left:0;top:0;transform-origin:0 0}
+.gradient-backdrop-explainer .rule{position:absolute;background:#24232a}.gradient-backdrop-explainer .tagline{position:absolute;font:500 24px "Geist Mono",monospace;color:#6d6f7b}
+.gradient-backdrop-explainer .cap-t{color:#fff;font-weight:560;letter-spacing:-.02em;text-shadow:0 2px 14px rgba(0,0,0,.45)}
+.gradient-backdrop-explainer .cur{position:absolute;z-index:33}

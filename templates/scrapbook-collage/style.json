@@ -1,0 +1,11 @@
+{ "id": "scrapbook-collage", "name": "Scrapbook collage", "group": "On camera", "about": "Close-ups, words on the wall, paper collages and a scrapbook board, joined by swipes and film burns.",
+  "fits": "Lively talks, stories, hobbies, travel, food and lifestyle that should feel handmade. 12 to 40 seconds.", "inputs": ["talking"], "aspect": "9:16", "fonts": ["Bebas Neue", "Caveat", "Playfair Display"], "accent": "#ff6a1f",
+  "layers": { "base": true, "cut": "person", "portrait": true }, "music": "upbeat", "musicUnder": 14,
+  "scenes": {
+    "close": { "use": "Head and shoulders with a small line over one huge word and a coloured bar. Open and end on this.", "lead": "the words before it", "key": "one or two words" },
+    "wide": { "use": "The speaker small, with big capitals on the wall behind them.", "lead": "the words before it", "key": "one or two words" },
+    "collage": { "use": "Paper tiles in a loose cross with the cutout in the middle. For the line that names the subject.", "lead": "the words before it", "key": "one word" },
+    "board": { "use": "A long scrapbook page, 4 to 7 seconds, where notes, a polaroid and cards pile up while the speaker explains.", "graphics": ["list", "steps", "quote", "number", "icons"], "needsGraphic": true, "key": "a headline of up to 13 letters" }
+  },
+  "defaultScene": "close", "minScene": 1.6, "maxScene": 6.5, "caption": { "words": 3, "chars": 18 }, "burns": { "max": 4, "auto": 2 },
+  "guide": "Rotate the kinds: close, wide, collage, close, board, close. One board for the part that explains. A scene every 3 to 4 seconds. Mark every second change as a burn." }

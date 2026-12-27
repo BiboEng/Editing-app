@@ -1,0 +1,10 @@
+{ "id": "glass-ui-graphics", "name": "Glass graphics", "group": "On camera", "about": "You in a deep blue studio, taking turns with glass phones, tiles and orbs, one colour for each idea.",
+  "fits": "Tech, apps, AI, business ideas and hooks that should look modern. 15 to 60 seconds.", "inputs": ["talking"], "aspect": "9:16", "fonts": [], "accent": "#ff6a1f",
+  "layers": { "base": true, "cut": "person" }, "music": "upbeat", "musicUnder": 15,
+  "scenes": {
+    "hook": { "use": "The opening: the speaker in front of an orange glass phone that carries the words. First scene only.", "lead": "the words before it", "key": "one short word, up to seven letters" },
+    "studio": { "use": "The speaker in the blue studio with a light line, a heavy word and a small thought bubble.", "lead": "the words before it", "key": "one or two words", "graphics": ["icons"] },
+    "world": { "use": "No speaker. One colour fills the screen and one glass object pictures the sentence.", "graphics": ["window", "list", "number", "icons", "chat", "phone", "steps", "compare", "chart", "quote"], "needsGraphic": true, "lead": "a short line over the object, as said" }
+  },
+  "defaultScene": "world", "minScene": 1.7, "maxScene": 5.5, "caption": { "words": 3, "chars": 20 }, "burns": { "max": 3, "auto": 1 },
+  "guide": "One scene per sentence. Alternate the speaker and graphics so each gets about half. Open on hook, end on studio. A different graphic each time. One or two burns, only when coming back to the studio." }

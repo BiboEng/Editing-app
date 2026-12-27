@@ -1,0 +1,10 @@
+{ "id": "paper-pop-out", "name": "Paper pop-out", "group": "On camera", "about": "You on a strip of warm paper, with your head breaking out over the edge and a new picture every two seconds.",
+  "fits": "Fast talks that name many tools, products or places, or any lively story with lots to show.", "inputs": ["talking"], "aspect": "9:16", "fonts": ["DM Serif Display", "JetBrains Mono"], "accent": "#ff6a1f",
+  "layers": { "base": true, "cut": "person", "cutScenes": ["split"] }, "music": "none", "musicUnder": 18,
+  "scenes": {
+    "split": { "use": "The speaker in a band at the bottom with the head popping out, one card or number on the paper above. Short, frequent visits.", "graphics": ["number", "window", "icons", "list", "chat", "phone", "compare", "quote", "chart", "steps", "clip"], "needsGraphic": true },
+    "full": { "use": "The speaker fills the frame. A small serif line rides over the key word. For claims and feelings.", "graphics": [] },
+    "broll": { "use": "One card fills the screen with a coloured line drawing round it. For something that is named: a tool, a page, a clip.", "graphics": ["clip", "window", "icons", "quote", "number"], "needsGraphic": true }
+  },
+  "defaultScene": "split", "minScene": 1.2, "maxScene": 3.6, "caption": { "words": 2, "chars": 16 },
+  "guide": "Fast: a new picture about every two seconds and never one shot past three and a half. Mix split, full and broll so no two neighbours match. Full for 40 percent of the time. Every number said gets a number card. Mark a good share of nouns as keywords: they turn into the big caption words." }

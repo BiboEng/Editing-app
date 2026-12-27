@@ -1,0 +1,45 @@
+{
+  "id": "stacked-word-captions",
+  "name": "Stacked words",
+  "group": "On camera",
+  "about": "Clean white words above your head, one at a time, then piling up in tight stacks.",
+  "fits": "A strong thought said plainly in 12 to 40 seconds. Text only, no graphics. Works for any subject.",
+  "inputs": [
+    "talking"
+  ],
+  "aspect": "9:16",
+  "fonts": [],
+  "accent": "#ffffff",
+  "layers": {
+    "base": true,
+    "cut": "person"
+  },
+  "music": "none",
+  "scenes": {
+    "words": {
+      "use": "Every spoken word appears one at a time above the head.",
+      "graphics": []
+    },
+    "stack": {
+      "use": "The words of this line pile up in two to four big lines and stay. For the claim, a list or the turn. About half the scenes.",
+      "graphics": []
+    },
+    "hero": {
+      "use": "One word lands much bigger while the picture pushes in. Once in the video.",
+      "key": "the one word that carries the point"
+    }
+  },
+  "defaultScene": "words",
+  "minScene": 1.4,
+  "maxScene": 5,
+  "caption": {
+    "words": 3,
+    "chars": 16
+  },
+  "speed": {
+    "natural": 1,
+    "tight": 1.04,
+    "fast": 1.08
+  },
+  "guide": "Text only: no graphics, no music, no sounds unless they ask. Alternate words and stack scenes; a stack scene should hold 4 to 9 spoken words. One hero scene, on the word that matters most. If they uploaded other clips, leave them out."
+}

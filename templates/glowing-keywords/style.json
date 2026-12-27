@@ -1,0 +1,9 @@
+{ "id": "glowing-keywords", "name": "Glowing keywords", "group": "On camera", "about": "Glowing words form above your head, with trails of light that drop cards.",
+  "fits": "One flowing thought in a single shot, tech or lifestyle, that should feel polished and calm. 10 to 40 seconds.", "inputs": ["talking"], "aspect": "9:16", "fonts": ["Kaushan Script"], "accent": "#ff8a2a",
+  "layers": { "base": true, "cut": "person" }, "music": "upbeat", "musicUnder": 14,
+  "scenes": {
+    "key": { "use": "A small line types itself over one glowing word that forms letter by letter.", "lead": "the words before it, as said", "key": "one or two short words that carry the meaning" },
+    "trail": { "use": "The big moments, two or three in the video: a trail of light sweeps the frame and drops cards of what is named, and the key word writes itself in script behind the head.", "graphics": ["icons", "number", "steps"], "lead": "the words before it", "key": "one word" }
+  },
+  "defaultScene": "key", "minScene": 1.4, "maxScene": 4.5, "caption": { "words": 4, "chars": 24 },
+  "guide": "It should look like one uncut shot. A keyword about every two seconds, always a meaningful word, never a weak one. Two or three trail scenes on the strongest moments, with things that can be pictured. No burns." }

@@ -22,7 +22,7 @@ const FONTS: Record<string, { file: string; weight?: string; style?: string; as?
   "Montserrat": { file: "Montserrat-Variable.ttf", weight: "100 900" }, "DM Serif Display": { file: "DMSerifDisplay-Italic.ttf", style: "italic" }, "Alex Brush": { file: "AlexBrush-Regular.ttf" }, "Bodoni Moda": { file: "BodoniModa-Variable.ttf", weight: "400 900" }, "Anton": { file: "Anton-Regular.ttf" },
 };
 
-export interface Media { base: Base | null; soft: Layer | null; cut: Cutout | null; clips: Record<string, Layer & { s: number; e: number }>; face: Rect | null }
+export interface Media { base: Base | null; soft: Layer | null; room: Layer | null; portrait: string | null; cut: Cutout | null; clips: Record<string, Layer & { s: number; e: number }>; face: Rect | null }
 
 const json = (v: unknown) => JSON.stringify(v).replace(/[<>&\u2028\u2029]/g, (c) => `\\u${c.charCodeAt(0).toString(16).padStart(4, "0")}`);
 const T = (n: number) => String(+n.toFixed(5));
@@ -31,7 +31,7 @@ const names = (v: unknown, out: string[] = []): string[] => { if (Array.isArray(
 export function compose(dir: string, film: Film, plan: EditPlan, style: Style, media: Media) {
   const src = join(TEMPLATES, style.id), take = (from: string, to: string) => { mkdirSync(dirname(join(dir, to)), { recursive: true }); copyFileSync(from, join(dir, to)); };
   mkdirSync(join(dir, "media"), { recursive: true });
-  for (const f of ["kit.js", "kit.css", "graphics.js"]) take(join(KIT, f), f);
+  for (const f of ["kit.js", "kit.css", "graphics.js", "scenes.js"]) take(join(KIT, f), f);
   for (const f of ["style.js", "style.css"]) take(join(src, f), f);
   for (const a of style.assets) take(join(a.startsWith("_kit/") ? TEMPLATES : src, a), `assets/${basename(a)}`);
   const faces = [...new Set(["Inter", "Inter Tight", ...style.fonts])].map((n) => { const f = FONTS[n]; if (!f) throw new Error(`${style.id}: no font called ${n}`); take(join(KIT, "fonts", f.file), `fonts/${f.file}`); return `@font-face{font-family:"${f.as ?? n}";src:url("fonts/${f.file}");font-weight:${f.weight ?? "400"};font-style:${f.style ?? "normal"};font-display:block}`; });
@@ -41,6 +41,8 @@ export function compose(dir: string, film: Film, plan: EditPlan, style: Style, m
   const parts: string[] = [];
   if (media.base && style.layers.base) parts.push(`<div class="layer" id="L-base">${clip(media.base.file, 0, film.seconds)}</div>`);
   if (media.soft) parts.push(`<div class="fillvid" id="L-soft">${clip(media.soft.file, 0, film.seconds)}</div>`);
+  if (media.room) parts.push(`<div class="fillvid" id="L-room"><img src="${move(media.room.file)}" alt=""></div>`);
+  if (media.portrait) parts.push(`<div class="fillvid" id="L-portrait"><img src="${move(media.portrait)}" alt=""></div>`);
   if (media.cut) for (const c of media.cut.parts) { const r = media.cut.rect; parts.push(`<div class="layer layer-cut" style="left:${r.x}px;top:${r.y}px;width:${r.w}px;height:${r.h}px">${clip(c.file, c.s, Math.min(c.e, film.seconds))}</div>`); }
   for (const [id, c] of Object.entries(media.clips)) parts.push(`<div class="fillvid" id="L-${id}">${clip(c.file, c.s, Math.min(c.e, film.seconds))}</div>`);
   const wide = film.aspect === "16:9" ? "h" : "v", peaks = JSON.parse(readFileSync(join(KIT, "burns", wide, "burns.json"), "utf8")) as Record<string, { frames: number; peak_frame: number }>;
@@ -62,7 +64,7 @@ export function compose(dir: string, film: Film, plan: EditPlan, style: Style, m
 ${parts.join("\n")}
 </div>
 <script type="application/json" id="film">${json(data)}</script>
-<script src="kit.js"></script><script src="graphics.js"></script><script src="style.js"></script>
+<script src="kit.js"></script><script src="graphics.js"></script><script src="scenes.js"></script><script src="style.js"></script>
 </body></html>
 `);
   writeFileSync(join(dir, "hyperframes.json"), JSON.stringify({ name: `${style.id}-${film.aspect.replace(":", "x")}` }));

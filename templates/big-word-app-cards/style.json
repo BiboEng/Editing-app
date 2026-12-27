@@ -1,0 +1,10 @@
+{ "id": "big-word-app-cards", "name": "Big word and app cards", "group": "On camera", "about": "One huge word at a time above your head, with floating cards and app tiles.",
+  "fits": "Short punchy hooks, talking about apps, tools or a lesson, 10 to 40 seconds with energy.", "inputs": ["talking"], "aspect": "9:16", "fonts": [], "accent": "#ff6a1f",
+  "layers": { "base": true, "soft": true }, "music": "upbeat", "musicUnder": 16, "icons": ["play"],
+  "scenes": {
+    "room": { "use": "The speaker full frame with one big word at a time. App tiles can pop in beside the head when tools are named.", "graphics": ["icons"] },
+    "card": { "use": "A deep navy world without the speaker, where one cream object shows what the thing is.", "graphics": ["list", "steps", "window", "icons", "number", "chat", "compare", "phone", "quote", "clip", "chart"], "needsGraphic": true },
+    "promise": { "use": "The speaker, with a small slanted line over the one word that carries the promise. Once in the video.", "lead": "the words before it", "key": "one or two words" }
+  },
+  "defaultScene": "room", "minScene": 1.4, "maxScene": 5, "caption": { "words": 3, "chars": 18 }, "burns": { "max": 3, "auto": 1 },
+  "guide": "Open and end on room. Go to card for what the thing is or how it works, then back to the speaker. About half and half. One promise scene near the end. One or two burns on the turns." }

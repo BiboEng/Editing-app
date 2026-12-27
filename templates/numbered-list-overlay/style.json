@@ -1,0 +1,9 @@
+{ "id": "numbered-list-overlay", "name": "Numbered list", "group": "On camera", "about": "A numbered list builds above your head, with one example card for each item.",
+  "fits": "Lists said out loud: 5 tools, 7 mistakes, 3 tips. Each item is named in its own sentence.", "inputs": ["talking"], "aspect": "9:16", "fonts": [], "accent": "#eea963",
+  "layers": { "base": true, "soft": true }, "music": "warm-pulse", "musicUnder": 15,
+  "scenes": {
+    "intro": { "use": "The opening line before the first item. The title and all the numbers are already there. At most one, at the start.", "graphics": [] },
+    "item": { "use": "One item of the list. Its name lights up in the list and one card shows a real example of it.", "graphics": ["word", "icons", "number", "compare", "quote", "chat", "window", "phone", "clip"], "key": "the name of the item, two to four spoken words" }
+  },
+  "defaultScene": "item", "minScene": 1.3, "maxScene": 6, "caption": { "words": 4, "chars": 24 },
+  "guide": "Find the list in what is said. Start one item scene exactly where each item is named, 3 to 10 of them, and give each a key with its name. The title of the plan is shown at the top: start it with the number of items, like \"5 ways to save flour\". One card per item, a different kind from the one before. Nothing else moves: no burns. If there is an ending after the last item, leave it inside the last item." }

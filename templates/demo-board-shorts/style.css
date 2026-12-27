@@ -1,0 +1,7 @@
+/* Demo board, after reels-edit (MIT). One white board, one camera, a line from step to step. */
+.demo-board-shorts{--ink:#111;--card:#fff;--muted:#6f6c65;--line:#dedad0;--shadow:0 2px 4px rgba(60,50,30,.06),0 20px 46px rgba(60,50,30,.16)}
+.demo-board-shorts .board{position:absolute;overflow:hidden;background:#f2f1ed;z-index:10}.demo-board-shorts .world{position:absolute;left:0;top:0;transform-origin:0 0;background:radial-gradient(#d9d5ca 2.4px,transparent 2.8px) 0 0/54px 54px}
+.demo-board-shorts .g-card,.demo-board-shorts .g-row,.demo-board-shorts .g-step,.demo-board-shorts .g-note,.demo-board-shorts .g-tile .sq{border:2px solid #e6e2d8}
+.demo-board-shorts .cap.seam .cap-t{color:#111;font-weight:720;letter-spacing:-.04em}.demo-board-shorts .cap.seam .key{color:var(--accent)}
+.demo-board-shorts .cap.serif .cap-t{font-family:"DM Serif Display",serif;font-style:italic;font-weight:400;color:#111}
+.demo-board-shorts .cap.light .cap-t{color:#fff;font-weight:730;letter-spacing:-.045em;text-shadow:0 3px 20px rgba(0,0,0,.55),0 1px 4px rgba(0,0,0,.45)}.demo-board-shorts .cap.light .key{color:var(--accent)}

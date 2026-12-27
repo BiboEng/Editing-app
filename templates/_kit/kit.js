@@ -31,7 +31,10 @@ class Node {
   constructor(el) { this.el = el; this.base = {}; this.seg = {}; this.a = -1; this.b = 1e9; this.vis = null; this.was = {}; nodes.push(this); }
   /** Resting values. x, y px; xp, yp % of its size; s scale; r degrees; o opacity; blur px; ct cr cb cl = clip % from each side. */
   set(p) { Object.assign(this.base, p); this.ok = false; return this; }
-  show(a, b = 1e9) { this.a = a; this.b = b; return this; }
+  show(a, b = 1e9) { this.a = a; this.b = b; this.when = null; return this; }
+  /** Visible in several stretches: [[a, b], ...] */
+  shows(list) { this.when = list; return this; }
+  on(t) { return this.when ? this.when.some(([a, b]) => t >= a - 1e-6 && t < b - 1e-6) : t >= this.a - 1e-6 && t < this.b - 1e-6; }
   add(t, d, p, e, name) { this.ok = false; for (const k in p) (this.seg[k] ??= []).push({ t, d: Math.max(1e-4, d), [name]: p[k], e: ease(e) }); return this; }
   to(t, d, p, e) { return this.add(t, d, p, e, "tv"); }
   /** Start somewhere else and move to the resting value. Before `t` it waits at the start. */
@@ -47,7 +50,7 @@ class Node {
   }
   val(k, t) { if (!this.ok) this.done(); const s = this.seg[k]; if (!s) return this.base[k] ?? BASE[k]; if (t <= s[0].t) return s.hold; let i = s.length - 1; while (i > 0 && s[i].t > t) i--; const g = s[i]; return lerp(g.f, g.v, g.e(clamp((t - g.t) / g.d))); }
   draw(t) {
-    const vis = t >= this.a - 1e-6 && t < this.b - 1e-6;
+    const vis = this.on(t);
     if (vis !== this.vis) { this.vis = vis; this.el.style.display = vis ? "" : "none"; }
     if (!vis) return; if (!this.ok) this.done();
     const c = {}; for (const k of this.keys) c[k] = this.val(k, t);
@@ -125,6 +128,7 @@ class Cam {
   /** Scale and position of one view for one shot. */
   solve(v, k) {
     const b = film.base, box = b.boxes[k] || { x: 0, y: 0, w: b.w, h: b.h }, f = b.faces[k] || b.face || { x: box.x + box.w * 0.4, y: box.y + box.h * 0.18, w: box.w * 0.2, h: box.h * 0.24 }, r = v.rect;
+    if (this.o.free) { const cx = f.x + f.w / 2, cy = f.y + f.h / 2, py = r.y + v.face[1] * r.h, z = Math.max((v.size * r.h) / f.h, (r.y + r.h + 4 - py) / Math.max(1, box.y + box.h - cy)); return { z, px: r.x + v.face[0] * r.w, py, cx, cy, f, box }; }
     const cover = Math.max(r.w / box.w, r.h / box.h), z = clamp((v.size * r.h) / f.h, cover, Math.max(cover, cover * v.max)), cx = f.x + f.w / 2, cy = f.y + f.h / 2;
     return { z, px: r.x + clamp(v.face[0] * r.w, r.w - (box.x + box.w - cx) * z, (cx - box.x) * z), py: r.y + clamp(v.face[1] * r.h, r.h - (box.y + box.h - cy) * z, (cy - box.y) * z), cx, cy, f, box };
   }
@@ -135,14 +139,21 @@ class Cam {
     const p = i > 0 && v.d ? v.e(clamp((t - v.t) / v.d)) : 1;
     if (p < 1) { const u = vs[i - 1], B = this.solve(u, k); for (const q of ["x", "y", "w", "h"]) rect[q] = lerp(u.rect[q], v.rect[q], p); rad = lerp(u.rad, v.rad, p); z = Math.exp(lerp(Math.log(B.z), Math.log(A.z), p)); px = lerp(B.px, A.px, p); py = lerp(B.py, A.py, p); dim = lerp(u.dim || 0, dim, p); }
     const Z = z * this.zoomN.at(t); px += this.xN.at(t); py += this.yN.at(t);
-    const box = A.box, cover = Math.max(rect.w / box.w, rect.h / box.h, Z);
-    px = clamp(px, rect.x + rect.w - (box.x + box.w - A.cx) * cover, rect.x + (A.cx - box.x) * cover); py = clamp(py, rect.y + rect.h - (box.y + box.h - A.cy) * cover, rect.y + (A.cy - box.y) * cover);
+    const box = A.box, cover = this.o.free ? Z : Math.max(rect.w / box.w, rect.h / box.h, Z);
+    if (!this.o.free) px = clamp(px, rect.x + rect.w - (box.x + box.w - A.cx) * cover, rect.x + (A.cx - box.x) * cover); if (!this.o.free) py = clamp(py, rect.y + rect.h - (box.y + box.h - A.cy) * cover, rect.y + (A.cy - box.y) * cover);
     return { rect, rad, z: cover, px, py, tx: px - rect.x - A.cx * cover, ty: py - rect.y - A.cy * cover, dim, face: film.base.faces[k] || film.base.face ? { x: px - (A.f.w / 2) * cover, y: py - (A.f.h / 2) * cover, w: A.f.w * cover, h: A.f.h * cover } : null };
   }
-  draw(t) { const s = this.at(t), b = this.box.style, o = this.o.open ? { x: 0, y: 0, w: W, h: H } : s.rect, n = (v) => v.toFixed(2) + "px"; b.left = n(o.x); b.top = n(o.y); b.width = n(o.w); b.height = n(o.h); b.borderRadius = n(this.o.open ? 0 : s.rad); this.in.style.transform = `translate(${(s.tx + s.rect.x - o.x).toFixed(3)}px,${(s.ty + s.rect.y - o.y).toFixed(3)}px) scale(${s.z.toFixed(5)})`; }
+  draw(t) {
+    const s = this.at(t), b = this.box.style, open = this.o.open, up = this.o.over || 0, o = open ? { x: 0, y: 0, w: W, h: H } : up ? { x: s.rect.x, y: s.rect.y - up, w: s.rect.w, h: s.rect.h + up } : s.rect, n = (v) => v.toFixed(2) + "px";
+    b.left = n(o.x); b.top = n(o.y); b.width = n(o.w); b.height = n(o.h); b.borderRadius = open ? "0" : up ? `0 0 ${n(s.rad)} ${n(s.rad)}` : n(s.rad);
+    // A cutout narrower than the frame fades at its sides, so shoulders cropped by the camera never end in a straight line.
+    if (this.o.free) { const x0 = s.tx + s.rect.x, soft = x0 > 2 || x0 + film.base.w * s.z < W - 2; if (soft !== this.soft) { this.soft = soft; this.in.style.maskImage = soft ? "linear-gradient(90deg,transparent,#000 7%,#000 93%,transparent)" : "none"; } }
+    this.in.style.transform = `translate(${(s.tx + s.rect.x - o.x).toFixed(3)}px,${(s.ty + s.rect.y - o.y).toFixed(3)}px) scale(${s.z.toFixed(5)})`;
+  }
 }
 /** Where the face is on screen, or null when no speaker is showing. The top of the head sits above the face box. */
-const faceAt = (t) => { for (const c of cams) { const n = byEl.get(c.box); if (c.o.cut || c.o.quiet || !c.views.length || (n && (t < n.a || t >= n.b || n.val("o", t) < 0.3))) continue; const s = c.at(t), f = s.face; if (!f) return null; const x = Math.max(f.x, s.rect.x), y = Math.max(f.y, s.rect.y), r = Math.min(f.x + f.w, s.rect.x + s.rect.w), b = Math.min(f.y + f.h, s.rect.y + s.rect.h); if (r > x && b > y) return { x, y, w: r - x, h: b - y, full: f }; } return null; };
+const hidden = [], covered = (a, b) => hidden.push([a, b]);
+const faceAt = (t) => { if (hidden.some(([a, b]) => t >= a && t <= b)) return null; for (const c of cams) { const n = byEl.get(c.box); if ((c.o.cut && !c.o.free) || c.o.quiet || !c.views.length || (n && (!n.on(t) || n.val("o", t) < 0.3))) continue; const s = c.at(t), f = s.face; if (!f) return null; const x = Math.max(f.x, s.rect.x), y = Math.max(f.y, s.rect.y), r = Math.min(f.x + f.w, s.rect.x + s.rect.w), b = Math.min(f.y + f.h, s.rect.y + s.rect.h); if (r > x && b > y) return { x, y, w: r - x, h: b - y, full: f }; } return null; };
 const hairTop = (f) => f.y - f.h * 0.34;
 /**
  * Free room for words around the face in a view: above the head if there is enough, else below the chin, and on wide
@@ -202,16 +213,16 @@ function audit(t) {
     const x = Math.min(...rs.map((r) => r.left)), y = Math.min(...rs.map((r) => r.top)), r = Math.max(...rs.map((q) => q.right)), b = Math.max(...rs.map((q) => q.bottom));
     const clip = e.scrollWidth > e.clientWidth + 3 && getComputedStyle(e).overflow !== "visible", behind = e.dataset.behind === "1";
     const face = f && !behind ? Math.max(0, Math.min(r, f.x + f.w * 0.92) - Math.max(x, f.x + f.w * 0.08)) * Math.max(0, Math.min(b, f.y + f.h * 0.98) - Math.max(y, f.y + f.h * 0.1)) / (f.w * f.h) : 0;
-    out.push({ kind: e.dataset.audit, text: (e.textContent || "").trim().slice(0, 48), x: Math.round(x), y: Math.round(y), r: Math.round(r), b: Math.round(b), off: x < -2 || y < -2 || r > W + 2 || b > H + 2, unsafe: x < SAFE.x - 14 || y < SAFE.y - 18 || r > SAFE.x + SAFE.w + 14 || b > SAFE.y + SAFE.h + 18, face: +face.toFixed(3), clip });
+    out.push({ kind: e.dataset.audit, text: (e.textContent || "").trim().slice(0, 48), x: Math.round(x), y: Math.round(y), r: Math.round(r), b: Math.round(b), off: x < -2 || y < -2 || r > W + 2 || b > H + 2, unsafe: x < SAFE.x - 22 || y < SAFE.y - 18 || r > SAFE.x + SAFE.w + 22 || b > SAFE.y + SAFE.h + 18, face: +face.toFixed(3), clip });
   }
   return { t, face: f && { x: Math.round(f.x), y: Math.round(f.y), w: Math.round(f.w), h: Math.round(f.h) }, items: out };
 }
-const K = (window.K = { film, W, H, END, FPS, V, SQ, WIDE, pick, SAFE, clamp, lerp, rng, bez, spring, E, N, drive, tick, track, el, svg, icon, isLogo, words, split, chars, fit, place, sfx, Cam, shotAt, faceAt, hairTop, band, punches, captions, stage, root, scenes: film.scenes, burnAt: (t) => film.burns.find((b) => Math.abs(b.t - t) < 0.02) });
+const K = (window.K = { film, W, H, END, FPS, V, SQ, WIDE, pick, SAFE, clamp, lerp, rng, bez, spring, E, N, drive, tick, track, el, svg, icon, isLogo, words, split, chars, fit, place, sfx, Cam, shotAt, faceAt, covered, hairTop, band, punches, captions, stage, root, scenes: film.scenes, burnAt: (t) => film.burns.find((b) => Math.abs(b.t - t) < 0.02) });
 /** A style calls this once with the function that builds it. */
 window.style = (build) => {
   const go = async () => {
     await Promise.all([...document.fonts].map((f) => f.load().catch(() => {}))); await document.fonts.ready;
-    document.documentElement.style.setProperty("--accent", film.look.accent); build(K);
+    const paint = (c) => { const n = parseInt(c.slice(1), 16), l = 0.299 * (n >> 16) + 0.587 * ((n >> 8) & 255) + 0.114 * (n & 255); root.style.setProperty("--accent", c); root.style.setProperty("--onaccent", l > 165 ? "#17181c" : "#ffffff"); }; K.paint = paint; paint(film.look.accent); build(K);
     for (const n of nodes) n.done(); ready = true; render(window.__t || 0);
   };
   const p = go(); window.__hf = window.__hf || {}; (window.__hf.buildReady = window.__hf.buildReady || {}).film = p;

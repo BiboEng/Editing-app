@@ -21,7 +21,7 @@ const GRAPHICS: Record<string, string> = {
   word: '{"type":"word","text":"Sourdough","at":3} one big word',
 };
 
-function styleDoc(s: Style) {
+export function styleDoc(s: Style) {
   const used = [...new Set(Object.values(s.scenes).flatMap((x) => x.graphics))];
   return `STYLE: ${s.name}. ${s.about}
 ${s.guide}

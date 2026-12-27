@@ -27,13 +27,14 @@ const tooPale = (hex: string) => { const n = parseInt(hex, 16); return 0.299 * (
 
 export function findIcon(name: string): Icon | null {
   const raw = name.trim(), asked = /^logo:/i.test(raw), bare = raw.replace(/^(logo|icon|lucide|brand):/i, "").trim(), key = flat(bare); if (!key) return null;
-  if (asked || !COMMON.has(key)) {
+  const slug = bare.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, ""), plain = [slug, WORDS[slug], WORDS[slug.replace(/s$/, "")]].find((s) => s && existsSync(join(LUCIDE, `${s}.svg`)));
+  // A plain word is a plain icon first. "zap" is a lightning bolt, not the product called ZAP.
+  if (asked || (!plain && !COMMON.has(key))) {
     const b = loadBrands().get(key);
     if (b && existsSync(b.file)) { const svg = clean(readFileSync(b.file, "utf8")); return b.own ? { svg, logo: true } : { svg: svg.replace("<svg", '<svg fill="currentColor"'), logo: true, color: tooPale(b.hex) ? "#111111" : `#${b.hex}` }; }
     if (asked) return null;
   }
-  const slug = bare.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
-  for (const s of [slug, WORDS[slug], WORDS[slug.replace(/s$/, "")], ...slug.split("-").map((p) => WORDS[p])]) if (s && existsSync(join(LUCIDE, `${s}.svg`))) return { svg: clean(readFileSync(join(LUCIDE, `${s}.svg`), "utf8")).replace(/class="[^"]*"/, ""), logo: false };
+  for (const s of [plain, ...slug.split("-").map((p) => WORDS[p])]) if (s && existsSync(join(LUCIDE, `${s}.svg`))) return { svg: clean(readFileSync(join(LUCIDE, `${s}.svg`), "utf8")).replace(/class="[^"]*"/, ""), logo: false };
   return null;
 }
 export const DOT: Icon = { svg: '<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="12" r="6"/></svg>', logo: false };

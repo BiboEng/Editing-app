@@ -1,0 +1,10 @@
+{ "id": "video-on-top-reaction", "name": "Video on top", "group": "On camera", "about": "Clips play on the top half while you talk underneath, then you take the full frame.",
+  "fits": "Someone talking about things they can show, with extra clips or screen recordings uploaded alongside.", "inputs": ["talking"], "aspect": "9:16", "fonts": ["Inter Tight Italic"], "accent": "#ffd9a0", "wants": "one or more extra clips to show while you talk",
+  "layers": { "base": true, "soft": true }, "music": "calm", "musicUnder": 19,
+  "scenes": {
+    "full": { "use": "The speaker alone, full frame. About half the video.", "graphics": [], "lead": "for the first scene: the words before the big word", "key": "for the first scene: the one big word" },
+    "split": { "use": "What is being talked about plays on top, the speaker stays below.", "graphics": ["clip", "window", "icons", "number", "chat", "phone", "list", "quote"], "needsGraphic": true },
+    "screen": { "use": "The clip fills the whole frame for one line, one to three seconds.", "graphics": ["clip"], "needsGraphic": true }
+  },
+  "defaultScene": "full", "minScene": 1.5, "maxScene": 6, "caption": { "words": 4, "chars": 24 }, "burns": { "max": 4, "auto": 2 },
+  "guide": "Three layouts only. Use the uploaded clips: match each clip to the line that names what it shows, with a start second where that happens. Without a fitting clip use another graphic on top. About half the video is just the speaker. Start on full with lead and key. Burns on two or three turns." }

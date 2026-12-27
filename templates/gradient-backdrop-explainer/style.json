@@ -1,0 +1,11 @@
+{ "id": "gradient-backdrop-explainer", "name": "Gradient backdrop", "group": "On camera", "about": "You in front of a dark still gradient, with big paired words and app screens the camera whips to.",
+  "fits": "Explaining one thing with parts that are named: how a tool works, a method, a setup. 15 to 45 seconds.", "inputs": ["talking"], "aspect": "9:16", "fonts": ["Archivo", "Playfair Italic", "Geist Mono"], "accent": "#4c8dff",
+  "variants": [{ "id": "navy", "name": "deep blue" }, { "id": "petrol", "name": "blue green" }, { "id": "forest", "name": "dark green" }, { "id": "plum", "name": "dark purple" }, { "id": "rust", "name": "dark warm red, for cool rooms" }],
+  "layers": { "base": true, "cut": "person" }, "music": "none", "musicUnder": 17,
+  "scenes": {
+    "stage": { "use": "The speaker in front of the gradient with a big pair of words above the head, the second one in a selection box.", "lead": "one or two heavy words", "key": "one or two words that finish it" },
+    "room": { "use": "The real room comes back with the paired words. For the hook, a question and the ending.", "lead": "the words before it", "key": "one or two words" },
+    "panel": { "use": "The camera whips across a dark canvas to one screen that shows the part being named.", "graphics": ["window", "list", "steps", "icons", "number", "compare", "chat", "chart", "phone"], "needsGraphic": true }
+  },
+  "defaultScene": "stage", "minScene": 1.3, "maxScene": 4, "caption": { "words": 3, "chars": 18 },
+  "guide": "Use the real room at least twice, first and last. Explain the parts with panel scenes, one part each, back to back so the camera runs across them, then return to stage. Pick a variant whose colour contrasts with the room: a cool one for a warm room. No burns." }

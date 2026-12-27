@@ -1,0 +1,9 @@
+/* Split captions, after reels-edit (MIT). Words at eye level on both sides of the face. */
+.youtube-split-captions{--card:#1b1c21;--ink:#fff;--muted:#a3a7b2;--line:#33353d;--shadow:0 24px 60px rgba(0,0,0,.45)}
+.youtube-split-captions .lead{font-style:italic;font-weight:500;letter-spacing:-.025em;text-shadow:0 2px 20px rgba(0,0,0,.6),0 1px 3px rgba(0,0,0,.5)}
+.youtube-split-captions .key{font-weight:800;letter-spacing:-.05em;line-height:1;text-shadow:0 3px 26px rgba(0,0,0,.6),0 1px 4px rgba(0,0,0,.45)}
+.youtube-split-captions .dark{background:radial-gradient(90% 90% at 50% 40%,#1d1e25,#0b0c0f);z-index:20}
+.youtube-split-captions .num{position:absolute;font:500 34px "DM Mono",monospace;color:var(--accent)}
+.youtube-split-captions .typed{position:absolute;color:#fff;font-weight:750;letter-spacing:-.045em;line-height:1.05}
+.youtube-split-captions .caret{display:inline-block;width:.07em;height:.86em;margin-left:.06em;background:var(--accent);vertical-align:-.08em}
+.youtube-split-captions .cap-t{color:#fff;text-shadow:0 2px 16px rgba(0,0,0,.7)}

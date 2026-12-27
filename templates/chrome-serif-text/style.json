@@ -1,0 +1,68 @@
+{
+  "id": "chrome-serif-text",
+  "name": "Chrome serif",
+  "group": "On camera",
+  "about": "Large chrome italic words on the wall behind your head, in a warm, elegant frame.",
+  "fits": "Elegant hooks for brands, coaching, beauty, food or design. Warm and premium, 10 to 40 seconds.",
+  "inputs": [
+    "talking"
+  ],
+  "aspect": "9:16",
+  "fonts": [
+    "Playfair Italic",
+    "Playfair Display"
+  ],
+  "accent": "#ff6a1f",
+  "layers": {
+    "base": true,
+    "cut": "person"
+  },
+  "grade": "eq=brightness=0.02:saturation=1.06:gamma=1.05,colorbalance=rm=0.03:bm=-0.03",
+  "music": "warm-pulse",
+  "musicUnder": 15,
+  "icons": [
+    "check"
+  ],
+  "scenes": {
+    "word": {
+      "use": "One big chrome word behind the head with a small line over it. Most scenes.",
+      "graphics": [],
+      "lead": "the few words before it",
+      "key": "one word of four to nine letters"
+    },
+    "object": {
+      "use": "The speaker with frosted bars, a rising line or a dark glass card beside them that pictures the line.",
+      "graphics": [
+        "chart",
+        "number",
+        "list",
+        "phone",
+        "quote",
+        "steps"
+      ],
+      "needsGraphic": true,
+      "key": "one word"
+    },
+    "card": {
+      "use": "The key phrase fills the screen on a dark, warm ground. Once.",
+      "lead": "the start of the phrase",
+      "key": "its last word or two"
+    }
+  },
+  "defaultScene": "word",
+  "minScene": 1.6,
+  "maxScene": 4.5,
+  "caption": {
+    "words": 3,
+    "chars": 20
+  },
+  "burns": {
+    "max": 2,
+    "auto": 1,
+    "clips": [
+      "burn-02",
+      "burn-33"
+    ]
+  },
+  "guide": "A big word every 2 to 3 seconds, on the word the sentence is about, four to nine letters. One object at a time. One card scene for the key phrase. End on the word that pays it off."
+}

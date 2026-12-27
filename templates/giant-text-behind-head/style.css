@@ -1,0 +1,8 @@
+/* Giant text behind the head, after reels-edit (MIT). Tall white capitals behind the speaker, a small wide line above. */
+.giant-text-behind-head{--font:"Echo Text","Inter Tight",sans-serif;--ink:#16181c;--muted:#6d727b;--line:#d9dce1}
+.giant-text-behind-head .row{position:absolute;font-family:"Anton","Inter Tight",sans-serif;text-transform:uppercase;color:#fff;white-space:nowrap;line-height:1;transform-origin:50% 0;letter-spacing:-.012em}
+.giant-text-behind-head .row.out{color:transparent;-webkit-text-stroke:3px rgba(255,255,255,.92)}
+.giant-text-behind-head .small{font-family:"Echo Lead","Inter Tight",sans-serif;text-transform:uppercase;letter-spacing:-.02em;word-spacing:.16em;text-shadow:0 2px 16px rgba(0,0,0,.45)}
+.giant-text-behind-head .white{background:linear-gradient(180deg,#fff,#cfd2d7);z-index:20}.giant-text-behind-head .black{background:#030303;z-index:20;--ink:#fff;--muted:#9aa0ab;--card:#1c1e24;--line:#343842}
+.giant-text-behind-head .cap-t{color:#fff;font-weight:700;text-shadow:0 2px 18px rgba(0,0,0,.6)}.giant-text-behind-head .cap.dark .cap-t{color:#16181c;text-shadow:none}
+.giant-text-behind-head .cell{position:absolute;background:#fff}

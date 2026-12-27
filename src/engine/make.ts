@@ -6,8 +6,8 @@ import { checkFilm, checkTimes } from "./browser";
 import { compose, type Media } from "./compose";
 import { ffmpeg, ffprobeJson } from "./ff";
 import { type Asset, type Film, makeFilm } from "./film";
-import { cutOut, mergeWindows } from "./matte";
-import { cutBase, cutClip, mainFace, softCopy } from "./picture";
+import { cutOut, emptyRoom, mergeWindows } from "./matte";
+import { cutBase, cutClip, mainFace, softCopy, still } from "./picture";
 import { type Aspect, type EditPlan, SIZES, type SpokenWord } from "./plan";
 import { drawFilm } from "./render";
 import { rulesOf, style as findStyle } from "./styles";
@@ -32,9 +32,10 @@ export async function makeVideo(o: MakeOptions): Promise<MakeResult> {
     pictures && (st.layers.base || st.layers.soft || st.layers.cut) ? cutBase(film, assets, work, { signal, grade: st.grade, onProgress: (f) => say("cutting", f * 0.9) }) : null,
     cutVoice(film, assets, work, { signal }),
   ]));
-  const media: Media = { base, soft: null, cut: null, clips: {}, face: base ? mainFace(base, film.shots) : null };
+  const media: Media = { base, soft: null, room: null, portrait: null, cut: null, clips: {}, face: base ? mainFace(base, film.shots) : null };
   await clock("cut", async () => {
-    if (base && st.layers.soft) media.soft = await softCopy(base, film, work, { signal });
+    if (base && st.layers.soft && !st.layers.cut) media.soft = await softCopy(base, film, work, { signal });
+    if (base && st.layers.portrait && media.face) { const f = media.face, q = Math.min(base.w, base.h, f.h * 2.3), x = Math.min(base.w - q, Math.max(0, f.x + f.w / 2 - q / 2)), y = Math.min(base.h - q, Math.max(0, f.y + f.h * 0.52 - q / 2)); media.portrait = join(work, "portrait.jpg"); await still(base, film.seconds * 0.4, media.portrait, `crop=${Math.floor(q)}:${Math.floor(q)}:${Math.floor(x)}:${Math.floor(y)},scale=700:700`); }
     for (const s of film.scenes) {
       const g = s.graphic as { type: string; asset?: string; start?: number } | null; if (g?.type !== "clip") continue;
       const a = by.get(g.asset ?? ""); if (!a || a.kind !== "video") { s.graphic = null; notes.push("A clip in the plan is no longer there, so its scene plays without it."); continue; }
@@ -44,6 +45,7 @@ export async function makeVideo(o: MakeOptions): Promise<MakeResult> {
   if (base && st.layers.cut) {
     say("cutout");
     const wins = mergeWindows(film.scenes.filter((s) => !st.layers.cutScenes || st.layers.cutScenes.includes(s.kind)).map((s) => ({ s: s.s - 0.7, e: s.e + 0.7 })), film.seconds);
+    if (wins.length) media.room = await clock("cutout", () => emptyRoom(base, film.seconds, work, { signal }));
     if (wins.length) media.cut = await clock("cutout", () => cutOut(base, wins, st.layers.cut!, work, { signal, onFrame: (d, n) => say("cutout", d / n) }));
   }
 

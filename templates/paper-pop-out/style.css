@@ -1,0 +1,10 @@
+/* Paper pop-out, after reels-edit (MIT). Warm paper, black grotesk at the seam, serif italics over the big words. */
+.paper-pop-out{--ink:#111;--card:#fff;--muted:#77736a;--line:#e2ddd2;--shadow:0 20px 48px rgba(70,58,38,.2);--mono:"JetBrains Mono",monospace}
+.paper-pop-out .paper{background:radial-gradient(80% 50% at 12% 4%,rgba(120,105,80,.16),transparent 60%),#f2f1ed}.paper-pop-out .paper:after{content:"";position:absolute;inset:0;opacity:.5;background:repeating-linear-gradient(93deg,rgba(120,110,90,.05) 0 2px,transparent 2px 7px)}
+.paper-pop-out .palm{position:absolute;left:-120px;top:-160px;opacity:.13}
+.paper-pop-out .g-num{font-family:"DM Serif Display",serif;font-style:italic;font-weight:400;font-size:290px;letter-spacing:-.03em}.paper-pop-out .gt-number .g-label{font-family:var(--mono);font-size:34px;letter-spacing:-.02em;color:#3a372f}
+.paper-pop-out .stagecard{z-index:25}.paper-pop-out .stagecard.dark{background:#141311;--ink:#fff;--cardink:#111}
+.paper-pop-out .trace{position:absolute;z-index:27}
+.paper-pop-out .cap.seam .cap-t{color:#111;font-weight:720;letter-spacing:-.04em}.paper-pop-out .cap.seam .key{color:var(--accent)}
+.paper-pop-out .two{position:absolute;color:#fff;text-align:center;z-index:30;text-shadow:0 3px 22px rgba(0,0,0,.5),0 1px 4px rgba(0,0,0,.4)}.paper-pop-out .two .sm{font-family:"DM Serif Display",serif;font-style:italic;letter-spacing:-.01em;line-height:1}.paper-pop-out .two .lg{font-weight:780;letter-spacing:-.055em;line-height:1.02}
+.paper-pop-out .cap.serif .cap-t{font-family:"DM Serif Display",serif;font-style:italic;font-weight:400;color:#fff;letter-spacing:-.01em}.paper-pop-out .cap.serif .key{color:var(--accent)}.paper-pop-out .cap.serif.dk .cap-t{color:#111}

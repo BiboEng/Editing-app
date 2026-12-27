@@ -21,7 +21,7 @@ const manifest = z.strictObject({
   accent: z.string(),
   variants: z.array(z.strictObject({ id: z.string(), name: z.string() })).default([]),
   /** Footage layers it draws: the speaker's picture, a soft copy of it, and a cutout for the listed scenes. */
-  layers: z.strictObject({ base: z.boolean(), soft: z.boolean().default(false), cut: z.enum(["head", "person"]).nullable().default(null), cutScenes: z.array(z.string()).nullable().default(null) }),
+  layers: z.strictObject({ base: z.boolean(), soft: z.boolean().default(false), cut: z.enum(["head", "person"]).nullable().default(null), cutScenes: z.array(z.string()).nullable().default(null), portrait: z.boolean().default(false) }),
   grade: z.string().nullable().default(null),
   music: z.enum(BEDS), musicUnder: z.number().default(17),
   assets: z.array(z.string()).default([]),

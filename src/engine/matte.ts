@@ -36,6 +36,31 @@ export function cutRect(base: Base, kind: "head" | "person"): Rect {
   return { x, y: 0, w: Math.min(w, base.w - x), h };
 }
 
+/**
+ * The room without the speaker, as one soft still. Where the person stood is filled from the wall around them, coarse
+ * first and then finer, so no ghost of the face is left behind a cutout.
+ */
+export async function emptyRoom(base: Base, seconds: number, dir: string, o: RunOptions = {}): Promise<{ file: string; w: number; h: number }> {
+  const short = Math.min(base.w, base.h), z = Math.min(1, 512 / short), mw = by32(base.w * z), mh = by32(base.h * z), { s } = await open(), px = mw * mh, col = new Float32Array(px * 3), wt = new Float32Array(px), shots = 5;
+  try {
+    for await (const f of readFrames(base.file, mw, mh, `fps=${(shots / Math.max(1, seconds)).toFixed(5)},scale=${mw}:${mh}:flags=area`, { signal: o.signal })) {
+      const x = new Float32Array(3 * px); for (let i = 0; i < px; i++) for (let c = 0; c < 3; c++) x[c * px + i] = f[i * 3 + c]! / 127.5 - 1;
+      const a = (await s.run({ input: new ort.Tensor("float32", x, [1, 3, mh, mw]) })).output!.data as Float32Array;
+      // A little more than the person is left out: hair edges and shadows would tint the wall.
+      const grow = new Float32Array(px), R = 7; for (let y = 0; y < mh; y++) for (let q = 0; q < mw; q++) { let m = 0; for (let d = -R; d <= R; d += R) for (let e = -R; e <= R; e += R) { const yy = Math.min(mh - 1, Math.max(0, y + d)), xx = Math.min(mw - 1, Math.max(0, q + e)); m = Math.max(m, a[yy * mw + xx]!); } grow[y * mw + q] = m; }
+      for (let i = 0; i < px; i++) { const w = Math.max(0, 1 - grow[i]! * 1.6) ** 2; wt[i]! += w; for (let c = 0; c < 3; c++) col[i * 3 + c]! += f[i * 3 + c]! * w; }
+    }
+  } finally { await s.release().catch(() => {}); }
+  type L = { w: number; h: number; c: Float32Array; a: Float32Array };
+  const down = (l: L): L => { const w = Math.max(1, l.w >> 1), h = Math.max(1, l.h >> 1), c = new Float32Array(w * h * 3), a = new Float32Array(w * h); for (let y = 0; y < h; y++) for (let q = 0; q < w; q++) { let t = 0; for (let d = 0; d < 2; d++) for (let e = 0; e < 2; e++) { const i = Math.min(l.h - 1, y * 2 + d) * l.w + Math.min(l.w - 1, q * 2 + e); t += l.a[i]!; for (let k = 0; k < 3; k++) c[(y * w + q) * 3 + k]! += l.c[i * 3 + k]!; } a[y * w + q] = t; } return { w, h, c, a }; };
+  const levels: L[] = [{ w: mw, h: mh, c: col, a: wt }]; while (levels.at(-1)!.w > 4 && levels.at(-1)!.h > 4) levels.push(down(levels.at(-1)!));
+  let up: { w: number; h: number; c: Float32Array } | null = null;
+  for (const l of [...levels].reverse()) { const out = new Float32Array(l.w * l.h * 3); for (let y = 0; y < l.h; y++) for (let q = 0; q < l.w; q++) { const i = y * l.w + q, a = l.a[i]!, k = Math.min(1, a / 0.6); for (let c = 0; c < 3; c++) { let v = 0; if (up) { const fy = Math.min(up.h - 1, Math.max(0, (y + 0.5) / 2 - 0.5)), fx = Math.min(up.w - 1, Math.max(0, (q + 0.5) / 2 - 0.5)), y0 = Math.floor(fy), x0 = Math.floor(fx), y1 = Math.min(up.h - 1, y0 + 1), x1 = Math.min(up.w - 1, x0 + 1), g = (yy: number, xx: number) => up!.c[(yy * up!.w + xx) * 3 + c]!; v = (g(y0, x0) * (1 - fx + x0) + g(y0, x1) * (fx - x0)) * (1 - fy + y0) + (g(y1, x0) * (1 - fx + x0) + g(y1, x1) * (fx - x0)) * (fy - y0); } out[i * 3 + c] = a > 1e-4 ? (l.c[i * 3 + c]! / a) * k + v * (1 - k) : v; } } up = { w: l.w, h: l.h, c: out }; }
+  const raw = Buffer.from(Uint8Array.from(up!.c, (v) => Math.max(0, Math.min(255, Math.round(v))))), file = join(dir, "room.jpg");
+  await ffmpeg(["-f", "rawvideo", "-pix_fmt", "rgb24", "-s", `${mw}x${mh}`, "-i", "pipe:0", "-vf", `gblur=sigma=${(Math.min(mw, mh) * 0.014).toFixed(1)},scale=${even(base.w * 0.6)}:-2:flags=bicubic,noise=alls=3:allf=u`, "-frames:v", "1", "-update", "1", "-q:v", "3", file], { ...o, input: (async function* () { yield raw; })() });
+  return { file, w: mw, h: mh };
+}
+
 export async function cutOut(base: Base, windows: Window[], kind: "head" | "person", dir: string, o: RunOptions & { onFrame?: (done: number, all: number) => void } = {}): Promise<Cutout> {
   const rect = cutRect(base, kind), short = Math.min(base.w, base.h), z = Math.min(1, 512 / short), mw = by32(base.w * z), mh = by32(base.h * z), { s, ep } = await open();
   const all = windows.reduce((n, w) => n + Math.round((w.e - w.s) * FPS), 0); let done = 0;

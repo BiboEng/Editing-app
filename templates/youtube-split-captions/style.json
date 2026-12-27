@@ -1,0 +1,11 @@
+{ "id": "youtube-split-captions", "name": "Split captions", "group": "YouTube", "about": "Key words land on both sides of your face, with typed chapter cards between parts.",
+  "fits": "Courses, breakdowns and tutorials where someone sits in the middle of the frame and explains.", "inputs": ["talking"], "aspect": "16:9", "fonts": ["Inter Tight Italic", "DM Mono"], "accent": "#ff7a2f",
+  "layers": { "base": true, "soft": true }, "music": "steady", "musicUnder": 14,
+  "scenes": {
+    "talk": { "use": "The speaker centred, no words. Leave plain talking between the others.", "graphics": [] },
+    "split": { "use": "The key phrase of the sentence lands on both sides of the face.", "lead": "the first half of the phrase, two to four words", "key": "the second half, one to three words that matter" },
+    "screen": { "use": "One thing fills a dark screen with a label: a screen, a list, a number.", "graphics": ["window", "list", "number", "icons", "chart", "compare", "steps", "clip", "chat"], "needsGraphic": true },
+    "chapter": { "use": "A typed card that names the part that starts now. At most two.", "key": "the name of the part, in the speaker's words" }
+  },
+  "defaultScene": "talk", "minScene": 1.7, "maxScene": 8, "caption": { "words": 3, "chars": 20 }, "burns": { "max": 4, "auto": 1 },
+  "guide": "A course look. One split scene about every 5 to 8 seconds, only on the phrase that matters. Two or three screen scenes for what is explained. A chapter scene lasts two seconds and sits where a new part begins. Set captions to false: only key phrases are shown." }
