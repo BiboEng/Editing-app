@@ -1,0 +1,25 @@
+{
+  "id": "split-screen-whiteboard",
+  "name": "Split-screen whiteboard",
+  "group": "On camera",
+  "about": "You on one half, a paper whiteboard on the other that draws what you say.",
+  "fits": "Explaining steps, tips, how something works, or anything that is easier to follow with simple drawings next to the speaker.",
+  "inputs": ["talking"],
+  "aspect": "9:16",
+  "fonts": ["Geist", "Geist Mono"],
+  "accent": "#e8501f",
+  "layers": { "base": true },
+  "music": "steady",
+  "musicUnder": 19,
+  "scenes": {
+    "board": { "use": "The board shows one simple picture for the sentence while the speaker talks beside it. Most scenes are this.", "graphics": ["list", "number", "chart", "compare", "chat", "window", "phone", "steps", "icons", "quote", "clip", "word"], "needsGraphic": true },
+    "full": { "use": "The board lifts away and the speaker fills the frame with big words next to the head. For the hook, a strong claim or the last line. At most three times.", "lead": "the words before the key words, as said", "key": "one to three spoken words that matter most" }
+  },
+  "defaultScene": "board",
+  "minScene": 1.6,
+  "maxScene": 5,
+  "caption": { "words": 3, "chars": 20 },
+  "burns": { "max": 2, "auto": 1, "clips": ["burn-44", "burn-40"] },
+  "speed": { "natural": 1, "tight": 1.04, "fast": 1.08 },
+  "guide": "Open on a board scene that is already filled, or on a full scene with the hook. One picture per sentence, two to four seconds each. The picture shows what is being said, never a card that only repeats the caption. Use full two or three times: the hook, the turn and the last line. Mark one or two turns in the story as a burn."
+}

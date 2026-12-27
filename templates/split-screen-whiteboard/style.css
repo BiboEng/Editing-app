@@ -1,0 +1,13 @@
+/* Split-screen whiteboard, after reels-edit (MIT). White grid board, white cards, thin grey lines, one orange. */
+.split-screen-whiteboard{--font:"Geist","Inter",sans-serif;--display:"Geist","Inter",sans-serif;--mono:"Geist Mono",monospace;--ink:#202020;--muted:#76787d;--line:#dfe0e2;--r:28px;--shadow:0 2px 3px rgba(30,32,38,.05),0 14px 34px rgba(30,32,38,.1)}
+.split-screen-whiteboard .board{position:absolute;background:#f9f9f8 linear-gradient(#e9eaec 2px,transparent 2px) 0 0/60px 60px;overflow:hidden;z-index:20}
+.split-screen-whiteboard .board:before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#e9eaec 2px,transparent 2px) 0 0/60px 60px}
+.split-screen-whiteboard .edge{position:absolute;background:rgba(20,22,28,.16)}
+.split-screen-whiteboard .g-card,.split-screen-whiteboard .g-row,.split-screen-whiteboard .g-step,.split-screen-whiteboard .g-note,.split-screen-whiteboard .g-tile .sq{border:2px solid #e4e5e7}
+.split-screen-whiteboard .g-title{font-weight:650}
+.split-screen-whiteboard .cap-t{font-weight:600;letter-spacing:-.025em}
+.split-screen-whiteboard .cap.ink .cap-t{color:#202020}.split-screen-whiteboard .cap.ink .key{color:var(--accent)}
+.split-screen-whiteboard .cap.light .cap-t{color:#fff;font-weight:700;text-shadow:0 2px 22px rgba(0,0,0,.6),0 1px 3px rgba(0,0,0,.5)}
+.split-screen-whiteboard .big{position:absolute;color:#fff;font-weight:750;letter-spacing:-.045em;line-height:1;text-shadow:0 4px 30px rgba(0,0,0,.45),0 1px 3px rgba(0,0,0,.35);z-index:30}
+.split-screen-whiteboard .big .k{color:var(--accent)}
+.split-screen-whiteboard .shade{position:absolute;inset:0;z-index:10}
