@@ -1,6 +1,6 @@
 // The words of a finished video as a captions file (.srt), timed to the finished cut. YouTube and most players take it.
 import { type FilmWord, makeFilm } from "@/engine/film";
-import type { Aspect, EditPlan } from "@/engine/plan";
+import { type Aspect, readPlan } from "@/engine/plan";
 import { rulesOf, style } from "@/engine/styles";
 import { db } from "./db";
 import { planContext } from "./flow";
@@ -49,7 +49,7 @@ export function srt(words: Pick<FilmWord, "text" | "s" | "e">[], seconds: number
 export async function captionsFor(renderId: string): Promise<string | null> {
   const r = await db.render.findUnique({ where: { id: renderId }, include: { version: { include: { video: true } } } });
   if (!r?.version.plan) return null;
-  const plan = JSON.parse(r.version.plan) as EditPlan,
+  const plan = readPlan(r.version.plan),
     c = await planContext(r.version.video, plan, plan.style),
     film = makeFilm(plan, {
       words: c.words,

@@ -7,6 +7,7 @@ import { db, parse } from "@/lib/db";
 import { env } from "@/lib/env";
 import { say } from "@/lib/flow";
 import { beat, claim, fail, finish, type JobType, later, me, rescue } from "@/lib/jobs";
+import { cleanUp } from "./clean";
 import { analyseProject, change, suggest, understandProject } from "./quick";
 import { afterRender, makeRender } from "./render";
 
@@ -30,12 +31,14 @@ async function run(job: Job) {
       request?: string;
       renderId?: string;
       styleId?: string;
+      music?: string;
     }>(job.payload, {});
   try {
     if (job.type === "analyse") await analyseProject(job.projectId, p);
     else if (job.type === "understand") await understandProject(job.projectId, p);
     else if (job.type === "suggest") await suggest(job.projectId);
-    else if (job.type === "change") await change(job.projectId, { videoId: p.videoId!, request: p.request! });
+    else if (job.type === "change")
+      await change(job.projectId, { videoId: p.videoId!, request: p.request!, music: p.music });
     else if (job.type === "render") await makeRender({ renderId: p.renderId!, styleId: p.styleId });
     await finish(job.id);
     console.log(`[worker] ${job.type} done in ${((Date.now() - t0) / 1000).toFixed(1)}s`);
@@ -126,6 +129,17 @@ async function guard() {
   }
 }
 
+/** Uploads nobody sent are cleared away once an hour. */
+async function broom() {
+  for (let n = 0; !stopping; n++) {
+    if (n % 360 === 0)
+      await cleanUp()
+        .then((c) => c && console.log(`[worker] cleared ${c} old upload${c > 1 ? "s" : ""} that were never sent`))
+        .catch((e) => console.error("[worker]", e));
+    await sleep(10_000);
+  }
+}
+
 for (const s of ["SIGINT", "SIGTERM"] as const)
   process.on(s, () => {
     stopping = true;
@@ -152,4 +166,5 @@ await Promise.all([
   lane(QUICK),
   ...Array.from({ length: env.renderSlots }, () => lane(["render"])),
   guard(),
+  broom(),
 ]);

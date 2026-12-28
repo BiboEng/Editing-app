@@ -1,6 +1,7 @@
 "use client";
-import { Check, RotateCcw, X } from "lucide-react";
+import { Check, Plus, RotateCcw, X } from "lucide-react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { type FileView, type MessageView, mmss, plural, type ProjectView, type StyleView } from "@/lib/shapes";
 import { api, ApiError } from "./api";
@@ -18,19 +19,63 @@ export interface Limits {
   signup: number;
 }
 
-export function Studio({
-  first,
-  styles,
-  signedIn: already,
-  limits,
-}: {
+interface Props {
   first: ProjectView | null;
   styles: StyleView[];
   signedIn: boolean;
   limits: Limits;
-}) {
+}
+/**
+ * The home page turns into a project page without loading again, so the address and the page can drift apart. Going back
+ * to "/" from there has to start an empty page, and going back to a project has to bring that project.
+ */
+export function Studio(props: Props) {
+  const path = usePathname(),
+    last = useRef(path),
+    id = useRef<string | null>(props.first?.id ?? null),
+    [round, setRound] = useState(0),
+    home = props.first === null;
+  useEffect(() => {
+    if (last.current === path) return;
+    last.current = path;
+    if (!home) return;
+    if (path === "/") {
+      id.current = null;
+      setRound((n) => n + 1);
+    } else if (path.startsWith("/p/") && path !== `/p/${id.current}`) window.location.reload();
+  }, [path, home]);
+  return <Conversation key={round} {...props} id={id} />;
+}
+
+/** What was typed and not sent yet, kept for this tab so a refresh doesn't lose it. */
+const draftKey = (id: string | null) => `draft:${id ?? "new"}`,
+  draft = {
+    get: (id: string | null) => {
+      try {
+        return sessionStorage.getItem(draftKey(id)) ?? "";
+      } catch {
+        return "";
+      }
+    },
+    set: (id: string | null, v: string) => {
+      try {
+        if (v) sessionStorage.setItem(draftKey(id), v);
+        else sessionStorage.removeItem(draftKey(id));
+      } catch {
+        /* private windows may refuse: then it is simply not kept */
+      }
+    },
+  };
+
+function Conversation({
+  first,
+  styles,
+  signedIn: already,
+  limits,
+  id,
+}: Props & { id: React.RefObject<string | null> }) {
   const [p, setP] = useState(first),
-    [text, setText] = useState(""),
+    [text, write] = useState(""),
     [sending, setSending] = useState(false),
     [error, setError] = useState<{ text: string; code?: string } | null>(null),
     [gallery, setGallery] = useState(false),
@@ -38,11 +83,18 @@ export function Studio({
     [drag, setDrag] = useState(false),
     [acting, setActing] = useState(false),
     [target, setTarget] = useState<string | null>(null);
-  const id = useRef<string | null>(first?.id ?? null),
-    making = useRef<Promise<string> | null>(null),
+  const making = useRef<Promise<string> | null>(null),
     auth = useRef<HTMLDialogElement>(null),
     held = useRef<File[]>([]),
     end = useRef<HTMLDivElement>(null);
+  const setText = useCallback(
+    (v: string) => {
+      write(v);
+      draft.set(id.current, v);
+    },
+    [id],
+  );
+  useEffect(() => write((t) => t || draft.get(id.current)), [id]);
   const show = (e: unknown) => {
     const x = e as ApiError;
     if (x.code === "signed_out") {
@@ -57,6 +109,8 @@ export function Studio({
     if (id.current) return id.current;
     making.current ??= api<{ id: string }>("/api/projects", { method: "POST", body: {} })
       .then((r) => {
+        draft.set(r.id, draft.get(null));
+        draft.set(null, "");
         id.current = r.id;
         window.history.replaceState(null, "", `/p/${r.id}`);
         return r.id;
@@ -65,8 +119,14 @@ export function Studio({
         making.current = null;
       });
     return making.current;
-  }, []);
-  const up = useUploads({ getProject, maxSeconds: limits.seconds, maxMb: limits.mb, maxFiles: limits.files });
+  }, [id]);
+  const up = useUploads({
+    getProject,
+    maxSeconds: limits.seconds,
+    maxMb: limits.mb,
+    maxFiles: limits.files,
+    unsent: first?.files.filter((f) => f.state === "uploaded"),
+  });
   const addFiles = useCallback(
     (f: File[]) => {
       if (!f.length) return;
@@ -96,7 +156,7 @@ export function Studio({
     } catch (e) {
       if ((e as ApiError).code === "signed_out") show(e);
     }
-  }, []);
+  }, [id]);
   useEffect(() => {
     if (!busy) return;
     const t = setInterval(() => {
@@ -195,7 +255,9 @@ export function Studio({
   }
   const pick = (styleId: string) => {
     setGallery(false);
-    void act(() => api(`/api/projects/${id.current}/style`, { body: { styleId } }));
+    void act(() => api(`/api/projects/${id.current}/style`, { body: { styleId, videoId: target } })).then(() =>
+      setTarget(null),
+    );
   };
 
   const done = p?.videos.some((v) => v.versions.some((x) => x.renders.some((r) => r.state === "done"))),
@@ -208,13 +270,14 @@ export function Studio({
         : p.state === "asking"
           ? "Or type your own answer"
           : "Add a note (optional)";
-  const cost =
-    p && done
-      ? p.freeLeft
-        ? `${plural(p.freeLeft, "free change")} left`
-        : `Next change: ${plural(p.changeCost, "credit")}`
-      : undefined;
-  const targetVideo = p?.videos.find((v) => v.id === target);
+  const targetVideo = p?.videos.find((v) => v.id === target),
+    about = targetVideo ?? p?.videos.at(-1),
+    cost =
+      about && done
+        ? about.freeLeft
+          ? `${plural(about.freeLeft, "free change")} left`
+          : `Next change: ${plural(about.changeCost, "credit")}`
+        : undefined;
 
   return (
     <div className="relative mx-auto flex min-h-dvh w-full max-w-[780px] flex-col px-4 sm:px-6">
@@ -222,6 +285,12 @@ export function Studio({
       {!signedIn && (
         <Link href="/login" className="btn btn-plain fixed top-3 right-3 z-30 min-h-12 md:top-4 md:right-4">
           Sign in
+        </Link>
+      )}
+      {signedIn && count > 0 && (
+        <Link href="/" className="btn btn-plain fixed top-3 right-3 z-30 min-h-12 md:top-4 md:right-4">
+          <Plus size={18} strokeWidth={2} aria-hidden />
+          New video
         </Link>
       )}
       <div className={`flex-1 pt-20 md:pt-12 ${docked ? "pb-[300px]" : ""}`}>
@@ -238,7 +307,10 @@ export function Studio({
                 act(() => api(`/api/projects/${p!.id}/answer`, { body: { messageId: m.id, value } }))
               }
               onPick={pick}
-              onBrowse={() => setGallery(true)}
+              onBrowse={(v) => {
+                setTarget(v ?? null);
+                setGallery(true);
+              }}
               onMake={() => act(() => api(`/api/projects/${p!.id}/make`, { body: {} }))}
               onRetry={() => act(() => api(`/api/projects/${p!.id}/retry`, { body: {} }))}
               onChanged={refresh}
@@ -334,6 +406,14 @@ export function Studio({
       <Gallery
         open={gallery}
         onClose={() => setGallery(false)}
+        talks={p?.onCamera}
+        note={
+          done && cost
+            ? about!.freeLeft
+              ? `Your video is made again in the style you pick. This uses one of your ${plural(about!.freeLeft, "free change")}.`
+              : `Your video is made again in the style you pick, for ${plural(about!.changeCost, "credit")}.`
+            : undefined
+        }
         styles={styles}
         usable={p?.styles ?? []}
         onPick={pick}
@@ -454,7 +534,7 @@ interface Doing {
   many: boolean;
   onAnswer: (v: string) => void;
   onPick: (id: string) => void;
-  onBrowse: () => void;
+  onBrowse: (videoId?: string) => void;
   onMake: () => void;
   onRetry: () => void;
   onChanged: () => void;
@@ -546,13 +626,16 @@ function Message({
                 </button>
                 <p id={`r-${m.id}-${s.id}`} className="mt-0.5 text-[15px] leading-snug text-slate">
                   {x.reason}
+                  {s.voiceOnly && p.onCamera && (
+                    <span className="mt-1 block font-medium text-graphite">Uses your voice only</span>
+                  )}
                 </p>
               </li>
             );
           })}
         </ul>
         {d.open && (
-          <button type="button" onClick={onBrowse} className="btn btn-plain mt-4">
+          <button type="button" onClick={() => onBrowse()} className="btn btn-plain mt-4">
             Browse more styles
           </button>
         )}
@@ -573,6 +656,9 @@ function Message({
               className="btn btn-main min-h-[52px] rounded-[18px] px-6 text-[17px]"
             >
               Make my video{(d.count ?? 1) > 1 ? "s" : ""} ({plural(cost, "credit")})
+            </button>
+            <button type="button" disabled={acting} onClick={() => onBrowse()} className="btn btn-plain min-h-[52px]">
+              Pick another style
             </button>
             <span className="text-[15px] text-slate">
               {short ? (
@@ -608,11 +694,26 @@ function Message({
           onChanged={onChanged}
           onError={onError}
         />
-        {onTarget && ver.renders.some((r) => r.state === "done") && (
-          <button type="button" onClick={() => onTarget(v.id)} className="btn btn-ghost mt-1.5 min-h-10 px-3 text-sm">
-            Change this one
-          </button>
-        )}
+        <div className="mt-1.5 flex flex-wrap gap-1">
+          {onTarget && ver.renders.some((r) => r.state === "done") && (
+            <button type="button" onClick={() => onTarget(v.id)} className="btn btn-ghost min-h-10 px-3 text-sm">
+              Change this one
+            </button>
+          )}
+          {p.state === "done" &&
+            v.versions.at(-1)?.id === ver.id &&
+            ver.renders.some((r) => r.state === "done") &&
+            p.styles.length > 0 && (
+              <button
+                type="button"
+                disabled={acting}
+                onClick={() => onBrowse(v.id)}
+                className="btn btn-ghost min-h-10 px-3 text-sm"
+              >
+                Try another style
+              </button>
+            )}
+        </div>
       </div>
     );
   }

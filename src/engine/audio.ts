@@ -188,26 +188,54 @@ async function measure(args: string[], graph: string, o: RunOptions): Promise<Lo
 /** Loudness of the beds as they ship (LUFS), so music lands at the same level whichever one is picked. */
 const BED_LUFS: Record<string, number> = { upbeat: -17.5, calm: -16.7, steady: -17.3, "warm-pulse": -16.8 };
 
+/** How much closer to the voice somebody's own song sits than a built-in bed. They picked it, so it should be heard. */
+const OWN_CLOSER = 4;
+/** The part of an uploaded song that will play, level and long enough for the film. It repeats when it is shorter. */
+async function ownMusic(file: string, seconds: number, dir: string, o: RunOptions) {
+  const graph = `[0:a:0]aresample=${RATE},aformat=sample_fmts=fltp:channel_layouts=stereo,atrim=0:${seconds.toFixed(3)},asetpts=PTS-STARTPTS`,
+    args = ["-stream_loop", "-1", ...SAFE_INPUT, "-vn", "-i", file],
+    m = await measure(args, `${graph},loudnorm=I=-17:TP=-2:LRA=20:print_format=json[out]`, o),
+    loud = Number(m.input_i);
+  if (!Number.isFinite(loud) || loud < -60) throw new Error("The music file has no sound in it.");
+  const out = join(dir, "own-music.wav");
+  await ffmpeg(
+    [
+      ...args,
+      "-filter_complex",
+      `${graph},volume=${Math.min(30, -17 - loud).toFixed(2)}dB,alimiter=limit=0.9:level=false[out]`,
+      "-map",
+      "[out]",
+      "-c:a",
+      "pcm_s16le",
+      out,
+    ],
+    o,
+  );
+  return out;
+}
+
 export async function mixSound(
   film: Film,
   plan: EditPlan,
   voice: string,
   cues: SoundCue[],
   dir: string,
-  o: RunOptions & { musicUnder?: number } = {},
+  o: RunOptions & { musicUnder?: number; own?: string | null } = {},
 ) {
-  const fx = await effects(plan.sounds.on ? cues : [], film.seconds, plan.sounds.level, dir),
-    bed = plan.music.bed,
-    D = film.seconds,
+  const D = film.seconds,
+    fx = await effects(plan.sounds.on ? cues : [], D, plan.sounds.level, dir),
+    own = o.own ? await ownMusic(o.own, D, dir, o) : null,
+    bed = own ? "own" : plan.music.bed,
     silent = film.shots.every((s) => s.asset === "script");
-  const under = silent ? -17 : -14 - (o.musicUnder ?? 17),
-    gain = bed === "none" ? 0 : under - BED_LUFS[bed]! + 20 * Math.log10(Math.max(0.05, plan.music.level));
+  const under = silent ? -17 : -14 - (o.musicUnder ?? 17) + (own ? OWN_CLOSER : 0),
+    gain =
+      bed === "none" ? 0 : under - (own ? -17 : BED_LUFS[bed]!) + 20 * Math.log10(Math.max(0.05, plan.music.level));
   const args = [
     "-i",
     voice,
     "-i",
     fx,
-    ...(bed === "none" ? [] : ["-stream_loop", "-1", "-i", join(KIT, "music", `bed-${bed}.m4a`)]),
+    ...(own ? ["-i", own] : bed === "none" ? [] : ["-stream_loop", "-1", "-i", join(KIT, "music", `bed-${bed}.m4a`)]),
   ];
   // The voice is brought to one level first, so the music and effects always sit the same distance under it.
   const v = silent

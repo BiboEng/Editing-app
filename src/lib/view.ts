@@ -1,11 +1,11 @@
 // Database rows -> what the browser may see. Nothing else about a project ever leaves the server.
 import { existsSync } from "node:fs";
 import { join } from "node:path";
-import { styles } from "@/engine/styles";
+import { showsSpeaker, styles } from "@/engine/styles";
 import { balance } from "./credits";
 import { db, parse } from "./db";
 import { env } from "./env";
-import { changesSoFar, nextChangeCost, notes, own, roundAssets, stylesFor } from "./flow";
+import { changesSoFar, lastPlan, mainAssets, nextChangeCost, own, pictured, stylesFor } from "./flow";
 import type {
   FileView,
   MessageView,
@@ -97,6 +97,8 @@ export async function projectView(id: string, userId: string): Promise<ProjectVi
       styleId: sid,
       styleName: sid ? (styles().get(sid)?.name ?? null) : null,
       fileIds: parse<string[]>(v.assetIds, []),
+      changeCost: nextChangeCost(changesSoFar(v.versions)),
+      freeLeft: Math.max(0, env.freeChanges - changesSoFar(v.versions)),
       versions: v.versions.map((x) => ({
         id: x.id,
         number: x.number,
@@ -106,9 +108,15 @@ export async function projectView(id: string, userId: string): Promise<ProjectVi
       })),
     };
   });
-  let can: string[] = [];
-  if (["styles", "ready"].includes(p.state))
-    can = stylesFor(await notes(await roundAssets(p)), p.mode).map((s) => s.id);
+  // Which styles can be picked now, or which ones a finished video can be switched to.
+  const picking = ["styles", "ready"].includes(p.state),
+    from = picking
+      ? await mainAssets(p)
+      : p.state === "done" && last
+        ? files.filter((f) => parse<string[]>(last.assetIds, []).includes(f.id))
+        : [],
+    seen = await pictured(from, picking || !last ? null : lastPlan(last)?.plan.music.asset),
+    can = seen.length ? stylesFor(seen, picking ? p.mode : null).map((s) => s.id) : [];
   return {
     id: p.id,
     title: p.title,
@@ -129,12 +137,13 @@ export async function projectView(id: string, userId: string): Promise<ProjectVi
     freeLeft: Math.max(0, env.freeChanges - done),
     busy: jobs > 0,
     styles: can,
+    onCamera: seen.some((f) => f.role === "talk"),
   };
 }
 
 export async function projectCards(userId: string): Promise<ProjectCard[]> {
   const ps = await db.project.findMany({
-    where: { userId, messages: { some: {} } },
+    where: { userId, OR: [{ messages: { some: {} } }, { assets: { some: {} } }] },
     orderBy: { updatedAt: "desc" },
     take: 100,
     include: {
@@ -143,19 +152,21 @@ export async function projectCards(userId: string): Promise<ProjectCard[]> {
         include: {
           versions: {
             orderBy: { number: "desc" },
-            include: { renders: { where: { state: "done" }, orderBy: { createdAt: "asc" } } },
+            include: { renders: { orderBy: { createdAt: "asc" } } },
           },
         },
       },
     },
   });
   return ps.map((p) => {
-    const r = p.videos.flatMap((v) => v.versions).flatMap((v) => v.renders)[0],
+    const all = p.videos.flatMap((v) => v.versions).flatMap((v) => v.renders),
+      r = all.find((x) => x.state === "done"),
       a = p.assets[0];
     return {
       id: p.id,
       title: p.title,
-      state: p.state,
+      // "done" only means nothing is running any more. Without a finished video it failed or was stopped.
+      state: p.state === "done" && !r ? (all.some((x) => x.state === "failed") ? "failed" : "stopped") : p.state,
       updatedAt: p.updatedAt.toISOString(),
       poster: r?.posterKey ? `/api/media/video-poster/${r.id}` : a?.posterKey ? `/api/media/file-poster/${a.id}` : null,
       seconds: r?.seconds ?? a?.seconds ?? 0,
@@ -178,6 +189,7 @@ export const styleViews = (): StyleView[] =>
         inputs: s.inputs,
         wants: s.wants,
         comingSoon: s.comingSoon,
+        voiceOnly: !showsSpeaker(s),
         preview: has(`${s.id}.mp4`) ? `/previews/${s.id}.mp4` : null,
         poster: has(`${s.id}.jpg`) ? `/previews/${s.id}.jpg` : null,
       };

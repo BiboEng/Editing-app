@@ -12,19 +12,25 @@ npm run practice        the same without a key: a stand-in replies, data lives i
 npx tsc --noEmit        types
 npm test                unit tests, about 10 s
 npm run test:e2e        browser tests. They use the last build, so run `npm run build` first
+npm run backup          a checked copy of the database and files into backups/ (or a folder you name)
 npx prettier --write <files>
 ```
 
 Quick browser tests, under a minute: `npx playwright test files.spec.ts look.spec.ts safety.spec.ts`.
 Real renders, minutes: `make.spec.ts` (the whole journey; `E2E_CLIP=tests/media/short.mp4` makes it much shorter) and `renders.spec.ts` (use `-g` to pick one).
 
-To run two test stacks at once, give each its own `E2E_PORT`, `FAKE_AI_PORT` and `E2E_DIR`. Render in only one of them: a render uses every core and makes other tests time out. Never build while a site is running from `.next`.
+To run two test stacks at once, give each its own `E2E_PORT`, `FAKE_AI_PORT` and `E2E_DIR`. Render in only one of them: a render uses every core and makes other tests time out. Never build while a site is running from `.next`: set `SITE_BUILD_DIR=.tmp/next` for the build and the tests instead, and put `tsconfig.json` and `next-env.d.ts` back afterwards, because the build rewrites them.
 
 ## Rules that must hold
 
 - **The site never runs Claude Code.** The AI writes a JSON plan (`src/engine/plan.ts`), code checks it, repairs it and renders it.
 - **Plans point at word numbers, never at times.** `src/engine/film.ts` turns them into frames.
 - **Nothing invented on screen.** Numbers and key words must have been said. `planProblems` in `src/ai/draft.ts` asks the AI to fix a plan, `repair` fixes what is left, so one bad scene never fails a video.
+- **Figures need a source.** A chart or number graphic only shows figures that were said, however small. Lines on cards are checked word by word (`honest` in `src/ai/draft.ts`).
+- **Whole sentences.** `wholeSentences` mends the cuts of a first plan. It never runs on a change, where somebody may want a sentence cut.
+- **A reply says only what happened.** `changePlan` compares the finished film before and after (`effect`). No difference means no new version and no used-up change.
+- **Their own music is `plan.music.asset`** and `brief.music`. That file is heard, never shown, never joined and never priced: use `mainAssets`, not `roundAssets`, for anything about picture, speech or cost.
+- **New files go last in `video.assetIds`,** so word numbers in older versions stay right.
 - **Every joined file is seen.** `unseen` and `showAll` run only on the first plan, so a change can still take a clip out.
 - **AI calls go through `ask()` in `src/ai/openrouter.ts`**, on the server only. It retries bad JSON and logs the cost. Model names come from `.env`.
 - **Renders run in the worker** (`src/worker/`), never in a request.

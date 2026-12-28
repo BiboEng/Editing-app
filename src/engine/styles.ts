@@ -50,6 +50,8 @@ const manifest = z.strictObject({
     }),
   ),
   defaultScene: z.string(),
+  /** The spoken words are the headline, so a scene without a picture shows them large and needs nothing in its place. */
+  wordsLead: z.boolean().default(false),
   minScene: z.number().default(1.2),
   maxScene: z.number().default(6),
   caption: z
@@ -70,6 +72,9 @@ const manifest = z.strictObject({
   wants: z.string().nullable().default(null),
 });
 export type Style = z.infer<typeof manifest>;
+
+/** False for styles that only use the voice: whoever is talking never appears. */
+export const showsSpeaker = (s: Style) => s.layers.base || s.layers.soft || s.layers.portrait || !!s.layers.cut;
 
 let all: Map<string, Style> | null = null;
 export function styles(): Map<string, Style> {

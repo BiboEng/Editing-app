@@ -13,7 +13,12 @@ export default async function Projects() {
   return (
     <Page title="Past projects" intro={list.length ? "Open one to download it again or ask for a change." : undefined}>
       {list.length ? (
-        <ProjectGrid first={list} />
+        <>
+          <Link href="/" className="btn btn-main mb-7">
+            New video
+          </Link>
+          <ProjectGrid first={list} />
+        </>
       ) : (
         <div className="panel grid place-items-center gap-4 px-6 py-16 text-center">
           <p className="max-w-[40ch] text-slate">Nothing here yet. Your videos are kept here once you have made one.</p>

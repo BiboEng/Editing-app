@@ -71,8 +71,14 @@ export function Gallery({
   usable,
   onPick,
   busy,
+  talks,
+  note,
 }: {
   open: boolean;
+  /** There is a video, so it matters whether a style shows it. */
+  talks?: boolean;
+  /** What picking a style will do, when that costs something. */
+  note?: string;
   onClose: () => void;
   styles: StyleView[];
   usable: string[];
@@ -105,6 +111,7 @@ export function Gallery({
               <h2 id="gallery-title" className="text-[24px] font-semibold">
                 All {styles.length} styles
               </h2>
+              {note && <p className="mt-1 text-[15px] text-slate">{note}</p>}
               <div role="group" aria-label="Kind of style" className="mt-3 flex flex-wrap gap-1.5">
                 {GROUPS.map((g) => (
                   <button
@@ -152,6 +159,9 @@ export function Gallery({
                       : ok
                         ? s.about
                         : `Needs ${s.inputs.map((i) => NEEDS[i]).join(" or ")}.`}
+                    {ok && talks && s.voiceOnly && (
+                      <span className="mt-1 block font-medium text-graphite">Voice only: you won&apos;t be seen</span>
+                    )}
                   </p>
                 </li>
               );

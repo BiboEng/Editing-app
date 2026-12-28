@@ -3,7 +3,7 @@
 import { copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { basename, dirname, join } from "node:path";
 import type { Film } from "./film";
-import { iconsFor } from "./icons";
+import { findIcon, iconsFor } from "./icons";
 import type { Cutout } from "./matte";
 import { KIT, TEMPLATES } from "./paths";
 import type { Base, Layer, Rect } from "./picture";
@@ -75,7 +75,29 @@ const names = (v: unknown, out: string[] = []): string[] => {
   return out;
 };
 
+/**
+ * No blank dots. A tile whose icon we don't have shows its name instead, and in lists the row simply has no icon.
+ */
+export function nameIcons(film: Film) {
+  type Named = { text?: string; title?: string; icon?: string | null };
+  for (const s of film.scenes) {
+    const g = s.graphic as { type: string; items?: Named[]; lines?: Named[]; notes?: Named[] } | null;
+    for (const x of [...(g?.items ?? []), ...(Array.isArray(g?.lines) ? g.lines : []), ...(g?.notes ?? [])]) {
+      if (!x || typeof x !== "object" || (x.icon && findIcon(x.icon))) continue;
+      x.icon =
+        g!.type === "icons" && x.text
+          ? findIcon(x.text)
+            ? x.text
+            : `word:${x.text}`
+          : g!.type === "phone"
+            ? "bell"
+            : null;
+    }
+  }
+}
+
 export function compose(dir: string, film: Film, plan: EditPlan, style: Style, media: Media) {
+  nameIcons(film);
   const src = join(TEMPLATES, style.id),
     take = (from: string, to: string) => {
       mkdirSync(dirname(join(dir, to)), { recursive: true });

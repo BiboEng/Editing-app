@@ -142,7 +142,12 @@ export const planSchema = z.strictObject({
     upper: z.boolean(),
   }),
   look: z.strictObject({ accent: maybe(hex), variant: maybe(text(24)) }),
-  music: z.strictObject({ bed: z.enum(BEDS), level: z.number().min(0).max(1.5) }),
+  /** `asset` is an uploaded file whose sound plays under the video. It takes the place of the bed. */
+  music: z.strictObject({
+    bed: z.enum(BEDS),
+    level: z.number().min(0).max(1.5),
+    asset: maybe(text(40)).default(null),
+  }),
   sounds: z.strictObject({ on: z.boolean(), level: z.number().min(0).max(1.5) }),
 });
 export type EditPlan = z.infer<typeof planSchema>;
@@ -171,6 +176,13 @@ export function checkPlan(raw: unknown): PlanCheck {
   };
 }
 
+/** A plan as it was saved. Plans from before a field existed get its usual value. */
+export function readPlan(json: string): EditPlan {
+  const p = JSON.parse(json) as EditPlan;
+  p.music.asset ??= null;
+  return p;
+}
+
 export const defaultPlan = (style: string, aspect: Aspect, lastWord: number): EditPlan => ({
   v: 1,
   style,
@@ -184,7 +196,7 @@ export const defaultPlan = (style: string, aspect: Aspect, lastWord: number): Ed
   fixes: [],
   captions: { on: true, size: 1, place: "auto", upper: false },
   look: { accent: null, variant: null },
-  music: { bed: "none", level: 1 },
+  music: { bed: "none", level: 1, asset: null },
   sounds: { on: true, level: 1 },
 });
 

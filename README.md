@@ -29,7 +29,8 @@ upload > ffprobe > words with times > faces, pauses, footage > questions > style
 ```
 
 - **The plan** (`src/engine/plan.ts`) is the only thing the AI controls. It holds cuts, scenes, captions, words, colours, graphics and sound. It points at spoken words by number, never at times, so it stays right when the cut changes. Anything that is not in the format is refused, and a number can only appear on screen if somebody said it.
-- **A change** such as "make the captions bigger" edits that plan and renders again. Earlier versions stay.
+- **A change** such as "make the captions bigger" edits that plan and renders again. Earlier versions stay. If the finished video would be the same as before, the site says so and nothing is used up.
+- **Your own music:** upload a song with the video, or later, and say it is the background music. It is levelled, plays quietly under the voice and repeats if it is short. Only use music you have the rights to: apps may mute or block a video over it.
 - **Three shapes** come from the same plan. Each style lays itself out again for 9:16, 1:1 and 16:9, keeping the face and the captions inside the frame.
 - **Speech, faces and cutouts** run on your own machine: Parakeet (words, 25 European languages), YuNet (faces) and MODNet (removing backgrounds, on the processor or on a Windows graphics card). No Apple software is needed.
 - **AI** goes through OpenRouter, only from the server: Claude Haiku 5.5 for questions, plans and changes, Gemini 3.1 Flash-Lite when somebody has to look at the footage. Change the names in `.env`.
@@ -90,7 +91,15 @@ Everything is in `.env`; `.env.example` explains each line. The ones you are mos
 
 ## Credits
 
-One credit is one started minute of upload. The first two changes and the extra shapes are free, later changes cost one credit. Credits are held when a video starts, charged when it is finished and returned when it fails or is stopped. The ledger (`src/lib/credits.ts`) only ever adds rows, and each row has a key that can exist once, so nothing can be charged twice. There are no payments yet: "Buy credits" says "Coming soon".
+One credit is one started minute of upload. Background music is not counted. Adding a clip to a finished video counts as a change, plus a credit for each minute that is new. The first two changes and the extra shapes are free, later changes cost one credit. Credits are held when a video starts, charged when it is finished and returned when it fails or is stopped. The ledger (`src/lib/credits.ts`) only ever adds rows, and each row has a key that can exist once, so nothing can be charged twice. There are no payments yet: "Buy credits" says "Coming soon".
+
+## Backups and old files
+
+`npm run backup` saves a checked copy of the database and every file in `backups/`, also while the site is running, and keeps the newest five. A copy on the same disk doesn't help when the laptop breaks, so save one elsewhere too: `npm run backup -- D:\Reels`. To go back to a copy: stop the site, move `data/app.db*` and `data/files` somewhere safe, and put the `app.db` and `files` from the copy in their place.
+
+Uploads that were never sent stay for 7 days, so they are still there after a refresh, and are then removed. Nothing that was sent is ever removed by itself.
+
+## Costs
 
 `npm run costs` lists the AI cost and the render time of every video, with averages for each style, so you can set prices.
 
@@ -125,11 +134,11 @@ It needs a machine that stays on, not a serverless host: the worker runs for min
 1. Install Node, ffmpeg and the libraries Chrome needs (`npx puppeteer browsers install chrome-headless-shell --install-deps` on Debian or Ubuntu).
 2. Set `APP_URL` to your https address and put the site behind a proxy such as Caddy or nginx. Allow uploads of 1 GB.
 3. Run `npm start` under systemd or in a container, with `data/` on a disk that is backed up. It holds the database and every video.
-4. Before strangers use it: add email confirmation and password reset (Better Auth supports both, but you need an email service), move files to cloud storage, and add a rule for deleting old files.
+4. Before strangers use it: add email confirmation and password reset (Better Auth supports both, but you need an email service), run the backup on a timer to another machine, move files to cloud storage when the disk fills up, and add a rule for deleting old projects.
 
 SQLite is fine for one machine. For more than one, move to Postgres (Prisma supports it) and shared storage.
 
-## Where things stand (27 December 2026)
+## Where things stand (28 December 2026)
 
 **Tested and working**
 
@@ -141,9 +150,13 @@ SQLite is fine for one machine. For more than one, move to Postgres (Prisma supp
 - Every style was laid out in 9:16, 1:1 and 16:9 and checked from still frames.
 - On Ubuntu: two finished videos, one with a cutout. The cutout was still using a faulty mask at that point. It has been fixed since, and checked on Windows only.
 
+- The first two real projects (a 44-second talk with `qwen/qwen3.7-flash`) showed a song that was never used, untrue replies, a sentence cut in half and made-up chart figures. Each of those is now a test in `tests/unit/honest.test.ts`. The same model was asked again with the same words: it used the song, kept whole sentences, and said no to something it can't do.
+- After the cards were made larger, all 31 styles were drawn again in the three shapes and looked at.
+
 **Not tested yet**
 
-- **How good the real AI's edits are.** One 6-second clip went from upload to finished video with `qwen/qwen3.7-flash` doing everything, for about $0.0003 of AI, and three typed changes were understood. Longer clips, other styles and the default models (Claude Haiku 5.5, Gemini 3.1 Flash-Lite) have not made a video yet.
+- **How good the real AI's edits are in general.** Only one talk has been tried, in a few styles, and only with `qwen/qwen3.7-flash`. The default models (Claude Haiku 5.5, Gemini 3.1 Flash-Lite) have not made a video yet.
+- Songs with singing. One that comes along with a video may be heard as speech, unless the person says it is the music.
 
 **Not finished**
 

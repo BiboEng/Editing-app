@@ -11,6 +11,8 @@ const headers = [
   { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
 ];
 export default {
+  // Another folder lets the tests build and run while a site is running from .next.
+  distDir: process.env.SITE_BUILD_DIR || ".next",
   poweredByHeader: false,
   serverExternalPackages: [
     "better-sqlite3",

@@ -42,13 +42,27 @@ const lengthOf = (url: string, kind: "video" | "audio") =>
     m.src = url;
   });
 
+/** A file that arrived earlier and was never sent, for when the page is opened again. */
+const waiting = (f: FileView): Upload => ({
+  id: f.id,
+  name: f.name,
+  size: f.bytes,
+  kind: f.kind,
+  preview: f.url,
+  progress: 1,
+  state: "ready",
+  error: null,
+  file: f,
+});
+
 export function useUploads(o: {
   getProject: () => Promise<string>;
   maxSeconds: number;
   maxMb: number;
   maxFiles: number;
+  unsent?: FileView[];
 }) {
-  const [list, setList] = useState<Upload[]>([]),
+  const [list, setList] = useState<Upload[]>(() => (o.unsent ?? []).map(waiting)),
     files = useRef(new Map<string, File>()),
     live = useRef(new Map<string, XMLHttpRequest>()),
     opt = useRef(o);

@@ -75,7 +75,7 @@ K.speaker = (o = {}) => {
     // No cutout and no space above the head: the picture starts lower and melts into a soft, darker copy of the room.
     const roof = gap < need && !can && need > 0; let v = view;
     if (roof) { const top = Math.round(Math.min(H * 0.42, SAFE.y + need - Math.min(0, f ? f.h * 0.05 : 0))); v = { ...view, rect: { x: 0, y: top, w: W, h: H - top }, face: [view.face[0], o.roofAt ?? 0.42], size: 0.3, max: 1.25 }; const l = document.getElementById("L-soft"); if (l) back.appendChild(l); back.classList.add("roofed"); el(back, "div.fill.spk-dim"); }
-    cam = new Cam({ parent: back }).view(0, v); if (roof) { cam.box.style.maskImage = "linear-gradient(180deg,transparent,#000 150px)"; cam.roof = true; } if (can) cut = new Cam({ cut: true, like: cam, parent: front, open: false, cls: "person" }); if (roof) return { cam, cut, studio, back, mid, front, view: v, gap: need, roof };
+    cam = new Cam({ parent: back }).view(0, v); if (roof) { cam.box.style.maskImage = "linear-gradient(180deg,transparent,rgba(0,0,0,.14) 60px,rgba(0,0,0,.42) 150px,rgba(0,0,0,.76) 270px,#000 400px)"; cam.roof = true; } if (can) cut = new Cam({ cut: true, like: cam, parent: front, open: false, cls: "person" }); if (roof) return { cam, cut, studio, back, mid, front, view: v, gap: need, roof };
   }
   return { cam, cut, studio, back, mid, front, view: studio ? low : view, gap };
 };

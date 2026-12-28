@@ -14,6 +14,7 @@ export function made(
     | "four-k.mp4"
     | "silent.mp3"
     | "tiny.mp4"
+    | "starlight-soundtrack.mp4"
     | "broken.mp4"
     | "notes.txt",
 ) {
@@ -46,6 +47,12 @@ export function made(
   else if (name === "two-minutes.mp4") ff(["-stream_loop", "10", "-i", TALK, "-t", "118", "-c", "copy"]);
   else if (name === "four-k.mp4")
     ff(["-i", "tests/media/short.mp4", "-vf", "scale=2160:-2", "-preset", "ultrafast", "-c:a", "copy"]);
+  else if (name === "starlight-soundtrack.mp4")
+    ff(
+      "-f lavfi -i color=c=navy:s=640x360:r=25:d=70 -f lavfi -i sine=f=330:d=70 -shortest -preset ultrafast -pix_fmt yuv420p".split(
+        " ",
+      ),
+    );
   else if (name === "silent.mp3") ff(["-f", "lavfi", "-i", "anullsrc=r=44100:cl=mono", "-t", "6"]);
   else if (name === "tiny.mp4") ff(["-f", "lavfi", "-i", "testsrc2=s=320x240:r=25:d=0.4", "-pix_fmt", "yuv420p"]);
   else

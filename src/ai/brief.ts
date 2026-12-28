@@ -17,6 +17,7 @@ export interface FileNote {
   words: number;
   said: string;
   summary: string | null;
+  hasAudio?: boolean;
 }
 export interface Question {
   topic: Topic;
@@ -35,6 +36,11 @@ export interface Brief {
   queue: Question[];
   suggestions: { id: string; reason: string }[];
   asked: number;
+  /** The uploaded file that plays as background music. It is heard, never shown, and costs nothing. */
+  music?: string | null;
+  /** Files added after a video was made: what was known before, and the video they may belong to. */
+  before?: Brief;
+  videoId?: string | null;
 }
 export const emptyBrief = (): Brief => ({
   description: "",
@@ -64,6 +70,30 @@ export const filesText = (f: FileNote[]) =>
     )
     .join("\n\n");
 
+const LENGTH = /(\d+(?:\.\d+)?)\s*-?\s*(s|secs?|seconds?|m|mins?|minutes?)\b/i;
+/** A length written in words, in seconds. */
+export const lengthIn = (s: string): number | null => {
+  const m = LENGTH.exec(s);
+  return m ? Number(m[1]) * (/^m/i.test(m[2]!) ? 60 : 1) : null;
+};
+/** How long the person wants the video to be. `most` means anything shorter is fine too. */
+export function lengthWanted(b: Brief): { seconds: number; most: boolean } | null {
+  const said = [
+    ...b.answers.filter((a) => a.topic === "cut").map((a) => a.answer),
+    b.known.cut ?? "",
+    /\b(make|keep|cut|trim|shorten|around|about|under|long|into)\b/i.test(b.description) ? b.description : "",
+  ];
+  for (const s of said) {
+    const seconds = lengthIn(s);
+    if (seconds && seconds >= 3)
+      return {
+        seconds,
+        most: /\b(under|less than|below|up to|at most|max(imum)?|no more than|shorter than)\b/i.test(s),
+      };
+  }
+  return null;
+}
+
 const short = (n: number) => z.string().trim().min(1).max(n);
 export const understandSchema = z.object({
   title: short(80),
@@ -76,6 +106,8 @@ export const understandSchema = z.object({
     keep: z.string().nullish(),
     combine: z.enum(["one", "separate"]).nullish(),
   }),
+  /** The number of the file they want as background music. */
+  music: z.coerce.number().int().nullish().catch(null),
   questions: z
     .array(
       z.object({

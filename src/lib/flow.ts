@@ -10,11 +10,12 @@ import {
   type Topic,
   YOU_DECIDE,
 } from "@/ai/brief";
+import { askedTrack, soundsLikeMusic, type Track } from "@/ai/draft";
 import type { TimedWord } from "@/engine/transcribe";
 import type { Asset as FilmAsset } from "@/engine/film";
-import { type InputKind, type Style, style as findStyle, styles } from "@/engine/styles";
-import { type Aspect, type EditPlan, SCRIPT, scriptWords, type SpokenWord } from "@/engine/plan";
-import { changeCost, creditsFor, giveBack, hold } from "./credits";
+import { type InputKind, showsSpeaker, type Style, style as findStyle, styles } from "@/engine/styles";
+import { type Aspect, type EditPlan, readPlan, SCRIPT, scriptWords, type SpokenWord } from "@/engine/plan";
+import { balance, changeCost, creditsFor, giveBack, hold, NotEnoughCredits } from "./credits";
 import { db, parse, type Tx } from "./db";
 import { Problem } from "./http-errors";
 import { enqueue } from "./jobs";
@@ -70,6 +71,53 @@ export async function roundAssets(p: Project) {
     r = briefOf(p).round;
   return r?.length ? all.filter((a) => r.includes(a.id)) : all;
 }
+/** The files that make up the picture and the speech. Background music is not one of them, so it is never priced or joined. */
+export const mainAssets = async (p: Project) => {
+  const all = await roundAssets(p),
+    music = briefOf(p).music,
+    rest = all.filter((a) => a.id !== music);
+  return rest.length ? rest : all;
+};
+const asTrack = (f: FileNote): Track => ({
+  id: f.id,
+  name: f.name,
+  about: f.summary,
+  sound: f.kind === "audio" && !f.words,
+});
+/** Files in a project whose sound could play under a video: everything with sound that is not somebody speaking in it. */
+export async function tracksOf(projectId: string, words: SpokenWord[] = []): Promise<Track[]> {
+  const all = await notes(
+      await db.asset.findMany({ where: { projectId, state: "ready" }, orderBy: { position: "asc" } }),
+    ),
+    speaks = new Set(words.map((w) => w.asset));
+  return all.filter((f) => f.hasAudio !== false && !speaks.has(f.id)).map(asTrack);
+}
+/**
+ * Which of these files is background music. What the person wrote counts first, then what the AI made of it (`guess`, a
+ * file number), then a sound file nobody speaks in that came along with something else.
+ */
+export function findMusic(files: FileNote[], text: string, guess?: number | null): string | null {
+  if (files.length < 2) return null;
+  const could = files.filter((f) => f.hasAudio !== false && (!f.words || soundsLikeMusic(asTrack(f)))),
+    asked = askedTrack(text, could.map(asTrack));
+  if (asked) return asked;
+  const g = guess ? files[guess - 1] : undefined;
+  if (g && g.hasAudio !== false && g.role !== "talk") return g.id;
+  const plain = files.filter((f) => f.kind === "audio" && !f.words);
+  return plain.length === 1 ? plain[0]!.id : null;
+}
+/** Notes on the files of a video that are seen or spoken in. One that has become its music no longer decides the style. */
+export const pictured = async (assets: Asset[], music?: string | null) => {
+  const rest = assets.filter((a) => a.id !== music);
+  return notes(rest.length ? rest : assets);
+};
+/** Where the music of a plan is on this machine. */
+export async function musicPath(plan: EditPlan, projectId: string) {
+  if (!plan.music.asset) return null;
+  const a = await db.asset.findFirst({ where: { id: plan.music.asset, projectId } });
+  return a ? storage.local(a.key) : null;
+}
+
 export async function notes(assets: Asset[]): Promise<FileNote[]> {
   return Promise.all(
     assets.map(async (a) => {
@@ -85,6 +133,7 @@ export async function notes(assets: Asset[]): Promise<FileNote[]> {
         words: s?.words.length ?? 0,
         said: said.length > 2600 ? `${said.slice(0, 1800)} ... ${said.slice(-700)}` : said,
         summary: a.summary,
+        hasAudio: a.hasAudio,
       };
     }),
   );
@@ -183,6 +232,110 @@ export async function nextStep(tx: Tx | typeof db, p: { id: string }, b: Brief &
   await enqueue(tx, p.id, "suggest");
 }
 
+/** The words on the buttons when a file is added to a finished video. The price is part of the choice. */
+export const LATER = { fresh: "Make a new video", redo: "Redo my video with it added" };
+export const laterOptions = (cost: number) => [
+  LATER.fresh,
+  `${LATER.redo} (${cost ? plural(cost, "credit") : "free"})`,
+];
+
+/** The video a change is meant for: the one that was pointed at, or the newest. */
+const videoWith = (projectId: string, videoId?: string | null) =>
+  db.video.findFirst({
+    where: { projectId, ...(videoId ? { id: videoId } : {}) },
+    orderBy: { position: "desc" },
+    include: { versions: { orderBy: { number: "asc" }, include: { renders: { orderBy: { createdAt: "asc" } } } } },
+  });
+type WithVersions = NonNullable<Awaited<ReturnType<typeof videoWith>>>;
+/** The version a change starts from: the newest finished one. */
+export const lastPlan = (v: Pick<WithVersions, "versions">) => {
+  const back = [...v.versions].reverse(),
+    ver = back.find((x) => x.plan && x.renders.some((r) => r.state === "done")) ?? back.find((x) => x.plan);
+  return ver?.plan ? { ver, plan: readPlan(ver.plan) } : null;
+};
+/** What it costs to put more files into a finished video: the change itself, and any minutes that are new. */
+export async function redoCost(projectId: string, videoId: string | null | undefined, fresh: { seconds: number }[]) {
+  const v = await videoWith(projectId, videoId);
+  if (!v) return null;
+  const old = await db.asset.findMany({ where: { id: { in: parse<string[]>(v.assetIds, []) } } }),
+    before = old.reduce((n, a) => n + a.seconds, 0),
+    after = before + fresh.reduce((n, a) => n + a.seconds, 0);
+  return { video: v, cost: changeCost(changesSoFar(v.versions)) + creditsFor(after) - creditsFor(before) };
+}
+
+/** A new version of a finished video, planned again from the start: in another style, or with more files in it. */
+async function again(
+  tx: Tx,
+  p: { id: string; userId: string },
+  v: WithVersions,
+  o: { styleId: string; cost: number; request: string; reply: string; note: string },
+) {
+  const last = lastPlan(v),
+    shape = last?.ver.renders.find((r) => r.state === "done")?.shape ?? last?.plan.aspect ?? "9:16",
+    ver = await tx.version.create({
+      data: {
+        videoId: v.id,
+        number: Math.max(0, ...v.versions.map((x) => x.number)) + 1,
+        request: o.request,
+        summary: o.reply,
+      },
+    }),
+    r = await tx.render.create({ data: { versionId: ver.id, shape, cost: o.cost, stage: "waiting" } });
+  await hold(tx, p.userId, r.id, o.cost, o.note);
+  await tx.project.update({ where: { id: p.id }, data: { state: "working", styleId: o.styleId, error: null } });
+  await say(tx, p.id, "assistant", "video", o.reply, { videoId: v.id, versionId: ver.id });
+  await enqueue(tx, p.id, "render", { renderId: r.id, styleId: o.styleId });
+}
+
+/** Make a finished video again with the files that were just added. False when its style has no place to show them. */
+export async function redo(projectId: string): Promise<boolean> {
+  const p = await db.project.findUniqueOrThrow({ where: { id: projectId } }),
+    b = briefOf(p),
+    fresh = await roundAssets(p),
+    c = await redoCost(projectId, b.videoId, fresh),
+    last = c && lastPlan(c.video);
+  if (!c || !last) return false;
+  const ids = [...new Set([...parse<string[]>(c.video.assetIds, []), ...fresh.map((a) => a.id)])],
+    rows = await db.asset.findMany({ where: { id: { in: ids } } }),
+    before = b.before ?? emptyBrief(),
+    text = b.description,
+    next: Brief = {
+      ...before,
+      description: [before.description, text].filter(Boolean).join("\n"),
+      music: last.plan.music.asset ?? before.music ?? null,
+    };
+  if (!stylesFor(await pictured(rows, next.music), "combine").some((s) => s.id === last.plan.style)) return false;
+  const name = fresh.length > 1 ? "the new files" : `“${fresh[0]!.name.replace(/\.[^.]+$/, "")}”`;
+  await db.$transaction(async (tx) => {
+    // New files go last, so the word numbers in older versions still point at the same words.
+    await tx.video.update({ where: { id: c.video.id }, data: { assetIds: JSON.stringify(ids) } });
+    await save(tx, projectId, next);
+    await again(tx, p, c.video, {
+      styleId: last.plan.style,
+      cost: c.cost,
+      request: text || `Add ${name}`,
+      reply: `Making it again with ${name} added.`,
+      note: `${c.video.title} (with ${name})`,
+    });
+  });
+  return true;
+}
+/** The new files become a video of their own. What was said about where it goes and what it is for still holds. */
+export function freshBrief(b: Brief & { round?: string[] }): Brief & { round?: string[] } {
+  const old = b.before;
+  if (!old) return b;
+  const { before: _, videoId: __, ...rest } = b,
+    keep = (t: string) => t === "platform" || t === "goal";
+  return {
+    ...rest,
+    known: {
+      ...(Object.fromEntries(Object.entries(old.known).filter(([k]) => keep(k))) as Brief["known"]),
+      ...b.known,
+    },
+    answers: [...old.answers.filter((a) => keep(a.topic)), ...b.answers],
+  };
+}
+
 const openQuestion = async (tx: Tx | typeof db, projectId: string) => {
   const m = await tx.message.findFirst({ where: { projectId, kind: "question" }, orderBy: { createdAt: "desc" } });
   const d = m && parse<{ open?: boolean; topic?: Topic; options?: string[] }>(m.data, {});
@@ -197,6 +350,25 @@ export async function answer(
   typed = false,
 ) {
   await own(projectId, userId);
+  const first = await openQuestion(db, projectId);
+  if (first && (!messageId || first.m.id === messageId) && first.d.options?.includes(LATER.fresh)) {
+    if (!/redo|add|join|together|same/i.test(value) || /new video/i.test(value)) value = LATER.fresh;
+    else {
+      const b = briefOf(await own(projectId, userId)),
+        c = await redoCost(projectId, b.videoId, await roundAssets(await own(projectId, userId))),
+        have = await balance(userId);
+      // Checked before the question is closed, so without enough credits it can still be answered another way.
+      if (c && have < c.cost) throw new NotEnoughCredits(c.cost, have);
+      const mine = await db.message.updateMany({
+        where: { id: first.m.id, data: first.m.data },
+        data: { data: JSON.stringify({ ...first.d, open: false, answer: value }) },
+      });
+      if (!mine.count) return; // a second click
+      if (!typed) await say(db, projectId, "user", "text", value);
+      if (!(await redo(projectId))) await restart(projectId);
+      return;
+    }
+  }
   await db.$transaction(async (tx) => {
     const open = await openQuestion(tx, projectId);
     if (!open || (messageId && open.m.id !== messageId)) return; // a second click on an old button does nothing
@@ -212,16 +384,44 @@ export async function answer(
     if (topic === "combine") {
       const extra = /new video|on its own|just this/i.test(value),
         sep = /separate|each|own/i.test(value) && !extra;
-      if (open.d.options?.some((o) => /redo|added/i.test(o))) {
-        if (/redo|added/i.test(value)) delete b.round;
-        await tx.project.update({ where: { id: projectId }, data: { mode: "combine" } });
-        await save(tx, projectId, b, { state: "thinking" });
+      if (open.d.options?.includes(LATER.fresh)) {
+        await tx.project.update({ where: { id: projectId }, data: { mode: null, styleId: null } });
+        await save(tx, projectId, freshBrief({ ...b, answers: b.answers.slice(0, -1) }), { state: "thinking" });
         await enqueue(tx, projectId, "understand", { again: true });
         return;
       }
       await tx.project.update({ where: { id: projectId }, data: { mode: sep ? "separate" : "combine" } });
     }
     await nextStep(tx, p, b);
+  });
+}
+
+/** The style of the finished video can't show the new files: keep everything that is known and pick another style. */
+export async function restart(projectId: string) {
+  const p = await db.project.findUniqueOrThrow({ where: { id: projectId } }),
+    b = briefOf(p),
+    v = await videoWith(projectId, b.videoId),
+    old = b.before ?? emptyBrief(),
+    round = [...new Set([...parse<string[]>(v?.assetIds, []), ...(b.round ?? [])])],
+    next: Brief & { round?: string[] } = {
+      ...old,
+      description: [old.description, b.description].filter(Boolean).join("\n"),
+      music: (v && lastPlan(v)?.plan.music.asset) ?? old.music ?? null,
+      round,
+    };
+  await db.$transaction(async (tx) => {
+    await say(
+      tx,
+      projectId,
+      "assistant",
+      "text",
+      v && lastPlan(v)
+        ? "The style of that video has no place to show another clip, so let's pick one that does. I kept your other answers."
+        : "Let's make your video with everything you've added. I kept your other answers.",
+    );
+    await tx.project.update({ where: { id: projectId }, data: { mode: "combine", styleId: null } });
+    await save(tx, projectId, next, { state: "thinking" });
+    await enqueue(tx, projectId, "suggest");
   });
 }
 
@@ -243,15 +443,41 @@ export const costOf = (assets: { seconds: number }[], mode: string | null) =>
     ? assets.reduce((n, a) => n + creditsFor(a.seconds), 0)
     : creditsFor(assets.reduce((n, a) => n + a.seconds, 0));
 
-export async function chooseStyle(projectId: string, userId: string, styleId: string) {
+/** The same video in another style. It counts as a change, and the version in the old style stays. */
+async function restyle(p: Project, s: Style, videoId?: string | null) {
+  const v = await videoWith(p.id, videoId);
+  if (!v) throw new Problem(409, "There's no finished video to change yet.", "state");
+  const last = lastPlan(v),
+    rows = await db.asset.findMany({ where: { id: { in: parse<string[]>(v.assetIds, []) } } });
+  if (!stylesFor(await pictured(rows, last?.plan.music.asset)).some((x) => x.id === s.id))
+    throw new Problem(400, "That style needs a different kind of file than the one you uploaded.", "style");
+  await db.$transaction(async (tx) => {
+    const free = await tx.project.updateMany({ where: { id: p.id, state: "done" }, data: { state: "working" } });
+    if (!free.count) return; // a second click
+    await say(tx, p.id, "user", "text", s.name);
+    if (last?.plan.music.asset) await save(tx, p.id, { ...briefOf(p), music: last.plan.music.asset });
+    await again(tx, p, v, {
+      styleId: s.id,
+      cost: changeCost(changesSoFar(v.versions)),
+      request: `Use the ${s.name} style`,
+      reply: `Making it again in the ${s.name} style.`,
+      note: `Change to ${v.title}`,
+    });
+  });
+}
+
+export async function chooseStyle(projectId: string, userId: string, styleId: string, videoId?: string | null) {
   const p = await own(projectId, userId),
     s = styles().get(styleId);
   if (!s || s.comingSoon) throw new Problem(400, "That style isn't available yet.", "style");
+  if (p.state === "done") return restyle(p, s, videoId);
   if (!["styles", "ready", "asking", "thinking"].includes(p.state))
     throw new Problem(409, "This video is already being made.", "state");
-  const assets = await roundAssets(p);
-  if (!stylesFor(await notes(assets), p.mode).some((x) => x.id === styleId))
+  const assets = await mainAssets(p),
+    files = await notes(assets);
+  if (!stylesFor(files, p.mode).some((x) => x.id === styleId))
     throw new Problem(400, "That style needs a different kind of file than the one you uploaded.", "style");
+  const hidden = files.some((f) => f.role === "talk") && !showsSpeaker(s);
   await db.$transaction(async (tx) => {
     for (const m of await tx.message.findMany({
       where: { projectId, kind: { in: ["styles", "confirm", "question"] } },
@@ -272,9 +498,10 @@ export async function chooseStyle(projectId: string, userId: string, styleId: st
       projectId,
       "assistant",
       "confirm",
-      n > 1
+      (n > 1
         ? `Great, I have everything I need. I'll make ${n} videos in the ${s.name} style.`
-        : `Great, I have everything I need for the ${s.name} style.`,
+        : `Great, I have everything I need for the ${s.name} style.`) +
+        (hidden ? " This style only uses your voice, so you won't be seen in the video." : ""),
       { cost, count: n, styleId, open: true },
     );
   });
@@ -284,7 +511,7 @@ export async function chooseStyle(projectId: string, userId: string, styleId: st
 export async function make(projectId: string, userId: string) {
   const p = await own(projectId, userId),
     b = briefOf(p),
-    assets = await roundAssets(p),
+    assets = await mainAssets(p),
     s = p.styleId ? styles().get(p.styleId) : null;
   if (!s) throw new Problem(409, "Please pick a style first.", "state");
   if (!assets.length) throw new Problem(409, "The files for this video are gone. Please upload them again.", "files");
@@ -413,14 +640,11 @@ export async function send(
         if (d.open)
           await tx.message.update({ where: { id: m.id }, data: { data: JSON.stringify({ ...d, open: false }) } });
       }
-      const nb = later
-        ? { ...emptyBrief(), description: text, round: fresh.map((a) => a.id), later: true }
-        : { ...b, description: [b.description, text].filter(Boolean).join("\n"), queue: [] };
-      await save(tx, projectId, nb, {
-        state: "analysing",
-        error: null,
-        ...(later ? { styleId: null, mode: null } : {}),
-      });
+      const { before: _, ...known } = b,
+        nb = later
+          ? { ...emptyBrief(), description: text, round: fresh.map((a) => a.id), before: known, videoId }
+          : { ...b, description: [b.description, text].filter(Boolean).join("\n"), queue: [] };
+      await save(tx, projectId, nb, { state: "analysing", error: null });
       await enqueue(tx, projectId, "analyse", { later });
     });
     return;
@@ -460,6 +684,14 @@ export async function send(
     await say(db, projectId, "assistant", "text", "Tell me a bit more after your files are ready.");
     return;
   }
+  if (p.state === "working")
+    await say(
+      db,
+      projectId,
+      "assistant",
+      "text",
+      "Got it. I'll start on that as soon as the video being made is finished.",
+    );
   await enqueue(db, projectId, "change", { videoId: v.id, request: text });
 }
 

@@ -2,7 +2,7 @@
 import { z } from "zod";
 import { checkPlan, type EditPlan, type Graphic, type SpokenWord, type Aspect, defaultPlan } from "@/engine/plan";
 import type { Style } from "@/engine/styles";
-import { inventedNumbers, numbersIn, plain } from "./ground";
+import { inventedNumbers, numbersIn, plain, stemsOf, unsaidWords } from "./ground";
 
 const num = z.coerce.number();
 export const draftSchema = z.object({
@@ -193,6 +193,44 @@ export interface PlanContext {
   script: string[] | null;
   accent?: string | null;
   captionSize?: number;
+  /** Uploaded files whose sound can play under the video. */
+  tracks?: Track[];
+  /** The one the person wants as background music. */
+  music?: string | null;
+}
+export interface Track {
+  id: string;
+  name: string;
+  /** What is known about it, for matching it to what the person calls it. */
+  about?: string | null;
+  /** True for a sound file nobody speaks in. */
+  sound: boolean;
+}
+
+const MUSIC = /\b(music|song|soundtrack|track|audio|sound|tune|beat|theme|background|bg)\b/,
+  /** Words that say what a file is, not what it is called. */
+  COMMON =
+    /^(video|audio|music|soundtrack|official|download(er)?|whatsapp|recording|track|sound|final|edited|movie|clip|theme|original|background|theirs?|there|these|those|about|using|would|could|should|with|this|that|from|file)$/;
+export const soundsLikeMusic = (t: Track) =>
+  t.sound ||
+  /\b(soundtrack|music|song|album|instrumental|remix|lyrics?|beat|karaoke)\b/i.test(`${t.name} ${t.about ?? ""}`);
+/** The uploaded file somebody means when they ask for their own music. Null when they don't, or when it could be several. */
+export function askedTrack(request: string, tracks: Track[]): string | null {
+  const t = plain(request);
+  if (!MUSIC.test(t) || /\b(remove|without|take out|turn off|mute|stop|get rid|delete|lower|quieter|louder)\b/.test(t))
+    return null;
+  if (/^(what|which|how|who|is|are|does|did|was)\b/.test(t)) return null; // a question, not a request
+  const said = new Set(t.split(" ")),
+    named = tracks.filter((k) =>
+      plain(k.name)
+        .split(" ")
+        .some((w) => w.length >= 4 && !/\d/.test(w) && !COMMON.test(w) && said.has(w)),
+    ),
+    one = (l: Track[]) => (l.length === 1 ? l[0]!.id : null);
+  if (named.length) return one(named) ?? one(named.filter(soundsLikeMusic));
+  return !/\bno\b/.test(t) && /\b(use|used|put|add|play|want|give|gave|given|sent|uploaded|include|my|mine)\b/.test(t)
+    ? one(tracks.filter(soundsLikeMusic))
+    : null;
 }
 
 /** Draft -> strict plan. Never throws: anything unusable is left out. */
@@ -237,6 +275,7 @@ export function toPlan(d: Draft, c: PlanContext): EditPlan {
         (["none", "upbeat", "calm", "steady", "warm-pulse"] as const).find((b) => b === d.music) ??
         (d.music === null ? "none" : c.style.music),
       level: 1,
+      asset: c.music ?? null,
     },
     sounds: { on: d.sounds ?? true, level: 1 },
   };
@@ -248,15 +287,210 @@ const shownText = (g: Graphic): string =>
     ["at", "icon", "asset", "start", "type", "app", "shape", "side"].includes(k) ? undefined : v,
   );
 
+/** The statements a graphic makes, one by one. Headings and buttons are left out: they name things, they don't claim them. */
+const claims = (g: Graphic): string[] => {
+  switch (g.type) {
+    case "list":
+    case "steps":
+    case "icons":
+      return g.items.map((x) => x.text);
+    case "window":
+      return g.lines.map((x) => x.text);
+    case "compare":
+      return [...g.left.lines, ...g.right.lines];
+    case "chat":
+      return g.messages.map((x) => x.text);
+    case "phone":
+      return g.notes.flatMap((x) => [x.title, ...(x.text ? [x.text] : [])]);
+    case "number":
+      return [g.label];
+    case "quote":
+    case "word":
+      return [g.text];
+    default:
+      return [];
+  }
+};
+/** Figures a graphic is built on. These are never let through for being small: a chart of 1, 2, 3 is still made up. */
+const figures = (g: Graphic): number[] =>
+  g.type === "chart" ? g.points.map((p) => p.value) : g.type === "number" ? [g.value] : [];
+const madeUp = (g: Graphic, said: Set<number>) =>
+  figures(g).filter(
+    (n) => (g.type === "number" && (n === 0 || n === 1)) || inventedNumbers(String(Math.abs(n)), said, -1).length > 0,
+  );
+/** Numbers said exactly. "Thousands of people" is not the figure 1,000. */
+const exact = (said: string) => numbersIn(said.replace(/\b(hundreds|thousands|millions|billions)\b/gi, " "));
+
+/** The same graphic without the lines nobody said. Null when too little is left. */
+export function honest(g: Graphic, stems: Set<string>): Graphic | null {
+  const ok = (t: string) => !unsaidWords(t, stems).length;
+  switch (g.type) {
+    case "list":
+    case "icons": {
+      const items = g.items.filter((x) => ok(x.text));
+      return items.length ? { ...g, items } : null;
+    }
+    case "steps": {
+      const items = g.items.filter((x) => ok(x.text));
+      return items.length > 1 ? { ...g, items } : null;
+    }
+    case "window": {
+      const lines = g.lines.filter((x) => ok(x.text));
+      return lines.length ? { ...g, lines } : null;
+    }
+    case "compare": {
+      const left = { ...g.left, lines: g.left.lines.filter(ok) },
+        right = { ...g.right, lines: g.right.lines.filter(ok) };
+      return (left.lines.length || !g.left.lines.length) && (right.lines.length || !g.right.lines.length)
+        ? { ...g, left, right }
+        : null;
+    }
+    case "chat": {
+      const messages = g.messages.filter((x) => ok(x.text));
+      return messages.length ? { ...g, messages } : null;
+    }
+    case "phone": {
+      const notes = g.notes
+        .filter((x) => ok(x.title))
+        .map((x) => ({ ...x, text: x.text && ok(x.text) ? x.text : null }));
+      return notes.length ? { ...g, notes } : null;
+    }
+    default:
+      return claims(g).every(ok) ? g : null;
+  }
+}
+/** The longest run of a phrase that was really said, so "scale up" becomes "scale". */
+const saidPart = (t: string, stems: Set<string>, said: Set<number>) => {
+  let best: string[] = [],
+    run: string[] = [];
+  for (const w of t.split(/\s+/)) {
+    const p = plain(w);
+    const real = /\d/.test(p) ? !inventedNumbers(w, said, 6).length : p && !unsaidWords(p, stems, true).length;
+    run = real ? [...run, w] : [];
+    if (run.length > best.length) best = run;
+  }
+  return best.some((w) => plain(w).length > 2) ? best.join(" ") : null;
+};
+
+/* ---------- where the speech is cut ---------- */
+/** The last word of the sentence each word belongs to. A long silence ends one too, for speech without punctuation. */
+function sentenceEnds(words: SpokenWord[]) {
+  const end: number[] = [];
+  let from = 0;
+  words.forEach((w, i) => {
+    const n = words[i + 1];
+    if (!n || n.asset !== w.asset || /[.?!]["')\]]*$/.test(w.text) || n.s - w.e > 0.9) {
+      for (let k = from; k <= i; k++) end[k] = i;
+      from = i + 1;
+    }
+  });
+  return end;
+}
+type Keep = EditPlan["keep"];
+const joinRanges = (keep: Keep): Keep => {
+  const out: Keep = [];
+  for (const k of keep) {
+    const p = out.at(-1);
+    if (p && k.from === p.to + 1) p.to = k.to;
+    else out.push({ ...k });
+  }
+  return out;
+};
+/** Kept ranges that stop in the middle of a sentence and never come back to it. */
+export function brokenEnds(keep: Keep, words: SpokenWord[]) {
+  const ends = sentenceEnds(words),
+    ranges = joinRanges(keep);
+  return ranges.flatMap((k, n) => {
+    const end = ends[k.to],
+      next = ranges[n + 1];
+    if (end === undefined || end === k.to) return [];
+    // A stumble taken out of the middle is fine: the sentence goes on in the next range.
+    if (next && next.from > k.to && next.from <= end) return [];
+    return [{ n, at: k.to, end }];
+  });
+}
+/**
+ * Make every cut fall between sentences. A sentence that is mostly there is finished, one that was only just started is
+ * left out, and a sentence that a scene was written for is kept.
+ */
+export function wholeSentences(plan: EditPlan, words: SpokenWord[]): EditPlan {
+  if (!words.length) return plan;
+  const ends = sentenceEnds(words),
+    startOf = (i: number) => {
+      let k = i;
+      while (k > 0 && ends[k - 1] === ends[i]) k--;
+      return k;
+    },
+    has = (keep: Keep, i: number) => keep.some((k) => i >= k.from && i <= k.to);
+  let keep = joinRanges(plan.keep);
+  const inOrder = keep.every((k, n) => !n || k.from > keep[n - 1]!.to);
+  for (const s of plan.scenes) {
+    if (has(keep, s.at) || ends[s.at] === undefined) continue;
+    const range = { from: startOf(s.at), to: ends[s.at]! };
+    // Put it where it was said, joining up with whatever part of the sentence is already there.
+    const rest = keep.flatMap((k) =>
+      k.to < range.from || k.from > range.to
+        ? [k]
+        : [
+            ...(k.from < range.from ? [{ from: k.from, to: range.from - 1 }] : []),
+            ...(k.to > range.to ? [{ from: range.to + 1, to: k.to }] : []),
+          ],
+    );
+    keep = [...rest, range];
+    if (inOrder) keep.sort((a, b) => a.from - b.from);
+    keep = joinRanges(keep);
+  }
+  const drop = new Set<number>();
+  for (const b of brokenEnds(keep, words)) {
+    const k = keep[b.n]!,
+      from = Math.max(k.from, startOf(b.at)),
+      kept = b.at - from + 1,
+      left = b.end - b.at;
+    if (kept >= left || left <= 3) {
+      if (left <= 25) k.to = b.end;
+    } else if (from > k.from) k.to = from - 1;
+    else if (keep.length - drop.size > 1) drop.add(b.n);
+    else k.to = b.end;
+  }
+  keep = keep.filter((_, n) => !drop.has(n));
+  // Finishing a sentence can run into a range that was already there. No word plays twice.
+  const used = new Set<number>(),
+    clean: Keep = [];
+  for (const k of keep)
+    for (let i = k.from; i <= k.to; i++) {
+      if (used.has(i)) continue;
+      used.add(i);
+      const p = clean.at(-1);
+      if (p && p.to === i - 1) p.to = i;
+      else clean.push({ from: i, to: i });
+    }
+  return clean.length && clean.length <= 80 ? { ...plan, keep: clean } : plan;
+}
+/** About how long the kept words last. */
+export const keptSeconds = (keep: Keep, words: SpokenWord[]) =>
+  joinRanges(keep).reduce((n, k) => {
+    let t = 0;
+    for (let i = k.from; i <= k.to; i++) {
+      const w = words[i],
+        p = words[i - 1];
+      if (!w) continue;
+      t += w.e - w.s + (p && i > k.from && p.asset === w.asset ? Math.min(0.3, Math.max(0, w.s - p.e)) : 0);
+    }
+    return n + t;
+  }, 0);
+
 /** What is wrong with a plan, in words the AI can act on. */
 export function planProblems(plan: EditPlan, c: PlanContext): string[] {
   const out: string[] = [],
+    figuresSaid = exact(c.said),
     check = checkPlan(plan);
   if (!check.ok) out.push(...check.problems.map((p) => `${p.path}: ${p.message}`));
   const said = numbersIn(c.said),
+    stems = stemsOf(`${c.said} ${plan.fixes.map((f) => f.text).join(" ")}`),
     kept = plan.keep.reduce((n, k) => n + k.to - k.from + 1, 0),
-    kinds = Object.keys(c.style.scenes),
-    spoken = ` ${plain(c.said)} `;
+    kinds = Object.keys(c.style.scenes);
+  if (plan.music.asset && !c.tracks?.some((t) => t.id === plan.music.asset))
+    out.push(`music.asset: there is no sound file "${plan.music.asset}"`);
   if (kept < Math.min(6, c.words.length)) out.push("keep: hardly any words are kept");
   const inKeep = (i: number) => plan.keep.some((k) => i >= k.from && i <= k.to);
   const starts = plan.scenes.map((s) => c.words[s.at]?.s ?? 0);
@@ -280,13 +514,17 @@ export function planProblems(plan: EditPlan, c: PlanContext): string[] {
     }
     const bad = inventedNumbers(`${s.lead ?? ""} ${s.key ?? ""} ${s.graphic ? shownText(s.graphic) : ""}`, said, 6);
     if (bad.length) out.push(`${name}: ${bad.join(", ")} was never said. Only show numbers from the transcript`);
-    if (
-      s.key &&
-      !plain(s.key)
-        .split(" ")
-        .some((q) => q.length > 2 && spoken.includes(` ${q} `))
-    )
+    if (s.graphic && madeUp(s.graphic, figuresSaid).length)
+      out.push(
+        `${name}: the ${s.graphic.type} uses figures nobody said (${madeUp(s.graphic, figuresSaid).join(", ")}). Use another graphic`,
+      );
+    if (s.key && saidPart(s.key, stems, said) !== s.key)
       out.push(`${name}: the key "${s.key}" was never said. Use the speaker's own words`);
+    for (const t of s.graphic ? claims(s.graphic) : []) {
+      const w = unsaidWords(t, stems);
+      if (w.length)
+        out.push(`${name}: "${t}" says "${w.join(" ")}", which was never said. Use the speaker's own words`);
+    }
     const next = starts[n + 1];
     if (
       next !== undefined &&
@@ -306,6 +544,7 @@ export function unseen(plan: EditPlan, c: PlanContext) {
   return c.assets.filter(
     (a) =>
       a.kind === "video" &&
+      a.id !== plan.music.asset &&
       !c.words.some((w) => w.asset === a.id) &&
       !plan.scenes.some((s) => s.graphic?.type === "clip" && s.graphic.asset === a.id),
   );
@@ -355,15 +594,22 @@ function wordsAsPicture(types: readonly string[], words: SpokenWord[]): Graphic 
 /** Last repairs without the AI, so one bad scene never costs someone their video. */
 export function repair(plan: EditPlan, c: PlanContext): EditPlan {
   const said = numbersIn(c.said),
+    figuresSaid = exact(c.said),
     spoken = ` ${plain(c.said)} `,
+    stems = stemsOf(`${c.said} ${plan.fixes.map((f) => f.text).join(" ")}`),
+    track = c.tracks?.some((t) => t.id === plan.music.asset) ? plan.music.asset : null,
+    music = { ...plan.music, asset: track },
     scenes = plan.scenes.map((s) => {
       const kind = c.style.scenes[s.kind] ? s.kind : c.style.defaultScene,
         rule = c.style.scenes[kind]!;
       let g = s.graphic;
       if (g && (!rule.graphics.includes(g.type) || inventedNumbers(shownText(g), said, 6).length)) g = null;
+      if (g && madeUp(g, figuresSaid).length) g = null;
+      if (g) g = honest(g, stems);
       if (g?.type === "clip") {
         const id = g.asset;
-        if (!c.assets.some((a) => a.id === id && a.kind === "video")) g = null;
+        // A file that plays as the music is heard, not shown.
+        if (id === track || !c.assets.some((a) => a.id === id && a.kind === "video")) g = null;
       }
       const ok = (t: string | null) =>
         t &&
@@ -373,7 +619,8 @@ export function repair(plan: EditPlan, c: PlanContext): EditPlan {
           .some((q) => spoken.includes(` ${q} `))
           ? t
           : null;
-      return { ...s, kind, graphic: g, lead: ok(s.lead), key: ok(s.key) };
+      const key = ok(s.key);
+      return { ...s, kind, graphic: g, lead: ok(s.lead), key: key && saidPart(key, stems, said) };
     });
   // No scene may run far past what the style allows: long ones are split at the next sentence.
   const out: typeof scenes = [];
@@ -398,7 +645,7 @@ export function repair(plan: EditPlan, c: PlanContext): EditPlan {
   // A scene that needs a picture and has none becomes the plain scene, or shows the words themselves.
   const plainScene = c.style.scenes[c.style.defaultScene]!;
   out.forEach((s, n) => {
-    if (s.graphic || s.key || !c.style.scenes[s.kind]!.needsGraphic) return;
+    if (s.graphic || s.key || c.style.wordsLead || !c.style.scenes[s.kind]!.needsGraphic) return;
     if (!plainScene.needsGraphic) {
       s.kind = c.style.defaultScene;
       return;
@@ -409,7 +656,7 @@ export function repair(plan: EditPlan, c: PlanContext): EditPlan {
       c.words.filter((w) => w.i >= s.at && w.i < end && inKeep(w.i)),
     );
   });
-  const fixed = { ...plan, scenes: out.slice(0, 40) },
+  const fixed = { ...plan, music, scenes: out.slice(0, 40) },
     check = checkPlan(fixed);
   return check.ok
     ? check.plan
@@ -418,5 +665,6 @@ export function repair(plan: EditPlan, c: PlanContext): EditPlan {
         keep: plan.keep,
         title: plan.title,
         script: plan.script,
+        music,
       };
 }

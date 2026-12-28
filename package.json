@@ -16,6 +16,7 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "test:e2e": "playwright test",
+    "backup": "node scripts/backup.mjs",
     "costs": "node --import tsx scripts/costs.ts",
     "previews": "node --import tsx scripts/previews.ts"
   },

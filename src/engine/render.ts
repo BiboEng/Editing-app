@@ -26,7 +26,7 @@ export function drawFilm(o: {
       fps: FPS,
       quality: o.quality ?? "standard",
       workers: o.workers ?? drawWorkers(),
-      crf: o.crf ?? 20,
+      crf: o.crf ?? 21,
     });
     const p = fork(join(ROOT, "src/engine/render-child.mjs"), [arg], {
       stdio: ["ignore", process.env.RENDER_LOG ? "inherit" : "ignore", "pipe", "ipc"],

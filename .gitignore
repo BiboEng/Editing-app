@@ -12,6 +12,7 @@ node_modules/
 
 # local data: database, uploads, renders, models, logs
 /data/
+/backups/
 *.db
 *.db-journal
 *.db-wal

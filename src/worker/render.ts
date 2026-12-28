@@ -3,11 +3,11 @@ import { join } from "node:path";
 import { writePlan, writeScript } from "@/ai/planner";
 import { ffmpeg } from "@/engine/ff";
 import { makeVideo } from "@/engine/make";
-import { type Aspect, checkPlan, type EditPlan, scriptWords, SCRIPT } from "@/engine/plan";
+import { type Aspect, checkPlan, readPlan, scriptWords, SCRIPT } from "@/engine/plan";
 import { charge, giveBack } from "@/lib/credits";
 import { db } from "@/lib/db";
 import { env } from "@/lib/env";
-import { briefOf, notes, planContext } from "@/lib/flow";
+import { briefOf, musicPath, pictured, planContext, tracksOf } from "@/lib/flow";
 import { storage } from "@/lib/storage";
 
 /** Put the project back to done or failed once nothing is running for it. */
@@ -72,13 +72,13 @@ export async function makeRender(o: { renderId: string; styleId?: string }) {
     })();
   }, 900);
   try {
-    let plan = version.plan ? (JSON.parse(version.plan) as EditPlan) : null;
+    let plan = version.plan ? readPlan(version.plan) : null;
     const styleId = plan?.style ?? o.styleId ?? project.styleId;
     if (!styleId) throw new Error("No style was picked.");
     let c = await planContext(video, plan, styleId);
     if (!plan) {
       const brief = briefOf(project),
-        files = await notes(c.rows),
+        files = await pictured(c.rows, brief.music),
         settings = await db.settings.findUnique({ where: { userId: project.userId } });
       let script: string[] | null = null;
       if (!c.words.length) {
@@ -125,6 +125,8 @@ export async function makeRender(o: { renderId: string; styleId?: string }) {
         script,
         accent: settings?.accent,
         captionSize: settings?.captionSize,
+        tracks: await tracksOf(project.id, c.words),
+        music: brief.music,
         files,
         brief,
         projectId: project.id,
@@ -142,6 +144,7 @@ export async function makeRender(o: { renderId: string; styleId?: string }) {
         plan,
         words: c.words,
         assets: c.assets,
+        music: await musicPath(plan, project.id),
         aspect: r.shape as Aspect,
         work: join(work, "w"),
         out,

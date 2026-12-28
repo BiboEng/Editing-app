@@ -66,6 +66,16 @@ G.word = (h, g, o) => { const w = el(h, "div.g-word", g.text); fit(w, 210, h.off
  * Build a graphic into a rect. Options: enter(el, t, i) how pieces arrive, quiet (no sounds), max (largest scale),
  * width (the width it is laid out at before it is scaled to fit), out (when it leaves), leave(node, t).
  */
+/** Lay a block out at the width that makes its words largest in the space there is. A narrow block can be scaled up more. */
+const SNUG = new Set(["list", "compare", "window", "chat", "phone", "quote"]);
+const snug = (h, type, rect, max) => {
+  const w0 = h.offsetWidth, two = h.querySelector(".g-two"), cols = two && two.style.gridTemplateColumns; let best = { z: 0 };
+  for (const [k, stack] of [[1, false], [0.86, false], [0.74, false], [0.64, false], ...(two ? [[0.78, true], [0.64, true], [0.54, true]] : [])]) {
+    const w = Math.round(Math.max(440, w0 * k)); h.style.width = w + "px"; if (two) two.style.gridTemplateColumns = stack ? "1fr" : cols;
+    const z = h.scrollWidth > w + 2 ? 0 : Math.min(max, rect.w / w, (rect.h * 0.94) / h.offsetHeight); if (z > best.z * 1.04) best = { z, w, stack };
+  }
+  h.style.width = best.w + "px"; if (two) two.style.gridTemplateColumns = best.stack ? "1fr" : cols;
+};
 K.graphic = (parent, sc, rect, o = {}) => {
   const g = sc.graphic; if (!g || !G[g.type]) return null;
   const outer = el(parent, "div.g-hold"); Object.assign(outer.style, { position: "absolute", inset: 0, ...(parent ? {} : { zIndex: 12 }) });   // on the stage itself: in front of the speaker
@@ -73,7 +83,8 @@ K.graphic = (parent, sc, rect, o = {}) => {
   h.style.width = Math.round(clamp(o.width || rect.w, 460, 1000)) + "px";
   G[g.type](h, g, { enter: o.enter || rise, sound: o.quiet ? () => {} : (t, n, v) => sfx(t, n, v * (o.vol ?? 1)), rect, wide: Math.round(clamp(o.width || rect.w, 460, 1000)), start: sc.s, end: o.out ?? sc.e, scene: sc });
   const own = film.scenes.find((x) => x.id === sc.id) || sc; if (["quote", "word", "chat"].includes(g.type) && K.shown) { const q = (K.shown[own.id] ||= new Set()); (g.text || g.messages.map((m) => m.text).join(" ")).split(/\s+/).forEach((w) => q.add(w.toLowerCase().replace(/[^\p{L}\p{N}]/gu, ""))); } h.dataset.a = own.s + Math.min(0.5, (own.e - own.s) * 0.4); h.dataset.b = own.e - 0.3;
-  const box = place(h, rect, { max: (o.max ?? 1.2) * ({ icons: 1.35, number: 1.25, word: 1.2 }[g.type] || 1), ax: o.ax, ay: o.ay }), n = N(outer), out = o.out ?? sc.e;
+  const top = (o.max ?? 1.2) * ({ icons: 1.35, number: 1.25, word: 1.2, compare: 1.4, list: 1.25, window: 1.25, phone: 1.2, chat: 1.2, quote: 1.2 }[g.type] || 1); if (SNUG.has(g.type)) snug(h, g.type, rect, top);
+  const box = place(h, rect, { max: top, ax: o.ax, ay: o.ay }), n = N(outer), out = o.out ?? sc.e;
   n.show(sc.s, sc.e + (o.keep || 0)); if (o.leave) o.leave(n, out); else n.to(out - 0.22, 0.22, { o: 0, y: -18 }, "in2");
   return { el: h, outer, box };
 };

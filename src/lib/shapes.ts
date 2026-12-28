@@ -50,6 +50,8 @@ export interface VideoView {
   styleId: string | null;
   styleName: string | null;
   fileIds: string[];
+  changeCost: number;
+  freeLeft: number;
   versions: VersionView[];
 }
 export interface StyleView {
@@ -61,6 +63,8 @@ export interface StyleView {
   inputs: string[];
   wants: string | null;
   comingSoon: string | null;
+  /** The speaker is heard and never seen. */
+  voiceOnly: boolean;
   preview: string | null;
   poster: string | null;
 }
@@ -85,6 +89,8 @@ export interface ProjectView {
   freeLeft: number;
   busy: boolean;
   styles: string[];
+  /** Somebody talks to the camera, so it matters whether a style shows them. */
+  onCamera: boolean;
 }
 export interface ProjectCard {
   id: string;

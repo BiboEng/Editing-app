@@ -8,6 +8,9 @@ export interface Icon {
   svg: string;
   logo: boolean;
   color?: string;
+  /** A name in plain letters, for products whose logo we don't have. `letter` is its first letter. */
+  word?: boolean;
+  letter?: string;
 }
 const LUCIDE = join(ROOT, "node_modules/lucide-static/icons"),
   SIMPLE = join(ROOT, "node_modules/simple-icons");
@@ -198,7 +201,63 @@ const WORDS: Record<string, string> = {
   vine: "sprout",
   garden: "sprout",
   tree: "tree-pine",
+  desktop: "monitor",
+  pc: "monitor",
+  software: "app-window",
+  app: "app-window",
+  apps: "layout-grid",
+  storage: "hard-drive",
+  insurance: "shield-check",
+  internet: "globe",
+  online: "globe",
+  maintenance: "wrench",
+  repair: "wrench",
+  ride: "car",
+  taxi: "car",
+  buy: "shopping-cart",
+  buying: "shopping-cart",
+  price: "tag",
+  viral: "flame",
+  traffic: "trending-up",
+  business: "briefcase",
+  work: "briefcase",
+  job: "briefcase",
+  company: "building-2",
+  office: "building-2",
+  student: "graduation-cap",
+  news: "newspaper",
+  win: "trophy",
+  sleep: "moon",
+  love: "heart",
+  location: "map-pin",
+  travel: "plane",
+  delivery: "truck",
+  doctor: "stethoscope",
+  medicine: "pill",
+  game: "gamepad-2",
+  tv: "tv",
+  notification: "bell",
+  upload: "upload",
+  download: "download",
+  link: "link",
+  lock: "lock",
+  battery: "battery-full",
+  wifi: "wifi",
+  brain: "brain",
+  sad: "frown",
+  happy: "smile",
 };
+let tags: Map<string, string> | null = null;
+/** Lucide's own search words: "storage" finds an archive box. The plainest name wins. */
+function tagged(word: string) {
+  if (!tags) {
+    tags = new Map();
+    const all = JSON.parse(readFileSync(join(LUCIDE, "../tags.json"), "utf8")) as Record<string, string[]>;
+    for (const name of Object.keys(all).sort((a, b) => a.length - b.length || a.localeCompare(b)))
+      for (const t of all[name]!) if (!tags.has(t.toLowerCase())) tags.set(t.toLowerCase(), name);
+  }
+  return tags.get(word);
+}
 
 const clean = (s: string) =>
   s
@@ -239,11 +298,27 @@ export function findIcon(name: string): Icon | null {
     }
     if (asked) return null;
   }
-  for (const s of [plain, ...slug.split("-").flatMap((p) => [WORDS[p], p])])
+  for (const s of [plain, ...slug.split("-").flatMap((p) => [WORDS[p], p]), tagged(slug), tagged(one)])
     if (s && existsSync(join(LUCIDE, `${s}.svg`)))
       return { svg: clean(readFileSync(join(LUCIDE, `${s}.svg`), "utf8")).replace(/class="[^"]*"/, ""), logo: false };
   return null;
 }
+const xml = (s: string) => s.replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`);
+const letters = (lines: string[]) => {
+  const long = Math.max(...lines.map((l) => [...l].length)),
+    size = Math.min(56, 100 / (0.64 * long), 92 / lines.length);
+  return `<svg viewBox="0 0 100 100" style="overflow:visible">${lines
+    .map(
+      (l, i) =>
+        `<text x="50" y="${(50 + (i - (lines.length - 1) / 2) * size * 1.05 + size * 0.35).toFixed(1)}" text-anchor="middle" font-family="Inter Tight, Inter, sans-serif" font-weight="700" font-size="${size.toFixed(1)}" letter-spacing="-0.02em" fill="currentColor">${xml(l)}</text>`,
+    )
+    .join("")}</svg>`;
+};
+/** A product or thing we have no picture of, as its own name in plain type. Never a drawing that pretends to be a logo. */
+export const wordmark = (name: string): Icon => {
+  const words = name.trim().split(/\s+/).slice(0, 2);
+  return { svg: letters(words), logo: false, word: true, letter: letters([[...words[0]!][0]!.toUpperCase()]) };
+};
 export const DOT: Icon = {
   svg: '<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="12" r="6"/></svg>',
   logo: false,
@@ -252,6 +327,7 @@ export const DOT: Icon = {
 /** Every icon a film can need, keyed by the name used in the plan. */
 export function iconsFor(names: Iterable<string>, always: string[] = []): Record<string, Icon> {
   const out: Record<string, Icon> = { dot: DOT };
-  for (const n of new Set([...names, ...always])) out[n] = findIcon(n) ?? DOT;
+  for (const n of new Set([...names, ...always]))
+    out[n] = findIcon(n) ?? (n.startsWith("word:") ? wordmark(n.slice(5)) : DOT);
   return out;
 }

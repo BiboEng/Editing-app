@@ -102,6 +102,13 @@ export async function checkFilm(
         else if (i.unsafe) say("safe", "outside the safe area");
         if (i.clip) say("clip", "cut off by its box");
         if (i.face > 0.12) say("face", `covers ${(i.face * 100).toFixed(0)}% of the face`);
+        if (i.kind !== "caption") continue;
+        for (const g of f.items) {
+          if (g.kind !== "graphic") continue;
+          const w = Math.min(i.r, g.r) - Math.max(i.x, g.x),
+            h = Math.min(i.b, g.b) - Math.max(i.y, g.y);
+          if (w > 8 && h > 8 && w * h > 0.06 * (i.r - i.x) * (i.b - i.y)) say("card", "runs into a card");
+        }
       }
     return { cues, frames, problems: [...problems.values()] };
   } finally {

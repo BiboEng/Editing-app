@@ -25,6 +25,8 @@ export interface MakeOptions {
   plan: EditPlan;
   words: SpokenWord[];
   assets: Asset[];
+  /** The uploaded file named in plan.music.asset. */
+  music?: string | null;
   aspect?: Aspect;
   work: string;
   out: string;
@@ -50,6 +52,7 @@ export async function makeVideo(o: MakeOptions): Promise<MakeResult> {
       ms[name] = (ms[name] ?? 0) + Date.now() - t;
       return r;
     };
+  if (plan.music.asset && !o.music) throw new Error("The music file for this video is gone.");
   rmSync(work, { recursive: true, force: true });
   mkdirSync(join(work, "film"), { recursive: true });
   const film = makeFilm(plan, { words, assets, rules: rulesOf(st), aspect }),
@@ -165,7 +168,11 @@ export async function makeVideo(o: MakeOptions): Promise<MakeResult> {
 
   say("sound");
   const sound = await clock("sound", () =>
-    mixSound(film, plan, voice, check.cues as SoundCue[], work, { signal, musicUnder: st.musicUnder }),
+    mixSound(film, plan, voice, check.cues as SoundCue[], work, {
+      signal,
+      musicUnder: st.musicUnder,
+      own: plan.music.asset ? o.music : null,
+    }),
   );
   if (o.stillsAt) return { file: "", film, seconds: film.seconds, bytes: 0, ms, notes };
 

@@ -4,6 +4,7 @@ import { route } from "@/lib/http";
 import { projectView } from "@/lib/view";
 
 export const POST = route<{ id: string }>("send", async (r, { userId, params }) => {
-  await chooseStyle(params.id, userId, z.object({ styleId: z.string().max(60) }).parse(await r.json()).styleId);
+  const b = z.object({ styleId: z.string().max(60), videoId: z.string().max(60).nullish() }).parse(await r.json());
+  await chooseStyle(params.id, userId, b.styleId, b.videoId);
   return projectView(params.id, userId);
 });

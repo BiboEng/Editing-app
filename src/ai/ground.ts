@@ -40,7 +40,16 @@ const UNITS: Record<string, number> = {
   fourth: 4,
   fifth: 5,
 };
-const BIG: Record<string, number> = { hundred: 100, thousand: 1000, million: 1e6, billion: 1e9 };
+const BIG: Record<string, number> = {
+  hundred: 100,
+  hundreds: 100,
+  thousand: 1000,
+  thousands: 1000,
+  million: 1e6,
+  millions: 1e6,
+  billion: 1e9,
+  billions: 1e9,
+};
 
 /** Every number a text contains, written or spelled. */
 export function numbersIn(text: string): Set<number> {
@@ -112,6 +121,27 @@ export function inventedNumbers(shown: string, said: Set<number>, free = 3): num
       ),
   );
 }
+/** Words that carry no claim of their own, so a card may use them without anybody having said them. */
+const NEUTRAL = new Set(
+  "about after again also always and any are around because been before being best better both but can each else every example first for from get gets give have here how idea into its just less like main more most much need needs new next not now old one only other our out over per plus part parts really same step steps than that the their them then there these they thing things this those through time today total under until use used using very via versus way ways what when where which while who why will with without yes you your".split(
+    " ",
+  ),
+);
+/** The start of a word, so "computing" and "compute" count as the same thing. */
+const stem = (w: string) => (w.length <= 4 ? w : w.replace(/(ings?|ers?|ed|es|s|e)$/, "").slice(0, 5));
+export const stemsOf = (said: string) =>
+  new Set(
+    plain(said)
+      .split(" ")
+      .flatMap((w) => [w, stem(w)]),
+  );
+/** Words in `shown` that nobody said and that change what the card claims. `all` counts the small ones too. */
+export const unsaidWords = (shown: string, said: Set<string>, all = false) =>
+  plain(shown)
+    .split(" ")
+    .filter(
+      (w) => w && !/\d/.test(w) && !said.has(w) && !said.has(stem(w)) && (all || (w.length > 2 && !NEUTRAL.has(w))),
+    );
 export const plain = (s: string) =>
   s
     .toLowerCase()
