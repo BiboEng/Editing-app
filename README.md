@@ -14,7 +14,9 @@ npm start
 
 The first run takes a few minutes. It installs the packages, writes `.env`, downloads the video browser and three models (about 700 MB), prepares the database and builds the site. After that it starts in seconds. Put your key in `.env` on the line `OPENROUTER_API_KEY=`, start again, and open <http://localhost:3000>.
 
-`npm run dev` does the same with live reload. `npm run setup` prepares everything and stops.
+**No key yet?** `npm run practice` opens the same site with a stand-in instead of the AI. It follows fixed rules and understands nothing, so its questions and edits are only good for trying the site, but the videos are really made. Every page says "Practice mode", and its accounts and videos stay apart in `data/practice`.
+
+`npm run dev` does the same as `npm start` with live reload. `npm run setup` prepares everything and stops.
 
 **ffmpeg on Windows with Smart App Control:** use a release build such as [gyan.dev's](https://www.gyan.dev/ffmpeg/builds/). Nightly builds are blocked because few people have run them.
 

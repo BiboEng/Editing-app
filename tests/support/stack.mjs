@@ -16,7 +16,6 @@ const env = {
   APP_URL: `http://localhost:${port}`,
   BETTER_AUTH_SECRET: "a-secret-used-only-by-the-tests-000000",
   AUTH_RATE_LIMIT: "off",
-  RATE_LIMITS: "off",
   ...(real
     ? {}
     : { OPENROUTER_API_KEY: "test-key-not-real", OPENROUTER_BASE_URL: `http://127.0.0.1:${ai}/v1`, FAKE_AI_PORT: ai }),

@@ -7,7 +7,9 @@ const still = () => typeof window !== "undefined" && window.matchMedia("(prefers
 /** A looping sample made with the real template. It plays while it is on screen. */
 export function Preview({ s, className = "" }: { s: StyleView; className?: string }) {
   const v = useRef<HTMLVideoElement>(null),
-    wide = s.aspect === "16:9";
+    [broken, setBroken] = useState(false),
+    wide = s.aspect === "16:9",
+    fit = `absolute inset-0 size-full ${wide ? "object-contain" : "object-cover"}`;
   useEffect(() => {
     const el = v.current;
     if (!el || still()) return;
@@ -23,6 +25,15 @@ export function Preview({ s, className = "" }: { s: StyleView; className?: strin
   }, []);
   return (
     <span className={`relative block overflow-hidden bg-line/70 ${className}`}>
+      {/* A wide sample keeps its whole picture. A blurred copy fills the rest of the tile. */}
+      {wide && s.poster && !broken && (
+        <img
+          src={s.poster}
+          alt=""
+          loading="lazy"
+          className="absolute inset-0 size-full scale-125 object-cover blur-xl"
+        />
+      )}
       {s.preview ? (
         <video
           ref={v}
@@ -34,10 +45,10 @@ export function Preview({ s, className = "" }: { s: StyleView; className?: strin
           preload="none"
           tabIndex={-1}
           aria-hidden
-          className={`absolute inset-0 size-full ${wide ? "object-contain bg-[#20242b]" : "object-cover"}`}
+          className={`${fit} bg-transparent`}
         />
-      ) : s.poster ? (
-        <img src={s.poster} alt="" className="absolute inset-0 size-full object-cover" />
+      ) : s.poster && !broken ? (
+        <img src={s.poster} alt="" loading="lazy" onError={() => setBroken(true)} className={fit} />
       ) : (
         <span className="absolute inset-0 grid place-items-center p-4 text-center text-sm text-slate">
           Preview on its way

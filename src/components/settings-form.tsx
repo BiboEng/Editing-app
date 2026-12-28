@@ -44,7 +44,7 @@ export function SettingsForm({ first }: { first: S }) {
   const opt = (on: boolean) =>
     `btn ${on ? "bg-wash font-medium shadow-[inset_0_0_0_1.5px_var(--color-signal)]" : "btn-plain"}`;
   return (
-    <div className="panel flex flex-col gap-9 p-7 sm:p-8">
+    <div className="panel relative flex flex-col gap-9 p-7 sm:p-8">
       <fieldset>
         <legend className="font-medium">Colour for highlights</legend>
         <p className="mb-3 text-sm text-slate">Key words, ticks and buttons in your videos.</p>
@@ -113,7 +113,7 @@ export function SettingsForm({ first }: { first: S }) {
           ))}
         </div>
       </fieldset>
-      <p role="status" className="h-5 text-sm text-slate">
+      <p role="status" className="absolute top-7 right-8 max-w-[50%] text-right text-sm text-slate">
         {note}
       </p>
     </div>

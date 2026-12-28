@@ -1,4 +1,4 @@
-// Speaks OpenRouter's language on a local port, for tests:  npx tsx tests/support/fake-ai.ts [port]
+// Speaks OpenRouter's language on a local port, for tests and `npm run practice`:  npx tsx tests/support/fake-ai.ts [port]
 // Words that change how it behaves, put in the description or request: FAKE_DOWN (always fails), FAKE_BADJSON (first reply is broken).
 import { createServer } from "node:http";
 import { readClips, readStyle, readWords, rulePlan } from "./rules";
@@ -45,8 +45,8 @@ function reply(system: string, user: string): unknown {
       },
     ];
     return {
-      title: "Payload for the mission",
-      notice: "I listened to it: a clear explanation in one take, with a few pauses.",
+      title: "Practice video",
+      notice: "This is a practice reply. The real AI would say here what it noticed in your file.",
       known,
       questions: qs.filter((q) => !known[q.topic]).slice(0, Math.min(room, 3)),
     };
@@ -54,7 +54,9 @@ function reply(system: string, user: string): unknown {
   if (/You pick editing styles/.test(system)) {
     const ids = [...user.matchAll(/^([\w-]+) \(/gm)].map((m) => m[1]!);
     return {
-      picks: ids.slice(0, 3).map((id) => ({ id, reason: "You explain it step by step, and this shows each part." })),
+      picks: ids
+        .slice(0, 3)
+        .map((id) => ({ id, reason: "A practice suggestion. The real AI would say why this one suits you." })),
     };
   }
   if (/Nobody speaks in this footage/.test(system))

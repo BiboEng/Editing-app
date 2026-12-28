@@ -5,7 +5,9 @@ import { env } from "@/lib/env";
 
 export class AiNotConnected extends Error {
   constructor() {
-    super("The AI isn't connected yet. Add OPENROUTER_API_KEY to the .env file and restart.");
+    super(
+      "The AI isn't connected yet. Add OPENROUTER_API_KEY to the .env file and restart, or run npm run practice to try the site without it.",
+    );
     this.name = "AiNotConnected";
   }
 }

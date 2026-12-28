@@ -145,7 +145,7 @@ await db.job.updateMany({
   data: { heartbeat: new Date(0) },
 });
 console.log(
-  `[worker] ready. ${env.renderSlots} video${env.renderSlots > 1 ? "s" : ""} at a time. AI ${env.openRouterKey ? "connected" : "NOT connected: add OPENROUTER_API_KEY to .env"}.`,
+  `[worker] ready. ${env.renderSlots} video${env.renderSlots > 1 ? "s" : ""} at a time. AI ${env.practice ? "replaced by the practice stand-in" : env.openRouterKey ? "connected" : "NOT connected: add OPENROUTER_API_KEY to .env"}.`,
 );
 await Promise.all([
   lane(QUICK),

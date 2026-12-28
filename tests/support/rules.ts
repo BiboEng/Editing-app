@@ -1,5 +1,5 @@
-// A stand-in for the AI, for tests only. It follows simple rules instead of understanding anything, so it can drive every
-// style and every step of the site without a key. The site itself never uses it.
+// A stand-in for the AI, for tests and `npm run practice` only. It follows simple rules instead of understanding anything, so it can drive every
+// style and every step of the site without a key. `npm start` never uses it.
 type G = Record<string, unknown>;
 interface W {
   i: number;

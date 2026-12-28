@@ -9,6 +9,7 @@
   "scripts": {
     "start": "node scripts/start.mjs",
     "dev": "node scripts/start.mjs --dev",
+    "practice": "node scripts/start.mjs --practice",
     "setup": "node scripts/start.mjs --setup",
     "build": "next build",
     "worker": "node --import tsx src/worker/index.ts",

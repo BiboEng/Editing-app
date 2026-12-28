@@ -106,5 +106,8 @@ export const STAGES: Record<string, string> = {
   drawing: "Drawing every frame",
   finishing: "Finishing up",
 };
-export const mmss = (s: number) => `${Math.floor(s / 60)}:${String(Math.round(s) % 60).padStart(2, "0")}`;
+export const mmss = (s: number) => {
+  const t = Math.round(s);
+  return `${Math.floor(t / 60)}:${String(t % 60).padStart(2, "0")}`;
+};
 export const plural = (n: number, w: string) => `${n} ${w}${n === 1 ? "" : "s"}`;

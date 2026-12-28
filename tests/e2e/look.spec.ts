@@ -16,15 +16,17 @@ test("works from the keyboard", async ({ page }) => {
         return e.getAttribute("aria-label") || e.textContent?.trim() || e.tagName;
       }),
     );
-    const ring = await page.evaluate(() => {
-      let e: Element | null = document.activeElement;
-      for (let k = 0; e && k < 4; k++, e = e.parentElement) {
-        const s = getComputedStyle(e);
-        if (s.outlineStyle !== "none" || /43, 105, 214/.test(s.boxShadow)) return true;
-      }
-      return false;
-    });
-    expect(ring, `focus shows on ${names.at(-1)}`).toBe(true);
+    // The ring fades in, so give it a moment.
+    const ring = () =>
+      page.evaluate(() => {
+        let e: Element | null = document.activeElement;
+        for (let k = 0; e && k < 4; k++, e = e.parentElement) {
+          const s = getComputedStyle(e);
+          if (s.outlineStyle !== "none" || /43, 105, 214/.test(s.boxShadow)) return true;
+        }
+        return false;
+      });
+    await expect.poll(ring, { message: `focus shows on ${names.at(-1)}`, timeout: 3000 }).toBe(true);
   }
   expect(names.join("|")).toMatch(/Video editing/);
   expect(names.join("|")).toMatch(/Credits/);

@@ -30,5 +30,7 @@ export const env = {
   maxFiles: num("MAX_FILES_PER_PROJECT", 8),
   signupCredits: num("SIGNUP_CREDITS", 10),
   freeChanges: num("FREE_CHANGES", 2),
+  /** `npm run practice`: a stand-in with fixed rules replies instead of the AI, and every page says so. */
+  practice: process.env.PRACTICE_MODE === "1",
   renderSlots: Math.max(1, num("WORKER_CONCURRENCY", 1)),
 };

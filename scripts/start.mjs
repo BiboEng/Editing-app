@@ -2,6 +2,7 @@
 //
 // Installs packages if needed, writes .env, checks the tools, fetches the video browser and the models once, prepares
 // the database, builds the site, then runs the site and the worker together. `npm run dev` does the same with live reload.
+// `npm run practice` needs no OpenRouter key: a stand-in with fixed rules replies, and its videos live in data/practice.
 import { execSync, spawn, spawnSync } from "node:child_process";
 import { randomBytes } from "node:crypto";
 import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
@@ -10,6 +11,7 @@ import { fileURLToPath } from "node:url";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), ".."),
   dev = process.argv.includes("--dev"),
+  practice = process.argv.includes("--practice"),
   setupOnly = process.argv.includes("--setup"),
   win = process.platform === "win32";
 process.chdir(root);
@@ -54,6 +56,18 @@ if (/^BETTER_AUTH_SECRET=\s*$/m.test(text)) {
   say("Made a sign-in secret in .env");
 }
 process.loadEnvFile(".env");
+const AI_PORT = process.env.FAKE_AI_PORT || "4020";
+if (practice) {
+  const data = process.env.DATA_DIR || "./data";
+  Object.assign(process.env, {
+    PRACTICE_MODE: "1",
+    MODELS_DIR: process.env.MODELS_DIR || join(data, "models"),
+    DATA_DIR: join(data, "practice"),
+    DATABASE_URL: `file:${join(data, "practice/app.db").replaceAll("\\", "/")}`,
+    OPENROUTER_API_KEY: "practice",
+    OPENROUTER_BASE_URL: `http://127.0.0.1:${AI_PORT}/v1`,
+  });
+}
 
 const ff = process.env.FFMPEG_PATH || "ffmpeg",
   fp = process.env.FFPROBE_PATH || "ffprobe";
@@ -83,7 +97,7 @@ for (const a of [["migrate", "deploy"], ["generate"]]) {
 }
 if (!process.env.OPENROUTER_API_KEY)
   console.log(
-    "\n[setup] OPENROUTER_API_KEY is empty in .env. The site opens, but it can't ask questions or plan videos until you add it.\n",
+    "\n[setup] OPENROUTER_API_KEY is empty in .env. The site opens, but it can't ask questions or plan videos until you add it. To look around without a key, run: npm run practice\n",
   );
 
 /** Newest change in the site's own code, to know whether the last build is still good. */
@@ -91,7 +105,11 @@ const newest = (d) =>
   !existsSync(d)
     ? 0
     : readdirSync(d, { withFileTypes: true }).reduce(
-        (t, e) => Math.max(t, e.isDirectory() ? newest(join(d, e.name)) : statSync(join(d, e.name)).mtimeMs),
+        // The database client is written again on every start, so its age says nothing. The schema below does.
+        (t, e) =>
+          e.name === "generated"
+            ? t
+            : Math.max(t, e.isDirectory() ? newest(join(d, e.name)) : statSync(join(d, e.name)).mtimeMs),
         0,
       );
 if (!dev) {
@@ -99,7 +117,13 @@ if (!dev) {
     built = existsSync(id) ? statSync(id).mtimeMs : 0;
   if (
     built <
-    Math.max(newest("src"), newest("public"), statSync("next.config.ts").mtimeMs, statSync("package.json").mtimeMs)
+    Math.max(
+      newest("src"),
+      newest("public"),
+      newest("prisma"),
+      statSync("next.config.ts").mtimeMs,
+      statSync("package.json").mtimeMs,
+    )
   ) {
     say("Building the site");
     node("node_modules/next/dist/bin/next", ["build"]);
@@ -145,6 +169,7 @@ const close = (code = 0) => {
 };
 process.on("SIGINT", () => close());
 process.on("SIGTERM", () => close());
+if (practice) start("stand-in", ["--import", "tsx", "tests/support/fake-ai.ts", AI_PORT]);
 start("site", ["node_modules/next/dist/bin/next", dev ? "dev" : "start", "--port", port]);
 start("worker", ["--import", "tsx", "src/worker/index.ts"], dev ? {} : { NODE_ENV: "production" });
-console.log(`\n  Open http://localhost:${port}\n`);
+console.log(`\n  Open http://localhost:${port}${practice ? "   (practice mode, not the real AI)" : ""}\n`);

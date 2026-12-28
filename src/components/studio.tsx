@@ -219,6 +219,11 @@ export function Studio({
   return (
     <div className="relative mx-auto flex min-h-dvh w-full max-w-[780px] flex-col px-4 sm:px-6">
       {p && count > 0 && <h1 className="sr-only">{p.title}</h1>}
+      {!signedIn && (
+        <Link href="/login" className="btn btn-plain fixed top-3 right-3 z-30 min-h-12 md:top-4 md:right-4">
+          Sign in
+        </Link>
+      )}
       <div className={`flex-1 pt-20 md:pt-12 ${docked ? "pb-[300px]" : ""}`}>
         <div role="log" aria-label="Conversation" aria-live="polite" className="flex flex-col gap-7">
           {messages.map((m) => (
@@ -295,6 +300,9 @@ export function Studio({
                 <X size={16} />
               </button>
             </div>
+          )}
+          {!count && up.list.some((u) => u.state === "ready") && (
+            <p className="arrive pb-3 text-center text-slate">Add a note if you like, then press send.</p>
           )}
           {targetVideo && (
             <div className="mb-2 flex items-center gap-2 pl-2 text-sm text-slate">
