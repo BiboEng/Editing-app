@@ -133,20 +133,21 @@ SQLite is fine for one machine. For more than one, move to Postgres (Prisma supp
 
 **Tested and working**
 
-- Every one of the 31 styles has made one real 15-second video on Windows. Each file was measured for size, length, loudness and caption timing (typically 20 to 55 ms from the voice), and its frames were looked at.
+- **The whole journey in a real browser**, with a stand-in for the AI: sign up, upload, questions, style, closing the page and coming back, the finished video in all three shapes, a change request, and downloads.
+- Finished videos from a voice recording, from two files joined, from two files edited separately, and from a voice recording of 1:58.
+- Finished videos from 4K footage and from a talking video of 1:58, which took about 4 minutes on a plugged-in 8-core laptop.
+- Refusing long, broken and unsupported files, returning credits when a video fails, keeping people's files private, rate limits, keyboard and phone use.
+- Every one of the 31 styles has made one real 15-second video on Windows, measured for size, length, loudness and caption timing (typically 20 to 55 ms from the voice). "Video on top" and "Product launch" had small fixes after that and were not rendered at full length again.
 - Every style was laid out in 9:16, 1:1 and 16:9 and checked from still frames.
-- In a real browser: sign up, upload, questions, style suggestions, refusing long, broken and unsupported files, holding credits and returning them when a video fails, keeping people's files private, keyboard and phone use.
 - On Ubuntu: two finished videos, one with a cutout. The cutout was still using a faulty mask at that point. It has been fixed since, and checked on Windows only.
 
 **Not tested yet**
 
-- **The real AI.** There was no OpenRouter key, so questions, plans and changes ran against a stand-in that follows fixed rules.
-- **The whole journey through the website to a finished, downloaded video**, including a change request and the three shapes. The tests are written (`tests/e2e/make.spec.ts`, `tests/e2e/renders.spec.ts`) but have not passed yet.
-- A two-minute upload and 4K footage, all the way to a finished video.
+- **The real AI.** There was no OpenRouter key, so nobody has seen how good its questions, plans and changes are, or what a video costs.
 
 **Not finished**
 
-- Gallery films: 10 of 31. The others show their name instead.
+- Gallery films: 10 of 31. The other 21 styles show a still picture made with the same template.
 - Email confirmation, password reset and payments do not exist yet.
 
 ## Licences

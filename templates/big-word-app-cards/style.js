@@ -9,7 +9,8 @@ style((K) => {
   scenes.forEach((s, i) => {
     if (!i || isCard(s) === isCard(scenes[i - 1])) return; const c = isCard(s), burn = s.change === "burn"; if (burn) { nn.to(s.s, 0.001, c ? on : off); return; }
     nn.to(s.s - 0.24, 0.5, c ? on : off, "heavy").to(s.s - 0.2, 0.18, { bx: 30 }, "in2").to(s.s + 0.02, 0.22, { bx: 0 }, "out3"); sfx(s.s, "whoosh_soft", 0.3);
-    if (c) { const q = pick(110, 90, 110), t = el(null, "div.mover", { at: { x: W / 2 - q / 2, y: H * 0.56, w: q, h: q } }); t.style.borderRadius = q * 0.27 + "px"; N(t).show(s.s - 0.75, s.s + 0.42).from(s.s - 0.75, 0.42, { y: -H * 0.5, r: -24 }, "land").to(s.s - 0.04, 0.4, { s: 6, o: 0 }, "in2"); sfx(s.s - 0.4, "thump", 0.34); }
+    if (c) { // It rises to the chest from below, so it never crosses the face.
+      const q = pick(110, 90, 110), f = sp.cam.at(s.s - 0.3).face, cx = f ? f.x + f.w / 2 : W / 2, y = Math.min(H - q * 1.25, f ? f.y + f.h * 1.3 : H * 0.72), t = el(null, "div.mover", { at: { x: Math.max(20, Math.min(W - q - 20, cx - q / 2)), y, w: q, h: q } }); t.style.borderRadius = q * 0.27 + "px"; N(t).show(s.s - 0.75, s.s + 0.42).from(s.s - 0.75, 0.42, { y: H - y + q, r: -24 }, "land").to(s.s - 0.04, 0.4, { s: 6, o: 0 }, "in2"); sfx(s.s - 0.4, "thump", 0.34); }
   }); film.burns.forEach((b) => sfx(b.t, "whoosh-1", 0.34));
   const area = pick({ x: 116, y: 420, w: 848, h: 860 }, { x: 90, y: 90, w: 900, h: 760 }, { x: 260, y: 110, w: 1400, h: 720 });
   for (const s of scenes) {
