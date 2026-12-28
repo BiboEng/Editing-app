@@ -187,6 +187,17 @@ const WORDS: Record<string, string> = {
   write: "pencil",
   paint: "palette",
   design: "palette",
+  animal: "paw-print",
+  fox: "paw-print",
+  wolf: "paw-print",
+  bear: "paw-print",
+  lion: "paw-print",
+  pet: "paw-print",
+  fruit: "apple",
+  plant: "sprout",
+  vine: "sprout",
+  garden: "sprout",
+  tree: "tree-pine",
 };
 
 const clean = (s: string) =>
@@ -203,14 +214,16 @@ const tooPale = (hex: string) => {
 export function findIcon(name: string): Icon | null {
   const raw = name.trim(),
     asked = /^logo:/i.test(raw),
-    bare = raw.replace(/^(logo|icon|lucide|brand):/i, "").trim(),
+    // The AI sometimes files a name under a group: "animal:fox", "fruit:grape".
+    bare = raw.replace(/^[a-z -]+:/i, "").trim(),
     key = flat(bare);
   if (!key) return null;
   const slug = bare
       .toLowerCase()
       .replace(/[^a-z0-9]+/g, "-")
       .replace(/^-|-$/g, ""),
-    plain = [slug, WORDS[slug], WORDS[slug.replace(/s$/, "")]].find((s) => s && existsSync(join(LUCIDE, `${s}.svg`)));
+    one = slug.replace(/s$/, ""),
+    plain = [slug, WORDS[slug], one, WORDS[one]].find((s) => s && existsSync(join(LUCIDE, `${s}.svg`)));
   // A plain word is a plain icon first. "zap" is a lightning bolt, not the product called ZAP.
   if (asked || (!plain && !COMMON.has(key))) {
     const b = loadBrands().get(key);
@@ -226,7 +239,7 @@ export function findIcon(name: string): Icon | null {
     }
     if (asked) return null;
   }
-  for (const s of [plain, ...slug.split("-").map((p) => WORDS[p])])
+  for (const s of [plain, ...slug.split("-").flatMap((p) => [WORDS[p], p])])
     if (s && existsSync(join(LUCIDE, `${s}.svg`)))
       return { svg: clean(readFileSync(join(LUCIDE, `${s}.svg`), "utf8")).replace(/class="[^"]*"/, ""), logo: false };
   return null;

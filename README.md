@@ -143,7 +143,7 @@ SQLite is fine for one machine. For more than one, move to Postgres (Prisma supp
 
 **Not tested yet**
 
-- **The real AI.** There was no OpenRouter key, so nobody has seen how good its questions, plans and changes are, or what a video costs.
+- **How good the real AI's edits are.** One 6-second clip went from upload to finished video with `qwen/qwen3.7-flash` doing everything, for about $0.0003 of AI, and three typed changes were understood. Longer clips, other styles and the default models (Claude Haiku 5.5, Gemini 3.1 Flash-Lite) have not made a video yet.
 
 **Not finished**
 

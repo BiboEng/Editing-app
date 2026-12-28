@@ -38,13 +38,24 @@ interface Reply {
   error?: { message?: string; code?: number };
 }
 
+/** Models that insist on thinking before they answer. Their thinking counts as output, so they need more room. */
+const thinkers = new Set<string>();
+const THINKING_ROOM = 12_000;
+
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
-async function send(body: object, signal?: AbortSignal): Promise<Reply> {
+async function send(
+  ask: { model: string; max_tokens: number; [k: string]: unknown },
+  signal?: AbortSignal,
+): Promise<Reply> {
   if (!env.openRouterKey) throw new AiNotConnected();
   for (let attempt = 1; ; attempt++) {
     let status = 0,
       detail = "";
+    const thinks = thinkers.has(ask.model),
+      body = thinks
+        ? { ...ask, max_tokens: ask.max_tokens + THINKING_ROOM }
+        : { ...ask, reasoning: { enabled: false } };
     try {
       const r = await fetch(`${env.openRouterUrl}/chat/completions`, {
         method: "POST",
@@ -58,12 +69,23 @@ async function send(body: object, signal?: AbortSignal): Promise<Reply> {
       });
       status = r.status;
       const j = (await r.json().catch(() => ({}))) as Reply;
-      if (r.ok && j.choices?.length && !j.error) return j;
+      if (r.ok && j.choices?.length && !j.error) {
+        // It thought anyway and ran out of room before answering: ask again with more.
+        if (!thinks && j.choices[0]!.finish_reason === "length" && !j.choices[0]!.message?.content?.length) {
+          thinkers.add(ask.model);
+          continue;
+        }
+        return j;
+      }
       status = j.error?.code ?? status;
       detail = j.error?.message ?? r.statusText;
     } catch (e) {
       if (signal?.aborted) throw e;
       detail = String((e as Error).message ?? e);
+    }
+    if (status === 400 && !thinks && /reasoning|thinking/i.test(detail)) {
+      thinkers.add(ask.model);
+      continue;
     }
     if (status === 401 || status === 403)
       throw new AiFailed("The AI service refused the key in .env. Please check OPENROUTER_API_KEY.");
