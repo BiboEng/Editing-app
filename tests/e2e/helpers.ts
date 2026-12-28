@@ -6,7 +6,17 @@ export const TALK = "tests/media/talk.mp4",
   VOICE = "tests/media/fable.mp3",
   SCREEN = "tests/media/screen.mp4";
 /** Test files that are quick to make and pointless to keep. */
-export function made(name: "too-long.mp4" | "silent.mp3" | "tiny.mp4" | "broken.mp4" | "notes.txt") {
+export function made(
+  name:
+    | "too-long.mp4"
+    | "two-minutes.mp3"
+    | "two-minutes.mp4"
+    | "four-k.mp4"
+    | "silent.mp3"
+    | "tiny.mp4"
+    | "broken.mp4"
+    | "notes.txt",
+) {
   const f = `.tmp/media/${name}`;
   mkdirSync(".tmp/media", { recursive: true });
   if (existsSync(f)) return f;
@@ -32,6 +42,10 @@ export function made(name: "too-long.mp4" | "silent.mp3" | "tiny.mp4" | "broken.
       "yuv420p",
       "-shortest",
     ]);
+  else if (name === "two-minutes.mp3") ff(["-stream_loop", "20", "-i", VOICE, "-t", "118", "-c:a", "libmp3lame"]);
+  else if (name === "two-minutes.mp4") ff(["-stream_loop", "10", "-i", TALK, "-t", "118", "-c", "copy"]);
+  else if (name === "four-k.mp4")
+    ff(["-i", "tests/media/short.mp4", "-vf", "scale=2160:-2", "-preset", "ultrafast", "-c:a", "copy"]);
   else if (name === "silent.mp3") ff(["-f", "lavfi", "-i", "anullsrc=r=44100:cl=mono", "-t", "6"]);
   else if (name === "tiny.mp4") ff(["-f", "lavfi", "-i", "testsrc2=s=320x240:r=25:d=0.4", "-pix_fmt", "yuv420p"]);
   else

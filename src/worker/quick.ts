@@ -264,7 +264,7 @@ export async function change(projectId: string, o: { videoId: string; request: s
   const p = await db.project.findUniqueOrThrow({ where: { id: projectId } }),
     v = await db.video.findUniqueOrThrow({
       where: { id: o.videoId },
-      include: { versions: { include: { renders: true }, orderBy: { number: "asc" } } },
+      include: { versions: { include: { renders: { orderBy: { createdAt: "asc" } } }, orderBy: { number: "asc" } } },
     });
   if (v.versions.some((x) => x.renders.some((r) => r.state === "queued" || r.state === "working"))) {
     const e = new Error("wait") as Error & { ms: number };
@@ -310,6 +310,7 @@ export async function change(projectId: string, o: { videoId: string; request: s
     return;
   }
   const cost = nextChangeCost(changesSoFar(v.versions)),
+    // The shape this video started with, not whichever extra shape was made last.
     shape = last.renders.find((x) => x.state === "done")?.shape ?? plan.aspect;
   try {
     await db.$transaction(async (tx) => {

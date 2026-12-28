@@ -2,7 +2,7 @@
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { draftSchema, type PlanContext, planProblems, repair, toPlan } from "@/ai/draft";
+import { draftSchema, type PlanContext, planProblems, repair, showAll, toPlan, unseen } from "@/ai/draft";
 import { inventedNumbers, numbersIn } from "@/ai/ground";
 import { styleDoc } from "@/ai/planner";
 import { type Asset, makeFilm } from "@/engine/film";
@@ -207,6 +207,23 @@ describe("plans", () => {
       expect(checkPlan(p).ok).toBe(true);
       sound(p);
       expect(JSON.stringify(p)).not.toContain("77");
+    }
+  });
+  it.each(ALL)("%s shows footage that was joined to the talk", (id) => {
+    for (let seed = 0; seed < 6; seed++) {
+      const c = ctx(id),
+        // The stand-in is not told about the clip, so it never uses it.
+        d = draftSchema.parse(
+          rulePlan(
+            words.map((w) => ({ i: w.i, t: w.text })),
+            readStyle(styleDoc(c.style)),
+            { seed },
+          ),
+        ),
+        p = showAll(repair(toPlan(d, c), c), c);
+      expect(unseen(p, c)).toEqual([]);
+      expect(planProblems(p, c)).toEqual([]);
+      sound(p);
     }
   });
   it("refuse anything that is not in the format", () => {

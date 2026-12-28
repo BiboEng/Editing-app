@@ -97,6 +97,14 @@ describe("which styles fit", () => {
     expect(stylesFor(f, "combine").length).toBeGreaterThan(stylesFor(f, "separate").length);
     expect(stylesFor(f, "separate").length).toBeGreaterThanOrEqual(3);
   });
+  it("joins footage only in styles that can show it", () => {
+    const clip = (id: string) => Object.values(styles().get(id)!.scenes).some((s) => s.graphics.includes("clip"));
+    for (const first of [file({}), file({ kind: "audio", role: "voice" }), file({ role: "broll", words: 0 })]) {
+      const can = stylesFor([first, file({ role: "screen", words: 0 })], "combine");
+      expect(can.length).toBeGreaterThanOrEqual(3);
+      for (const s of can) expect(clip(s.id), s.id).toBe(true);
+    }
+  });
   it("always has at least three to suggest", () => {
     for (const f of [
       file({}),

@@ -9,7 +9,7 @@ test("a talking video, from sign up to three finished shapes", async ({ page, co
   await page.goto("/");
   await expect(page.locator("textarea")).toHaveAttribute("placeholder", "Describe video (optional)");
   const middle = (await page.locator("textarea").boundingBox())!.y;
-  await page.locator("input[type=file]").setInputFiles(TALK);
+  await page.locator("input[type=file]").setInputFiles(process.env.E2E_CLIP ?? TALK);
   const box = page.getByRole("dialog", { name: /sign in|account/i });
   await expect(box).toBeVisible();
   await box.locator("input[name=name]").fill(me.name);
@@ -88,10 +88,15 @@ test("a talking video, from sign up to three finished shapes", async ({ page, co
       .last(),
   ).toBeVisible({ timeout: 60_000 });
   const two = back.getByRole("region", { name: /Version 2/ });
-  await expect(two.locator("video")).toBeVisible({ timeout: 9 * 60_000 });
+  await expect(two.locator('video[aria-label$=", vertical"]'), "a change keeps the first shape").toBeVisible({
+    timeout: 9 * 60_000,
+  });
   await expect(back.locator("video")).toHaveCount(await back.locator("video").count());
   expect(await back.locator("section[aria-label] video").count()).toBeGreaterThanOrEqual(2);
   expect(await credits(back)).toBe(9);
+  // Asking for a shape in words changes nothing: there are buttons for it.
+  await say(back, "make it square");
+  await expect(log(back).getByText(/buttons under the video/)).toBeVisible({ timeout: 60_000 });
   await back.goto("/projects");
   await expect(back.getByRole("link").filter({ hasText: /./ }).first()).toBeVisible();
   await back.goto("/credits");

@@ -139,9 +139,14 @@ export const inputOf = (f: FileNote[]): InputKind =>
 /** Every style these files can be made into. A style told by a voice also works with a talking video or a silent recording: it uses the sound, or written lines. */
 export function stylesFor(f: FileNote[], mode?: string | null): Style[] {
   // Made separately, every file has to work on its own. Joined, one talking video is enough.
-  const kinds = mode === "separate" ? [...new Set(f.map((x) => inputOf([x])))] : [inputOf(f)];
+  const kinds = mode === "separate" ? [...new Set(f.map((x) => inputOf([x])))] : [inputOf(f)],
+    // Footage joined to something else has to be seen, so the style needs a scene that can show it.
+    footage = mode !== "separate" && f.length > 1 && f.some((x) => x.kind === "video" && !x.words);
   return [...styles().values()].filter(
-    (s) => !s.comingSoon && kinds.every((k) => s.inputs.includes(k) || s.inputs.includes("audio")),
+    (s) =>
+      !s.comingSoon &&
+      kinds.every((k) => s.inputs.includes(k) || s.inputs.includes("audio")) &&
+      (!footage || Object.values(s.scenes).some((x) => x.graphics.includes("clip"))),
   );
 }
 

@@ -300,6 +300,38 @@ export function planProblems(plan: EditPlan, c: PlanContext): string[] {
   return out.slice(0, 14);
 }
 
+/** Footage without speech that no scene shows, when the style is able to show it. */
+export function unseen(plan: EditPlan, c: PlanContext) {
+  if (!Object.values(c.style.scenes).some((s) => s.graphics.includes("clip"))) return [];
+  return c.assets.filter(
+    (a) =>
+      a.kind === "video" &&
+      !c.words.some((w) => w.asset === a.id) &&
+      !plan.scenes.some((s) => s.graphic?.type === "clip" && s.graphic.asset === a.id),
+  );
+}
+
+/** Give every such file a scene, so nobody joins two files and gets a video of one. The longest scenes go first. */
+export function showAll(plan: EditPlan, c: PlanContext): EditPlan {
+  const clipKind = Object.entries(c.style.scenes).find(([, s]) => s.graphics.includes("clip"))?.[0],
+    scenes = plan.scenes.map((s) => ({ ...s })),
+    long = (n: number) =>
+      (c.words[(scenes[n + 1]?.at ?? c.words.length) - 1]?.e ?? 0) - (c.words[scenes[n]!.at]?.s ?? 0),
+    free = scenes
+      .map((s, n) => ({ s, n, long: long(n) }))
+      .filter((x) => x.s.graphic?.type !== "clip")
+      // The opening is kept for the speaker unless it is all there is.
+      .sort((a, b) => Number(a.n === 0) - Number(b.n === 0) || b.long - a.long);
+  for (const a of unseen(plan, c)) {
+    const to = free.shift();
+    if (!to || !clipKind) break;
+    if (!c.style.scenes[to.s.kind]!.graphics.includes("clip")) to.s.kind = clipKind;
+    to.s.graphic = { type: "clip", asset: a.id, start: 0, caption: null };
+  }
+  const next = checkPlan({ ...plan, scenes });
+  return next.ok ? next.plan : plan;
+}
+
 /** A picture for a scene that lost its own: the words being said in it, which are always true. */
 function wordsAsPicture(types: readonly string[], words: SpokenWord[]): Graphic | null {
   if (!words.length) return null;

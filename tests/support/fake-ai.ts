@@ -77,6 +77,8 @@ function reply(system: string, user: string): unknown {
       };
     const no = { action: "answer", reply: "You're welcome.", style: null, ops: [] },
       yes = (r: string, ops: unknown[]) => ({ action: "change", reply: r, style: null, ops });
+    if (/square|vertical|wide/i.test(req))
+      return { ...no, reply: "Use the Vertical, Square and Wide buttons under the video. They're free." };
     if (/bigger/i.test(req))
       return yes("Made the words on screen bigger.", [
         { op: "set", path: "captions.size", value: Math.min(1.8, +(plan.captions.size * 1.3).toFixed(2)) },
