@@ -1,6 +1,15 @@
 # Reels site
 
-A website that edits videos. You upload a clip, answer a few questions in a chat, pick one of 31 styles and get a finished MP4 in three shapes.
+**Turn a raw clip into a finished short video.** Upload it, answer a few questions in a chat, pick one of 31 styles and get an MP4 in three shapes.
+
+<p align="center">
+  <img src="docs/images/styles.webp" width="864" alt="Four of the styles playing side by side: dreamy landscapes, museum posters, paper cutouts and gradient backdrop">
+</p>
+
+- **31 styles**, from podcast clips to paper cutouts, each laid out for 9:16, 1:1 and 16:9.
+- **Ask for changes in plain words**, such as "make the captions bigger". Earlier versions stay.
+- **The AI plans, code edits.** The AI only writes a small plan, and the server checks it before anything is drawn.
+- **Speech, faces and cutouts run on your own machine.** Online AI models write the plan and, when needed, look at the footage.
 
 The styles are new templates written after [reels-edit](https://github.com/ryansimmpson/reels-edit) by Ryan Simpson (MIT). Nothing here runs Claude Code: the AI writes a small JSON plan, the server checks it, and code turns it into a video.
 
